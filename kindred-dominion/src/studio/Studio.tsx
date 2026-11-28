@@ -1,3 +1,5 @@
+import {PublicationDesignProvider} from "../control/PublicationDesign";
+import PublicationCenter from "./PublicationCenter";
 import CommercialAuthoring from "./CommercialAuthoring";
 import ArtworkStudio from "./ArtworkStudio";
 import StudioHelp from "./StudioHelp";
@@ -31,9 +33,11 @@ const sections = [
   "Match Replay and Diagnostics",
   "Content Versions and Backups",
   "Artwork Studio",
+  "Publication Center",
   "Product and Collection Designer",
   "Limited Edition Workshop",
   "Sandbox Commercial Products",
+  "Reward and Promotion Designer",
   "Studio Help",
 ];
 export default function Studio({
@@ -59,6 +63,7 @@ export default function Studio({
     [message, setMessage] = useState(""),
     [busy, setBusy] = useState(false),
     [deckId, setDeckId] = useState<string | undefined>();
+  const [publicationContent,setPublicationContent]=useState("");
   const content = workspace.working;
   const save = async (pack: ContentPack) => {
     setBusy(true);
@@ -380,11 +385,13 @@ export default function Studio({
               workspace={workspace}
               onChange={onChange}
               onRecovery={onRecovery}
+              onOpenPublicationCenter={()=>setSection("Publication Center")}
             />
           )}
+          {section==="Publication Center"&&(storage==="account"?<PublicationCenter workspace={workspace} contentId={publicationContent} onContent={setPublicationContent} onNavigate={setSection}/>:<section><h2>Publication Center</h2><p>Open your protected server Studio to coordinate reviewed content and configuration. Private local editors and portable exports remain available.</p></section>)}
           {section==="Artwork Studio"&&<ArtworkStudio content={content} onSave={save}/>}
           {section==="Studio Help"&&<StudioHelp onNavigate={setSection}/>}
-          {["Product and Collection Designer","Limited Edition Workshop","Sandbox Commercial Products"].includes(section)&&(storage==="account"?<CommercialAuthoring key={section} domain={section==="Limited Edition Workshop"?"limited":section==="Sandbox Commercial Products"?"commerce":"shop"}/>:<p>Commercial authoring uses authenticated server drafts. Open your private Studio from the protected control application. Local card, artwork and scenario authoring remains available here.</p>)}
+          {["Product and Collection Designer","Limited Edition Workshop","Sandbox Commercial Products","Reward and Promotion Designer"].includes(section)&&(storage==="account"?<PublicationDesignProvider content={content} candidateId={publicationContent} onNavigate={setSection}><CommercialAuthoring key={section} domain={section==="Limited Edition Workshop"?"limited":section==="Sandbox Commercial Products"?"commerce":section==="Reward and Promotion Designer"?"economy":"shop"}/></PublicationDesignProvider>:<p>Commercial authoring uses authenticated server drafts. Open your private Studio from the protected control application. Local card, artwork and scenario authoring remains available here.</p>)}
         </main>
       </div>
     </div>

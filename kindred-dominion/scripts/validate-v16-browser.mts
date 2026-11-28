@@ -13,6 +13,7 @@ if(env.APP_ENV!=="integration"||env.PGHOST!=="127.0.0.1"||Number(env.PGPORT)===5
 for(const name of["server-dist/index.mjs","dist-player/index.html"])if(!fs.existsSync(name))throw Error("Build the backend and player application first.");
 type Group={name:string;file:string;flag?:string;ports?:[number,number];external?:boolean;sampler?:boolean;simulation?:boolean;invite?:boolean;grep?:string;full?:boolean;optional?:boolean};
 const groups:Group[]=[
+ {name:"publication-center",file:"publication-center",flag:"KINDRED_PUBLICATION_CENTER_ACCEPT",ports:[3144,5315],optional:true},
  {name:"runtime-publication",file:"runtime-publication",flag:"KINDRED_RUNTIME_PUBLICATION_ACCEPT",ports:[3140,5311],optional:true},
  ...["Nature","Mythical","Arcane","Undead","Constructs"].map(k=>({name:"experience-"+k.toLowerCase(),file:"experience",flag:"KINDRED_EXPERIENCE_ACCEPT",ports:[3092,5253]as[number,number],grep:k+" completes"})),
  {name:"deck-builder",file:"deck-builder",flag:"KINDRED_DECK_BUILDER_ACCEPT"},

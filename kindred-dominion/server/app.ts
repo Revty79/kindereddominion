@@ -1,4 +1,6 @@
 import {runtimePublicationRoutes} from "./runtime-publication-routes";
+import {publicationCenterRoutes} from "./publication-center-routes";
+import {startReleaseMaintenance} from "./publication-center";
 import {authoringRoutes} from "./studio-authoring";
 import {learningRoutes} from "./learning";
 import {tradingCollectibleRoutes} from "./trading-collectibles";
@@ -73,14 +75,16 @@ export async function createApi(config:BackendConfig,suppliedPool?:DB){
   notificationRoutes(app,pool,auth);
   presentationRoutes(app,pool,auth,config);
   learningRoutes(app,pool,auth,config);
-  authoringRoutes(app,pool,config,auth);runtimePublicationRoutes(app,pool,config,auth);
+  authoringRoutes(app,pool,config,auth);runtimePublicationRoutes(app,pool,config,auth);publicationCenterRoutes(app,pool,config,auth);
   starterRoutes(app,pool,config,auth,inventoryTransaction);
   tradingSafetyRoutes(app,pool,config,auth);
   commerceRoutes(app,pool,config,auth);commercialFinancialRoutes(app,pool,config,auth);commerceAdministration(app,pool,config,auth);storeAdministration(app,pool,config,auth);limitedRoutes(app,pool,config,auth);
   await stripeWebhookRoutes(app,pool,config);
   let stopMaintenance:undefined|(()=>Promise<void>);
   let stopCommerce:undefined|(()=>Promise<void>);
+  let stopReleases:undefined|(()=>Promise<void>);
   if(!suppliedPool&&config.economyEnabled)app.addHook("onReady",async()=>{stopMaintenance=startTradingMaintenance(pool);});
   if(!suppliedPool&&config.economyEnabled&&config.commerceMode!=="disabled")app.addHook("onReady",async()=>{stopCommerce=startCommerceMaintenance(pool,config);});
-  app.addHook("onClose",async()=>{await stopMaintenance?.();await stopCommerce?.();if(!suppliedPool)await pool.end();});return app;
+  if(!suppliedPool&&config.environment!=="prod")app.addHook("onReady",async()=>{stopReleases=startReleaseMaintenance(pool,config);});
+  app.addHook("onClose",async()=>{await stopMaintenance?.();await stopCommerce?.();await stopReleases?.();if(!suppliedPool)await pool.end();});return app;
 }

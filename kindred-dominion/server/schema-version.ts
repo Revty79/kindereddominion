@@ -1,1 +1,1 @@
-export const REQUIRED_MIGRATION="1798400000000_runtime_publication.cjs";
+export const REQUIRED_MIGRATION="1798500000000_publication_center.cjs";

@@ -3,7 +3,7 @@ import { useState } from "react";
 import type { Workspace } from "../content/types";
 import { createPublication } from "../assets/publication";
 import { Field } from "./components";
-export default function Publishing({ workspace }: { workspace: Workspace }) {
+export default function Publishing({ workspace,onOpenPublicationCenter }: { workspace: Workspace;onOpenPublicationCenter?:()=>void }) {
   const [version, setVersion] = useState("working"),
     [id, setId] = useState("founding-artwork-test-v1"),
     [name, setName] = useState(
@@ -39,7 +39,7 @@ export default function Publishing({ workspace }: { workspace: Workspace }) {
     }
   }
   return (
-    <><RuntimePublishing workspace={workspace}/><section className="studio-subpanel">
+    <>{onOpenPublicationCenter?<section className="studio-subpanel"><h3>Direct publication</h3><p>Prepare, test, review and publish content with its acquisition configuration in Publication Center. Portable repository archives remain available below.</p><button onClick={onOpenPublicationCenter}>Open Publication Center</button></section>:<RuntimePublishing workspace={workspace}/>}<section className="studio-subpanel">
       <h3>Artwork & content publishing export</h3>
       <p>
         Publishing packages contain approved definition revisions, separate

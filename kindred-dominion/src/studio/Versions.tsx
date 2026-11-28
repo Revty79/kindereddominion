@@ -21,8 +21,10 @@ export default function Versions({
   workspace,
   onChange,
   onRecovery,
+  onOpenPublicationCenter,
 }: {
   workspace: Workspace;
+  onOpenPublicationCenter?:()=>void;
   onChange: (fn: (w: Workspace) => Workspace) => Promise<void>;
   onRecovery: (w: Workspace) => Promise<void>;
 }) {
@@ -320,7 +322,7 @@ export default function Versions({
           Restore previous local transaction
         </button>
       </section>
-      <Publishing workspace={workspace} />
+      <Publishing workspace={workspace} onOpenPublicationCenter={onOpenPublicationCenter} />
       {message && (
         <p className="studio-message" role="status">
           {message}

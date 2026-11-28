@@ -61,7 +61,7 @@ test.describe.serial("compiled direct runtime content publication",()=>{
     await developer.getByLabel("Artwork approval",{exact:true}).selectOption("production");
     await developer.getByRole("button",{name:"Save card",exact:true}).first().click();
     await expect(developer.getByRole("status").filter({hasText:"Card saved to the working draft"})).toBeVisible();
-    await section(developer,"Content Versions and Backups");
+    await section(developer,"Publication Center");
     const publishing=developer.getByRole("region",{name:"Direct runtime publication",exact:true});
     await expect(publishing).toBeVisible();
     await publishing.getByLabel("Runtime content revision",{exact:true}).fill(version);
@@ -78,7 +78,7 @@ test.describe.serial("compiled direct runtime content publication",()=>{
     await developer.screenshot({path:directory+"/private-review.png",fullPage:true});
   });
   test("requires a separate administrator review and publishes without restarting or rebuilding",async()=>{
-    test.skip(!enabled);await openStudio(administrator);await section(administrator,"Content Versions and Backups");
+    test.skip(!enabled);await openStudio(administrator);await section(administrator,"Publication Center");await administrator.getByLabel("Show advanced content-only publication",{exact:true}).check();
     const publishing=administrator.getByRole("region",{name:"Direct runtime publication",exact:true});
     await publishing.getByRole("button",{name:"Inspect "+version,exact:true}).click();
     const publish=publishing.getByRole("button",{name:"Publish approved runtime revision",exact:true});await expect(publish).toBeDisabled();
@@ -123,7 +123,7 @@ test.describe.serial("compiled direct runtime content publication",()=>{
     await player.getByLabel("Search cards",{exact:true}).fill(number);await expect(player.locator(`.player-catalog-card[data-card-id="${cardId}"]`)).toBeVisible();
     expect((await player.request.get("/"+asset.path)).status()).toBe(200);
     const context=await browser.newContext({baseURL:config.origin,storageState:await administrator.context().storageState(),viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:"reduce"});
-    try{const mobile=await context.newPage();await openStudio(mobile);await section(mobile,"Content Versions and Backups");await mobile.getByRole("button",{name:"Inspect "+version,exact:true}).tap();await expect(mobile.getByRole("region",{name:"Runtime publication review",exact:true})).toBeVisible();expect(await mobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);await mobile.screenshot({path:directory+"/touch-history.png",fullPage:true});}finally{await context.close();}
+    try{const mobile=await context.newPage();await openStudio(mobile);await section(mobile,"Publication Center");await mobile.getByLabel("Show advanced content-only publication",{exact:true}).check();await mobile.getByRole("button",{name:"Inspect "+version,exact:true}).tap();await expect(mobile.getByRole("region",{name:"Runtime publication review",exact:true})).toBeVisible();expect(await mobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);await mobile.screenshot({path:directory+"/touch-history.png",fullPage:true});}finally{await context.close();}
     expect(errors).toEqual([]);
   });
   test("renders published references inside the protected Studio subpath",async()=>{
