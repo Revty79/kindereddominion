@@ -28,18 +28,15 @@ import {digest,keyed,rateLimit} from "./security";
 import {reject} from "./errors";
 import type {BackendConfig} from "./config";
 import {enrollEconomyMatch,settleMatchReward} from "./economy";
-const actionInputFor=(cardBudget:number)=>z.discriminatedUnion("type",[
+const actionInputFor=(openingHand:number)=>z.discriminatedUnion("type",[
   z.object({type:z.literal("play"),card:z.string().min(1).max(80),row:z.number().int().min(0).max(19),col:z.number().int().min(0).max(19)}).strict(),
-  z.object({type:z.literal("mulligan"),cards:z.array(z.string().max(80)).max(cardBudget)}).strict(),
+  z.object({type:z.literal("mulligan"),cards:z.array(z.string().max(80)).max(openingHand)}).strict(),
   z.object({type:z.literal("pass")}).strict(),z.object({type:z.literal("surrender")}).strict(),
 ]);
 // Never return GameState/MatchRecord, seed/RNG, hidden instance IDs, raw events,
 // activation/history blobs, private decks or full-state signatures to a player.
 export const publicMatch=battleView;
 export function matchRoutes(app:FastifyInstance,pool:DB,auth:Authentication,serverConfig:BackendConfig){
-  // Payload budget bounds parsing; the authoritative pinned hand and engine
-  // enforce actual selection membership, uniqueness and mulligan availability.
-  const actionInput=actionInputFor(serverConfig.deckCapacity);
   const previews=new PreviewCache();
   const opponents=(pack:ContentPack,config:GameState["config"],construction?:DeckConstruction,membership?:Pick<EligibilityCatalog,"collections"|"rarities">)=>pack.decks.filter(deck=>validateDeck(deck.cards,libraryOf(pack),config).length===0&&rulesetDeckIssues(deck.cards,libraryOf(pack),config,construction,membership).length===0);
   async function own(db:any,id:string,playerId:string,lock=false){const {rows:[r]}=await db.query(`SELECT * FROM kd.match WHERE id=$1 AND player_id=$2 ${lock?"FOR UPDATE":""}`,[id,playerId]);if(!r)reject(404,"match_missing","Match was not found.");return decorateMatch(db,r);}
@@ -98,7 +95,7 @@ export function matchRoutes(app:FastifyInstance,pool:DB,auth:Authentication,serv
     const pack=await contentVersion(pool,row.version_id);return previews.put(key,{matchId:row.id,revision:row.revision,card:b.card,destinations:placementDestinations(row.state,libraryOf(pack),0,b.card)});
   });
   app.post<{Params:{id:string}}>("/api/matches/:id/preview",async req=>{
-    const a=await auth.actor(req),b=z.object({revision:z.number().int().min(0),action:actionInput}).strict().parse(req.body),row=await own(pool,uuid.parse(req.params.id),a.id);
+    const a=await auth.actor(req),input=z.object({revision:z.number().int().min(0),action:z.unknown()}).strict().parse(req.body),row=await own(pool,uuid.parse(req.params.id),a.id),b={...input,action:actionInputFor(row.state.config.openingHand).parse(input.action)};
     await rateLimit(pool,"placement-preview:"+keyed(a.id,serverConfig),120,60);
     if(row.revision!==b.revision)reject(409,"stale_match","Match changed. Reload before previewing.");
     if(b.action.type!=="play")reject(400,"preview_play_only","Select a legal placement for a preview.");
@@ -108,9 +105,13 @@ export function matchRoutes(app:FastifyInstance,pool:DB,auth:Authentication,serv
     if(p.fault)reject(400,"illegal_action","This action cannot resolve safely.");return previews.put(key,{...p,matchId:row.id,revision:row.revision});
   });
   app.post<{Params:{id:string}}>("/api/matches/:id/actions",async req=>{
-    const actor=await auth.actor(req),id=uuid.parse(req.params.id),b=z.object({revision:z.number().int().min(0),requestId:operationKey,action:actionInput}).strict().parse(req.body);
+    const actor=await auth.actor(req),id=uuid.parse(req.params.id),input=z.object({revision:z.number().int().min(0),requestId:operationKey,action:z.unknown()}).strict().parse(req.body);
     return transaction(pool,async c=>{
-      const row=await own(c,id,actor.id,true),{rows:[prior]}=await c.query("SELECT 1 FROM kd.match_request WHERE match_id=$1 AND request_id=$2",[id,b.requestId]);
+      const row=await own(c,id,actor.id,true);
+      // Transport body size is bounded globally. Action-specific bounds follow
+      // immutable match settings, even after a lower storage budget or restart.
+      const b={...input,action:actionInputFor(row.state.config.openingHand).parse(input.action)},
+        {rows:[prior]}=await c.query("SELECT 1 FROM kd.match_request WHERE match_id=$1 AND request_id=$2",[id,b.requestId]);
       if(prior)reject(409,"duplicate_action","This action request was already committed.");if(row.revision!==b.revision)reject(409,"stale_match","Match changed in another session. Reload before acting.");
       if(row.status==="finished")reject(409,"match_finished","The match is already complete.");
       const pack=await contentVersion(c,row.version_id),library=libraryOf(pack);let state:GameState=row.state,record:MatchRecord=row.record;

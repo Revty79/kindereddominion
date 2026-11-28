@@ -54,14 +54,23 @@ publication checks, migrations, workflow and updater are unchanged.
 
 The five-card API mulligan bound also rejected valid seven-card openings. A native
 regression reproduced that rejection after the fixture correction (five passes,
-one failure). Parsing now uses the configured card payload budget; the preserved
-engine still enforces pinned-hand membership, uniqueness and availability. All
+one failure). Action parsing now uses the immutable match's opening-hand size;
+the global transport body bound remains intact and the preserved engine still
+enforces hand membership, uniqueness and availability. All
 six corrected ruleset tests, six tactical-preview tests and 17 original backend
 tests pass. Three compiled browser journeys pass together, including real UI
 selection/exchange of seven cards and a verified server replay. Together with the
 two original Deck Builder journeys this supplies five distinct browser cases.
 B–C remains ineligible until the corrected exact commit passes CI; main stays at
 accepted A. D–E has not started.
+
+Follow-up `fbe06a5` had a verified matching archive/restoration, but its in-progress
+CI 46202196677 was cancelled when restart review found that a lowered deck-storage
+budget could reject an already accepted seven-card hand. A focused test reproduced
+that rejection after API restart. The corrected parser now derives action bounds
+from the pinned match, independently of current deck-storage budgets. This
+superseding change requires its own exact-source archive and CI; the cancelled run
+is not presented as acceptance.
 
 The following sections retain the earlier recovery history and evidence, rather
 than treating uncommitted recovery receipts as a second implementation.

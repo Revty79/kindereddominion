@@ -71,7 +71,11 @@ describe.sequential("immutable ruleset-bound player decks",()=>{
     expect(match.body.hand).toHaveLength(7);
     const forged=await c.request("POST",`/matches/${match.body.id}/actions`,{revision:match.body.revision,requestId:crypto.randomUUID(),action:{type:"mulligan",cards:["not-an-owned-hand-instance"]}});expect(forged.status).toBe(400);expect(forged.body.error.code).toBe("illegal_action");
     const oversized=await c.request("POST",`/matches/${match.body.id}/actions`,{revision:match.body.revision,requestId:crypto.randomUUID(),action:{type:"mulligan",cards:Array(config.deckCapacity+1).fill("bounded-payload")}});expect(oversized.status).toBe(400);expect(oversized.body.error.code).toBe("invalid_input");
-    const exchanged=await c.request("POST",`/matches/${match.body.id}/actions`,{revision:match.body.revision,requestId:crypto.randomUUID(),action:{type:"mulligan",cards:match.body.hand.map((card:any)=>card.id)}});expect(exchanged.status,JSON.stringify(exchanged.body)).toBe(200);expect(exchanged.body.status).toBe("playing");
+    // A storage-budget change must not invalidate an accepted match's pinned hand.
+    await app.close();app=await createApi({...config,deckCapacity:1},pool);
+    try{
+      const exchanged=await c.request("POST",`/matches/${match.body.id}/actions`,{revision:match.body.revision,requestId:crypto.randomUUID(),action:{type:"mulligan",cards:match.body.hand.map((card:any)=>card.id)}});expect(exchanged.status,JSON.stringify(exchanged.body)).toBe(200);expect(exchanged.body.status).toBe("playing");
+    }finally{await app.close();app=await createApi(config,pool);}
     const stored=(await pool.query("SELECT * FROM kd.match WHERE id=$1",[match.body.id])).rows[0];expect(stored.version_id).toBe(pack.id);expect(stored.record.rulesetRef).toEqual(ref);validateRecord(stored.record);
     expect(stored.record.actions.some((entry:any)=>entry.action.type==="mulligan"&&entry.action.player===0&&entry.action.cards.length===7)).toBe(true);
     const snapshot=JSON.stringify({config:stored.config,decks:stored.decks,record:stored.record});
