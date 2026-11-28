@@ -275,18 +275,43 @@
         "passed": 7,
         "failed": 0,
         "skipped": 0
+      },
+      {
+        "category": "clean",
+        "group": "clean-player",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
       }
     ],
     "counts": {
       "legacy": 77,
       "specialized": 81,
-      "fresh": 7
+      "fresh": 7,
+      "clean": 1
     },
     "passedBeforeCleanCheckout": 165,
-    "existingVariantGates": 3
+    "existingVariantGates": 3,
+    "passed": 166
   },
   "cleanCheckout": {
-    "pendingBeforePublication": true
+    "sourceCommit": "8cda449b10f44745f9b8bb53ff1e3101f613d8ad",
+    "cleanCheckout": true,
+    "emptyBrowserStorage": true,
+    "ordinaryPlayer": true,
+    "foundingCards": 150,
+    "decodedRepositoryImages": 150,
+    "playerAssets": 152,
+    "sourceMastersServed": false,
+    "browserArtworkImportRequired": false,
+    "starterUnique": 30,
+    "recommendedBattleDeck": 15,
+    "ownerDevTouched": false,
+    "hostedTouched": false,
+    "lockedDependenciesInstalled": true,
+    "freshSchemaInitialized": true,
+    "productionBuildsPassed": true,
+    "passedCases": 1
   },
   "postgresRestart": {
     "ownedIsolatedClusterOnly": true,
@@ -409,7 +434,7 @@
   },
   "secretScan": {
     "trackedPrivateFiles": 0,
-    "sourceFilesChecked": 743,
+    "sourceFilesChecked": 744,
     "privateValuesChecked": 3,
     "buildFilesChecked": 80,
     "secretMatches": 0
@@ -419,5 +444,6 @@
   "realPayments": false,
   "founderCardsIssued": false,
   "v17Implemented": false,
-  "exactCommitCI": "Required final handoff receipt; unchanged pinned workflow and release policy."
+  "exactCommitCI": "Required final handoff receipt; unchanged pinned workflow and release policy.",
+  "testedImplementationCommit": "8cda449b10f44745f9b8bb53ff1e3101f613d8ad"
 }
