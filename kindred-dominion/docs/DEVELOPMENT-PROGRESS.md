@@ -35,8 +35,33 @@ Windows skips. The verified A backup restores and upgrades to schema 36 with all
 140 tables/2,366 original rows and runtime artwork/releases preserved, source
 unchanged. A label defect and refresh-completion behavior are corrected; a combined
 QA run's 601st request correctly hit the unchanged 600/minute protection. Failed
-receipts remain separate. B–C still requires its clean committed-source companion
-and exact-commit CI before D–E starts.
+receipts remain separate. Candidate `b583674d7037724ee9fef9fd7c5cbe80ed737c8d`
+has a verified committed-source/database companion: all 140 tables/15,245 rows,
+22 ruleset-bound decks, a 250-card stored deck and three pinned matches survive
+isolated restoration, normal seeding and full-column verification; source remains
+unchanged. This feature fixture has no runtime artwork; the separate A upgrade
+receipt above supplies that coverage.
+
+[First B–C CI 46199082374](https://github.com/Revty79/kindereddominion/actions/runs/46199082374)
+failed in the PostgreSQL suite and lists all six new ruleset-deck cases. It is not
+an acceptance receipt. Its assertion details were not emitted by the existing
+privacy-preserving runner. A fresh uncached run reproduced the same 436 passes and
+six failures: earlier revision-integrity tests advanced N001, while the new fixture
+attempted to republish original revision 1. The test-only fixture now follows the
+existing limited/economy fixture pattern, explicitly carrying forward or advancing
+immutable definition revisions without changing original statistics. Production
+publication checks, migrations, workflow and updater are unchanged.
+
+The five-card API mulligan bound also rejected valid seven-card openings. A native
+regression reproduced that rejection after the fixture correction (five passes,
+one failure). Parsing now uses the configured card payload budget; the preserved
+engine still enforces pinned-hand membership, uniqueness and availability. All
+six corrected ruleset tests, six tactical-preview tests and 17 original backend
+tests pass. Three compiled browser journeys pass together, including real UI
+selection/exchange of seven cards and a verified server replay. Together with the
+two original Deck Builder journeys this supplies five distinct browser cases.
+B–C remains ineligible until the corrected exact commit passes CI; main stays at
+accepted A. D–E has not started.
 
 The following sections retain the earlier recovery history and evidence, rather
 than treating uncommitted recovery receipts as a second implementation.

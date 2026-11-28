@@ -12,6 +12,7 @@ import type {ContentPack} from "../../src/content/types";
 import type {DeckConstruction} from "../../src/content/deck-construction";
 import {documentOf} from "../deck-schema";
 import {validateRecord} from "../../src/replay/record";
+import {reviewedFixtureRevisions} from "./content-fixtures";
 
 const config=readConfig();if(config.environment!=="integration")throw Error("Ruleset tests require a registered disposable PostgreSQL target.");
 const pool=database(config),run=crypto.randomBytes(5).toString("hex"),password=crypto.randomBytes(26).toString("base64url");
@@ -24,7 +25,7 @@ class Client{
 const nature=(n:number)=>Array.from({length:n},(_,i)=>"n"+String(i%30+1).padStart(3,"0"));
 const policy=(count=25,execution:DeckConstruction["execution"]="generalized-private"):DeckConstruction=>({schema:1,size:{kind:"exact",count},openingHand:Math.min(7,Math.floor(count/2)),maxCopies:2,cardLimits:{},kindreds:[],collections:[],excludeCards:[],mixed:true,execution});
 async function published(construction=policy(),options:{mode?:"standard"|"free";channel?:"official"|"development"}={}){
-  const pack=structuredClone(currentOwnerContent()),id=`bc-pack-${run}-${serial++}`,ruleId="bc-rule";
+  const pack=await reviewedFixtureRevisions(pool,currentOwnerContent()),id=`bc-pack-${run}-${serial++}`,ruleId="bc-rule";
   pack.id=id;pack.name="Disposable ruleset fixture";pack.createdAt=new Date().toISOString();
   const base={...structuredClone(DEFAULT_CONFIG),mode:options.mode??"standard",deckSize:construction.execution==="classic-compatible"?(construction.size.kind==="exact"?construction.size.count:construction.size.maximum):15,openingHand:construction.execution==="classic-compatible"?construction.openingHand:5};
   pack.rulesets.push({id:ruleId,name:"Private construction fixture",description:"Not an approved competitive format",revision:1,config:base,completion:"twoPasses",construction});
@@ -67,7 +68,12 @@ describe.sequential("immutable ruleset-bound player decks",()=>{
   it("freezes accepted variable-size content/config/decks and records a valid Classic replay without legitimate rewards",async()=>{
     const c=await new Client().register(),{pack,ref}=await published(policy(25,"classic-compatible")),deck=await c.request("POST","/decks",doc(ref));expect(deck.status).toBe(201);
     const match=await c.request("POST","/matches",{deckId:deck.body.id,opponentDeckId:"bc-opponent"});expect(match.status,JSON.stringify(match.body)).toBe(200);expect(match.body.testingAccess).toBe(true);expect(match.body.configuration).toMatchObject({deckSize:25,openingHand:7});
+    expect(match.body.hand).toHaveLength(7);
+    const forged=await c.request("POST",`/matches/${match.body.id}/actions`,{revision:match.body.revision,requestId:crypto.randomUUID(),action:{type:"mulligan",cards:["not-an-owned-hand-instance"]}});expect(forged.status).toBe(400);expect(forged.body.error.code).toBe("illegal_action");
+    const oversized=await c.request("POST",`/matches/${match.body.id}/actions`,{revision:match.body.revision,requestId:crypto.randomUUID(),action:{type:"mulligan",cards:Array(config.deckCapacity+1).fill("bounded-payload")}});expect(oversized.status).toBe(400);expect(oversized.body.error.code).toBe("invalid_input");
+    const exchanged=await c.request("POST",`/matches/${match.body.id}/actions`,{revision:match.body.revision,requestId:crypto.randomUUID(),action:{type:"mulligan",cards:match.body.hand.map((card:any)=>card.id)}});expect(exchanged.status,JSON.stringify(exchanged.body)).toBe(200);expect(exchanged.body.status).toBe("playing");
     const stored=(await pool.query("SELECT * FROM kd.match WHERE id=$1",[match.body.id])).rows[0];expect(stored.version_id).toBe(pack.id);expect(stored.record.rulesetRef).toEqual(ref);validateRecord(stored.record);
+    expect(stored.record.actions.some((entry:any)=>entry.action.type==="mulligan"&&entry.action.player===0&&entry.action.cards.length===7)).toBe(true);
     const snapshot=JSON.stringify({config:stored.config,decks:stored.decks,record:stored.record});
     await published(policy(20));expect((await c.request("GET",`/deck-rulesets/${pack.id}`)).body.content.id).toBe(pack.id);
     const edit=await c.request("PUT",`/decks/${deck.body.id}`,{...documentOf(deck.body),name:"Renamed after snapshot",revision:deck.body.revision});expect(edit.status,JSON.stringify(edit.body)).toBe(200);

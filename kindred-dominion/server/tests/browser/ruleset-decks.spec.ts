@@ -9,7 +9,9 @@ import {collectibleRegistry} from "../../../src/content/owner";
 import {currentOwnerContent} from "../../../src/content/current";
 import {DEFAULT_CONFIG} from "../../../src/engine/config";
 import {releaseServices} from "./release-services";
-import {register,login,chooseStarter,nav,playerApi} from "./player-helpers";
+import {register,login,chooseStarter,nav,playerApi,acceptedPresentation} from "./player-helpers";
+import {reviewedFixtureRevisions} from "../content-fixtures";
+import {validateRecord} from "../../../src/replay/record";
 
 const enabled=process.env.KINDRED_RULESET_DECK_ACCEPT==="yes",config=readConfig(),pool=database(config),services=releaseServices(config.apiPort,Number(new URL(config.origin).port));
 if(enabled&&(config.environment!=="integration"||config.port===5432||config.apiPort===3001||new URL(config.origin).port==="5173"||config.registration!=="local"||config.localTestingAcquisition))throw Error("Ruleset deck acceptance requires a registered disposable target and dedicated compiled-service ports.");
@@ -18,9 +20,12 @@ const pack=structuredClone(currentOwnerContent());pack.id="bc-browser-"+run;pack
 pack.rulesets.push({id:"bc-range",name:"Private 20–40 card laboratory formation",description:"Provisional private construction only",revision:1,completion:"twoPasses",config:structuredClone(DEFAULT_CONFIG),
   construction:{schema:1,size:{kind:"range",minimum:20,maximum:40},openingHand:7,maxCopies:2,cardLimits:{},kindreds:["Nature"],collections:[],excludeCards:[],mixed:false,execution:"generalized-private"}});
 const ref={contentVersion:pack.id,id:"bc-range",revision:1};
-let copyId:string;
+const classicRef={contentVersion:pack.id,id:"bc-opening-seven",revision:1};
+pack.rulesets.push({id:classicRef.id,name:"Private Classic 25 / seven-card opening",description:"Disposable server integration fixture; no progression",revision:1,completion:"twoPasses",config:{...structuredClone(DEFAULT_CONFIG),deckSize:25,openingHand:7},construction:{schema:1,size:{kind:"exact",count:25},openingHand:7,maxCopies:2,cardLimits:{},kindreds:["Nature"],collections:[],excludeCards:[],mixed:false,execution:"classic-compatible"}});
+pack.decks.push({id:"bc-opening-opponent",name:"Disposable 25-card opponent",subtitle:"Private acceptance fixture",strategy:"",cards:Array.from({length:25},(_,i)=>"n"+String(i+1).padStart(3,"0")),collection:"Nature"});
+let copyId:string,sourceId:string;
 test.use({baseURL:config.origin,viewport:{width:1440,height:1000}});
-test.beforeAll(async()=>{if(!enabled)return;await fs.mkdir(".local/v1.4",{recursive:true});await fs.mkdir(".local/v17bc/screenshots",{recursive:true});await target(pool,config);await applyMigrations(pool,config);await seedRepository(pool);await publishContent(pool,pack,"official",true,process.cwd(),collectibleRegistry(),"explicit-repository");await services.start();});
+test.beforeAll(async()=>{if(!enabled)return;await fs.mkdir(".local/v1.4",{recursive:true});await fs.mkdir(".local/v17bc/screenshots",{recursive:true});await target(pool,config);await applyMigrations(pool,config);await seedRepository(pool);Object.assign(pack,await reviewedFixtureRevisions(pool,pack));await publishContent(pool,pack,"official",true,process.cwd(),collectibleRegistry(),"explicit-repository");await services.start();});
 test.afterAll(async()=>{await services.stop();if(enabled)await publishContent(pool,currentOwnerContent(),"official",true,process.cwd(),collectibleRegistry(),"explicit-repository");await pool.end();});
 const saved=(page:Page)=>expect(page.locator('.deck-save-state[data-save-state="saved"]')).toBeVisible();
 const row=(page:Page,id:string)=>page.locator(`.player-deck-grid>[data-deck-id="${id}"]`);
@@ -56,6 +61,7 @@ test.describe.serial("Compiled ruleset-aware player Deck Builder",()=>{
     test.skip(!enabled);test.setTimeout(180000);const errors:string[]=[];page.on("pageerror",e=>errors.push(e.message));
     await register(page,username,password);await chooseStarter(page,"Nature");
     const source=(await playerApi(page,"/decks")).body.decks[0],original=(await playerApi(page,`/decks/${source.id}`)).body,inventory=(await playerApi(page,"/collection")).body.inventory;
+    sourceId=source.id;
     await nav(page,"Deck Builder");await row(page,source.id).getByRole("button",{name:`Edit ${source.name}`,exact:true}).click();await saved(page);
     await page.getByLabel("Deck ruleset",{exact:true}).selectOption(JSON.stringify(ref));await saved(page);
     await expect(page.locator(".deck-card-counter")).toHaveText("15/20–40 cards selected");await expect(page.getByRole("region",{name:"Deck composition analysis"})).toContainText("requires 20–40");
@@ -86,5 +92,21 @@ test.describe.serial("Compiled ruleset-aware player Deck Builder",()=>{
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);await page.screenshot({path:".local/v17bc/screenshots/ruleset-deck-mobile.png",fullPage:true});
     await page.getByRole("button",{name:"Save draft",exact:true}).tap();await expect(row(page,copyId)).toContainText("Recovered larger ruleset deck");
     await fs.writeFile(".local/v17bc/browser-result.json",JSON.stringify({compiled:true,cards:25,range:[20,40],openingHand:7,copyPreserved:true,sourcePreserved:true,inventoryPreserved:true,unsupportedExecutionRejected:true,apiRestart:true,offline24Cards:true,touch390:true,hostedTouched:false},null,2));await context.close();
+  });
+  test("exchanges all seven cards through the real compiled battle controls under the pinned ruleset",async({page})=>{
+    test.skip(!enabled);await login(page,username,password);const source=(await playerApi(page,`/decks/${sourceId}`)).body,inventory=(await playerApi(page,"/collection")).body.inventory;
+    await nav(page,"Deck Builder");await row(page,sourceId).getByRole("button",{name:`Edit ${source.name}`,exact:true}).click();await saved(page);
+    await page.getByLabel("Deck ruleset",{exact:true}).selectOption(JSON.stringify(classicRef));await saved(page);await page.getByRole("button",{name:"Save as separate ruleset copy",exact:true}).click();await saved(page);
+    await page.getByLabel("Deck name",{exact:true}).fill("Private seven-card opening formation");
+    for(const card of pack.cards.filter(c=>c.kindred==="Nature"&&!source.cards.includes(c.id)).slice(0,10)){await page.getByRole("searchbox",{name:"Search cards",exact:true}).fill(card.collectible!.number);await page.getByRole("button",{name:`Add ${card.collectible!.number} to deck`,exact:true}).click();}
+    await saved(page);await page.getByRole("button",{name:"Save deck",exact:true}).click();
+    const ready=(await playerApi(page,"/decks")).body.decks.find((d:any)=>d.name==="Private seven-card opening formation");expect(ready.rulesetRef).toEqual(classicRef);expect(ready.cards).toHaveLength(25);
+    await row(page,ready.id).getByRole("button",{name:"Select for battle",exact:true}).click();await expect(row(page,ready.id)).toContainText("Selected for battle");await nav(page,"Play");await expect(page.getByLabel("Battle deck",{exact:true})).toHaveValue(ready.id);await page.getByLabel("Opponent",{exact:true}).selectOption("bc-opening-opponent");
+    await page.getByRole("button",{name:"Begin match",exact:true}).click();await expect(page.getByRole("button",{name:"Keep hand",exact:true})).toBeVisible();const hand=page.locator("[data-hand-instance]");await expect(hand).toHaveCount(7);
+    for(let i=0;i<7;i++)await hand.nth(i).click();await page.screenshot({path:".local/v17bc/screenshots/seven-card-exchange.png",fullPage:true});
+    const response=page.waitForResponse(r=>r.request().method()==="POST"&&/\/api\/matches\/[^/]+\/actions$/.test(new URL(r.url()).pathname));await page.getByRole("button",{name:"Exchange 7 selected cards",exact:true}).click();const result=await response;expect(result.status()).toBe(200);const view=await result.json();await acceptedPresentation(page,view);
+    const stored=(await pool.query("SELECT record,testing_access FROM kd.match WHERE id=$1",[view.id])).rows[0];validateRecord(stored.record);expect(stored.testing_access).toBe(true);expect(stored.record.rulesetRef).toEqual(classicRef);expect(stored.record.actions.some((e:any)=>e.action.type==="mulligan"&&e.action.player===0&&e.action.cards.length===7)).toBe(true);
+    expect((await playerApi(page,`/decks/${sourceId}`)).body).toEqual(source);expect((await playerApi(page,"/collection")).body.inventory).toEqual(inventory);
+    await fs.writeFile(".local/v17bc/browser-opening-result.json",JSON.stringify({compiled:true,cards:25,openingHand:7,exchanged:7,actualServerRecord:true,replayVerified:true,sourcePreserved:true,inventoryPreserved:true,noLegitimateRewards:true,hostedTouched:false},null,2));
   });
 });
