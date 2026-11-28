@@ -1,0 +1,423 @@
+{
+  "milestone": "V1.6I.13",
+  "date": "2026-11-28",
+  "baseCommit": "46bc6ff5772861e94922ed2844a9b33043b26aa4",
+  "unit": {
+    "passed": 1229,
+    "files": 45
+  },
+  "postgres18": {
+    "passed": 393,
+    "files": 37
+  },
+  "operatorWindows": {
+    "passed": 53,
+    "linuxOnlySkipped": 2,
+    "mandatoryUbuntuCI": true
+  },
+  "compiledBrowser": {
+    "groups": [
+      {
+        "category": "legacy",
+        "group": "experience-nature",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "category": "legacy",
+        "group": "experience-mythical",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "category": "legacy",
+        "group": "experience-arcane",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "category": "legacy",
+        "group": "experience-undead",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "category": "legacy",
+        "group": "experience-constructs",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "category": "legacy",
+        "group": "deck-builder",
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "category": "legacy",
+        "group": "placement",
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "category": "legacy",
+        "group": "tactical",
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "category": "legacy",
+        "group": "resolution",
+        "passed": 13,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "category": "legacy",
+        "group": "history",
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "category": "legacy",
+        "group": "viewport",
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "category": "legacy",
+        "group": "accounts",
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "category": "legacy",
+        "group": "identity",
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "category": "legacy",
+        "group": "collections",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "category": "legacy",
+        "group": "matches",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "category": "legacy",
+        "group": "economy",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "category": "legacy",
+        "group": "shop",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "category": "legacy",
+        "group": "trading",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "category": "legacy",
+        "group": "trading-safety",
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "category": "legacy",
+        "group": "commerce",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "category": "legacy",
+        "group": "commerce-admin",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "category": "legacy",
+        "group": "control",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "category": "legacy",
+        "group": "release",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "category": "legacy",
+        "group": "starters",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "category": "specialized",
+        "group": "studio-authoring",
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "category": "specialized",
+        "group": "studio-laboratory",
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "category": "specialized",
+        "group": "trading-experience",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "category": "specialized",
+        "group": "onboarding",
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "category": "specialized",
+        "group": "launch-catalog",
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "category": "specialized",
+        "group": "storefront",
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "category": "specialized",
+        "group": "cosmetics",
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "category": "specialized",
+        "group": "limited",
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "category": "specialized",
+        "group": "store-acceptance",
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "category": "specialized",
+        "group": "setup",
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "category": "specialized",
+        "group": "offline-gameplay",
+        "passed": 30,
+        "failed": 0,
+        "skipped": 3
+      },
+      {
+        "category": "specialized",
+        "group": "offline-invited",
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "category": "fresh",
+        "group": "fresh-installation",
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0
+      }
+    ],
+    "counts": {
+      "legacy": 77,
+      "specialized": 81,
+      "fresh": 7
+    },
+    "passedBeforeCleanCheckout": 165,
+    "existingVariantGates": 3
+  },
+  "cleanCheckout": {
+    "pendingBeforePublication": true
+  },
+  "postgresRestart": {
+    "ownedIsolatedClusterOnly": true,
+    "port": 57555,
+    "allOriginalRowsAndColumnsPreserved": true,
+    "emptyBrowserStorageLogin": true,
+    "syntheticFixturePasswordResetByTrustedCli": true,
+    "starterIdentities": 30,
+    "starterCopies": 40,
+    "finishedMatchRetained": true,
+    "progressionRetained": true,
+    "normalDevTouched": false,
+    "hostedTouched": false
+  },
+  "preservation": [
+    {
+      "fromSchema": 31,
+      "toSchema": 33,
+      "relations": 128,
+      "rows": 78208,
+      "allExistingColumnsPreserved": true,
+      "originalSourceUntouched": true,
+      "normalDevWrites": false,
+      "hostedAccessed": false
+    },
+    {
+      "fromSchema": 32,
+      "toSchema": 33,
+      "relations": 131,
+      "rows": 1393,
+      "allExistingColumnsPreserved": true,
+      "originalSourceUntouched": true,
+      "normalDevWrites": false,
+      "hostedAccessed": false
+    },
+    {
+      "fromSchema": 20,
+      "toSchema": 33,
+      "relations": 107,
+      "rows": 2187,
+      "allExistingColumnsPreserved": true,
+      "originalSourceUntouched": true,
+      "normalDevWrites": false,
+      "hostedAccessed": false
+    }
+  ],
+  "genuineStripeSandbox": {
+    "genuineStripeSandbox": true,
+    "hostedCheckout": true,
+    "verifiedCliWebhooks": true,
+    "aetherPayment": true,
+    "fixedContentPayment": true,
+    "fixedCopiesGranted": 30,
+    "decline": true,
+    "cancelReturn": true,
+    "expiration": true,
+    "actualEventResignedReplayExactlyOnce": true,
+    "actualReceipt": true,
+    "genuineRefund": true,
+    "originalSourceReview": true,
+    "ledgerReconciled": true,
+    "livePayments": false,
+    "ownerConfigurationUnchanged": true
+  },
+  "genuineStripeDispute": {
+    "genuineStripeSandbox": true,
+    "providerCreatedDispute": true,
+    "originalAetherHeld": 500,
+    "heldSpendingRejected": true,
+    "noPartialGrant": true,
+    "providerWonEvidence": true,
+    "verifiedCloseWebhook": true,
+    "explicitReviewRequired": true,
+    "originalAetherRetained": 500,
+    "unrelatedInventoryPreserved": true,
+    "ledgersReconciled": true,
+    "livePayments": false
+  },
+  "production": {
+    "registeredAssets": 153,
+    "publishedPackages": 2,
+    "playerArtworkChecksumsVerified": 152,
+    "playerDevelopmentChunks": 0,
+    "sourceMastersInBuild": false
+  },
+  "geometry": {
+    "matches": 40,
+    "faults": 0,
+    "timeouts": 0,
+    "invariants": 0,
+    "loopSafeguards": 0,
+    "participants": 2,
+    "boards": [
+      "3x5",
+      "3x7",
+      "5x7",
+      "5x9",
+      "10x10"
+    ]
+  },
+  "catalogSmoke": {
+    "classic": {
+      "attempted": 30,
+      "completed": 30,
+      "draws": 0,
+      "faults": 0,
+      "timeouts": 0,
+      "invariants": 0,
+      "loopSafeguards": 0
+    },
+    "domination": {
+      "attempted": 30,
+      "completed": 30,
+      "draws": 0,
+      "faults": 0,
+      "timeouts": 0,
+      "invariants": 0,
+      "loopSafeguards": 0
+    }
+  },
+  "secretScan": {
+    "trackedPrivateFiles": 0,
+    "sourceFilesChecked": 743,
+    "privateValuesChecked": 3,
+    "buildFilesChecked": 80,
+    "secretMatches": 0
+  },
+  "hostedAccess": false,
+  "normalDevWrites": false,
+  "realPayments": false,
+  "founderCardsIssued": false,
+  "v17Implemented": false,
+  "exactCommitCI": "Required final handoff receipt; unchanged pinned workflow and release policy."
+}

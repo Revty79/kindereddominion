@@ -111,7 +111,7 @@ export const studioHelp=[
     "id": "Alpha testers",
     "section": "Limited Edition Workshop",
     "title": "Prepare Founder’s Legacy recognition",
-    "body": "Administrators can record non-personal tester evidence and explicitly approve a verified account. No five-card set is fabricated. Before an authorized TEST reset export recognition privately and verify its checksum against a trusted original. Import creates unverified records and prior-award markers only. Recheck current account bindings. Supply/inventory restoration requires a database backup; recognition import never mints replacement serials."
+    "body": "Administrators review private tester evidence and an actual registered active account; an invitation alone is not eligibility. Inspect private recognition history before approval. No five-card set is fabricated. Before an authorized TEST reset export recognition privately and verify its checksum against a trusted original. Version 2 retains an opaque archived account reference, never credentials. Import creates unverified, unlinked records and prior-award markers only. Explicitly reconcile a returning person to the verified new account while retaining the original reference. Supply/inventory and complete review-history restoration require a database backup; recognition import never mints replacement serials."
   },
   {
     "id": "Publication",

@@ -35,6 +35,7 @@ const groups:Group[]=[
  {name:"cosmetics",file:"cosmetics",flag:"KINDRED_COSMETICS_ACCEPT",ports:[3108,5279],simulation:true,optional:true},
  {name:"trading-experience",file:"trading-experience",flag:"KINDRED_TRADING_EXPERIENCE_ACCEPT",ports:[3118,5289],optional:true},
  {name:"onboarding",file:"onboarding",flag:"KINDRED_ONBOARDING_ACCEPT",ports:[3120,5291],optional:true},
+ {name:"fresh-installation",file:"fresh-installation",flag:"KINDRED_FRESH_INSTALL_ACCEPT",ports:[3134,5305],optional:true},
  {name:"studio-authoring",file:"studio-authoring",flag:"KINDRED_STUDIO_AUTHORING_ACCEPT",ports:[3132,5303],optional:true},
  {name:"studio-laboratory",file:"studio-laboratory",flag:"KINDRED_STUDIO_LAB_ACCEPT",ports:[3130,5301],optional:true},
  {name:"offline-gameplay",file:"offline-gameplay",ports:[3122,5293],external:true,full:true,optional:true},
@@ -58,6 +59,7 @@ for(const group of selected){
  const [api,frontend]=group.ports??[3094,5255],privateFile=path.resolve(directory,group.name+"-"+crypto.randomUUID()+".env");
  fs.writeFileSync(privateFile,source+`\nAPI_PORT=${api}\nFRONTEND_ORIGIN=http://127.0.0.1:${frontend}\nSESSION_SECRET=${crypto.randomBytes(48).toString("base64url")}\nREGISTRATION_MODE=${group.invite?"invite":"local"}\nLOCAL_TEST_ACQUISITION=${!!group.sampler}\nCOMMERCE_MODE=${group.simulation?"simulation":"disabled"}\nECONOMY_ENABLED=${!group.sampler}\n`,{mode:0o600});
  const processEnv:NodeJS.ProcessEnv={...process.env,KINDRED_ENV_FILE:privateFile,KINDRED_ACCOUNT_URL:`http://127.0.0.1:${frontend}`};for(const g of groups)if(g.flag)delete processEnv[g.flag];if(group.flag)processEnv[group.flag]="yes";
+ if(group.name==="fresh-installation")processEnv.KINDRED_ROOT=path.resolve(".local/v1.6i13/fresh-assets");
  if(group.name==="cosmetics")processEnv.KINDRED_ROOT=path.resolve(".local/v1.6h56/browser-assets");
  if(group.name==="limited")processEnv.KINDRED_ROOT=path.resolve(".local/v1.6hl/browser-assets");
  if(group.name==="store-acceptance")processEnv.KINDRED_ROOT=path.resolve(".local/v1.6h78/browser-assets");
