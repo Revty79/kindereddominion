@@ -1,5 +1,6 @@
 import { mkdir, readFile, writeFile, rename, stat } from "node:fs/promises";
 import path from "node:path";
+import { isDeepStrictEqual } from "node:util";
 import { fileURLToPath } from "node:url";
 import { project } from "./tooling.mjs";
 import { digest, readPackage } from "./asset-package.mjs";
@@ -42,7 +43,7 @@ export async function importValidatedBundle(
     const existing = registry.assets.find(
       (a) => a.id === asset.id && a.revision === asset.revision,
     );
-    if (existing && JSON.stringify(existing) !== JSON.stringify(asset))
+    if (existing && !isDeepStrictEqual(existing, asset))
       throw new Error(
         "An existing immutable artwork revision has conflicting metadata.",
       );
@@ -64,8 +65,8 @@ export async function importValidatedBundle(
       const prior = await readFile(absolute);
       if (
         relative.startsWith("src/content/published/") &&
-        JSON.stringify(JSON.parse(prior.toString("utf8"))) ===
-          JSON.stringify(JSON.parse(Buffer.from(bytes).toString("utf8")))
+        isDeepStrictEqual(JSON.parse(prior.toString("utf8")),
+          JSON.parse(Buffer.from(bytes).toString("utf8")))
       ) {
         destinations.set(relative, prior);
         continue;

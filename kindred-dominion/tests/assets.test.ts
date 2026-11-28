@@ -94,6 +94,21 @@ async function fixture(change?: (data: any) => void) {
   await writeFile(file, zipSync(files));
   return { file, directory, content, asset, files };
 }
+it("archives existing artwork independently of PostgreSQL JSON object key order", async () => {
+  const first = await fixture();
+  const second = await fixture(data => {
+    const reordered = Object.fromEntries(Object.entries(data.asset).reverse());
+    reordered.source = Object.fromEntries(Object.entries(data.asset.source).reverse());
+    data.content.assets = [reordered];
+  });
+  const root = path.join(first.directory, "repository");
+  await importPackage(first.file, {root});
+  await expect(importPackage(second.file, {root, validateOnly:true})).resolves.toBeTruthy();
+  await importPackage(second.file, {root});
+  const registry = JSON.parse(await readFile(path.join(root,"public/assets/manifest.json"),"utf8"));
+  expect(registry.assets).toHaveLength(1);
+  expect(registry.assets[0]).toEqual(first.asset);
+});
 it("validates genuine PNG, JPEG, WebP and safe geometric SVG; rejects unsupported data", async () => {
   const png = await readFile("tests/fixtures/artwork/test-sprout-source.png");
   expect(identifyImage(png)).toBe("image/png");

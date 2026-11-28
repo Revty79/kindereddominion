@@ -110,7 +110,11 @@ test.describe.serial("compiled direct runtime content publication",()=>{
     packageFile=path.resolve(directory,version+".zip");await(await event).saveAs(packageFile);
     const bundle=await readPackage(packageFile),entry=bundle.manifest.assets.find((a:any)=>a.id===artId);
     expect(Buffer.from(bundle.files[entry.source.path])).toEqual(await fs.readFile(source));
-    const root=path.resolve(directory,"repository-"+run);await importPackage(packageFile,{root,validateOnly:true});await importPackage(packageFile,{root});
+    const root=path.resolve(directory,"repository-"+run);
+    await fs.mkdir(path.join(root,"public/assets"),{recursive:true});
+    const registered={...Object.fromEntries(Object.entries(entry).reverse()),source:Object.fromEntries(Object.entries(entry.source).reverse())};
+    await fs.writeFile(path.join(root,"public/assets/manifest.json"),JSON.stringify({format:"kindred-dominion-asset-registry",schema:1,assets:[registered]}));
+    await importPackage(packageFile,{root,validateOnly:true});await importPackage(packageFile,{root});
     expect(await fs.readFile(path.join(root,entry.source.path))).toEqual(await fs.readFile(source));
     expect(JSON.parse(await fs.readFile(path.join(root,"src/content/published",version+".json"),"utf8")).cards.some((c:any)=>c.id===cardId)).toBe(true);
   });
