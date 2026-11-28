@@ -1,3 +1,6 @@
+import CommercialAuthoring from "./CommercialAuthoring";
+import ArtworkStudio from "./ArtworkStudio";
+import StudioHelp from "./StudioHelp";
 import {publishRuleset} from "../content/rulesets";
 import { useState } from "react";
 import type { CardDefinition } from "../engine/types";
@@ -27,6 +30,11 @@ const sections = [
   "Match Simulator",
   "Match Replay and Diagnostics",
   "Content Versions and Backups",
+  "Artwork Studio",
+  "Product and Collection Designer",
+  "Limited Edition Workshop",
+  "Sandbox Commercial Products",
+  "Studio Help",
 ];
 export default function Studio({
   workspace,
@@ -374,6 +382,9 @@ export default function Studio({
               onRecovery={onRecovery}
             />
           )}
+          {section==="Artwork Studio"&&<ArtworkStudio content={content} onSave={save}/>}
+          {section==="Studio Help"&&<StudioHelp onNavigate={setSection}/>}
+          {["Product and Collection Designer","Limited Edition Workshop","Sandbox Commercial Products"].includes(section)&&(storage==="account"?<CommercialAuthoring key={section} domain={section==="Limited Edition Workshop"?"limited":section==="Sandbox Commercial Products"?"commerce":"shop"}/>:<p>Commercial authoring uses authenticated server drafts. Open your private Studio from the protected control application. Local card, artwork and scenario authoring remains available here.</p>)}
         </main>
       </div>
     </div>

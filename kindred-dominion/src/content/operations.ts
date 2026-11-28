@@ -24,9 +24,10 @@ export function saveCard(
   const next = structuredClone(pack);
   const index = next.cards.findIndex((c) => c.id === originalId);
   const previousIdentity = index >= 0 ? next.cards[index].collectible : undefined;
-  if (previousIdentity && (!card.collectible || ["number", "gameplayId", "setId", "artworkId"].some(key =>
+  if (previousIdentity && (!card.collectible || ["number", "gameplayId", "setId", "expansionId", "edition", "artworkId"].some(key =>
     previousIdentity[key as keyof typeof previousIdentity] !== card.collectible![key as keyof typeof previousIdentity])))
     throw new Error("Permanent collectible number, gameplay identity, founding set and artwork identity cannot be changed. Duplicate as an unnumbered draft instead.");
+  if(previousIdentity && pack.cards[index].kindred!==card.kindred)throw Error("A permanent identity cannot be reassigned to another Kindred. Duplicate as a new draft.");
   if (index < 0) next.cards.push(structuredClone(card));
   else next.cards[index] = structuredClone(card);
   if (previousIdentity && gameplayFingerprint(pack.cards[index]) !== gameplayFingerprint(card))

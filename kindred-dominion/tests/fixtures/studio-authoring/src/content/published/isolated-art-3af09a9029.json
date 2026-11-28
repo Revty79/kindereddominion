@@ -1,0 +1,207 @@
+{
+  "id": "isolated-art-3af09a9029",
+  "kind": "testing",
+  "name": "Studio artwork library",
+  "cards": [],
+  "decks": [],
+  "assets": [
+    {
+      "id": "private-art-3af09a9029",
+      "revision": "249143f63ee6ac61",
+      "path": "assets/cards/private-art-3af09a9029-249143f63ee6ac61.webp",
+      "category": "cards",
+      "sha256": "249143f63ee6ac6195c0c7f48f0d73ebd6a9e5681fa183483c90f73a32709aa4",
+      "mime": "image/webp",
+      "bytes": 2860,
+      "width": 300,
+      "height": 400,
+      "approval": "testing",
+      "source": {
+        "path": "artwork-source/cards/private-art-3af09a9029-6f251ad1f42dc739.png",
+        "sha256": "6f251ad1f42dc739b25d67b2e5eaee6f2369e81c43d570b34588c72956604fdf",
+        "mime": "image/png",
+        "bytes": 7145
+      }
+    }
+  ],
+  "schema": 2,
+  "metadata": {},
+  "rulesets": [
+    {
+      "id": "classic",
+      "name": "Classic",
+      "config": {
+        "mode": "standard",
+        "scoring": "classic",
+        "deckSize": 15,
+        "maxCopies": 2,
+        "collection": "mixed",
+        "safeguards": {
+          "maxCards": 100,
+          "maxResurrections": 2,
+          "maxResolutionSteps": 300,
+          "maxGeneratedPerMatch": 30
+        },
+        "battlefield": {
+          "cols": 5,
+          "rows": 3,
+          "starts": [
+            {
+              "player": 0,
+              "tokens": 1,
+              "positions": [
+                {
+                  "col": 0,
+                  "row": 0
+                },
+                {
+                  "col": 0,
+                  "row": 1
+                },
+                {
+                  "col": 0,
+                  "row": 2
+                }
+              ],
+              "fortification": 0
+            },
+            {
+              "player": 1,
+              "tokens": 1,
+              "positions": [
+                {
+                  "col": 4,
+                  "row": 0
+                },
+                {
+                  "col": 4,
+                  "row": 1
+                },
+                {
+                  "col": 4,
+                  "row": 2
+                }
+              ],
+              "fortification": 0
+            }
+          ],
+          "maxTokens": 3,
+          "maxFortification": 3
+        },
+        "openingHand": 5
+      },
+      "completion": "twoPasses",
+      "description": "Score winning rows using effective creature power."
+    },
+    {
+      "id": "domination",
+      "name": "Domination",
+      "config": {
+        "mode": "standard",
+        "scoring": "domination",
+        "deckSize": 15,
+        "maxCopies": 2,
+        "collection": "mixed",
+        "safeguards": {
+          "maxCards": 100,
+          "maxResurrections": 2,
+          "maxResolutionSteps": 300,
+          "maxGeneratedPerMatch": 30
+        },
+        "battlefield": {
+          "cols": 5,
+          "rows": 3,
+          "starts": [
+            {
+              "player": 0,
+              "tokens": 1,
+              "positions": [
+                {
+                  "col": 0,
+                  "row": 0
+                },
+                {
+                  "col": 0,
+                  "row": 1
+                },
+                {
+                  "col": 0,
+                  "row": 2
+                }
+              ],
+              "fortification": 0
+            },
+            {
+              "player": 1,
+              "tokens": 1,
+              "positions": [
+                {
+                  "col": 4,
+                  "row": 0
+                },
+                {
+                  "col": 4,
+                  "row": 1
+                },
+                {
+                  "col": 4,
+                  "row": 2
+                }
+              ],
+              "fortification": 0
+            }
+          ],
+          "maxTokens": 3,
+          "maxFortification": 3
+        },
+        "openingHand": 5
+      },
+      "completion": "twoPasses",
+      "description": "Winning rows plus surviving creature points."
+    }
+  ],
+  "createdAt": "2026-11-28T13:15:49.663Z",
+  "collections": [
+    {
+      "id": "Nature",
+      "name": "Nature",
+      "color": "#7cae8f",
+      "glyph": "◇",
+      "target": 30,
+      "description": "Strength through growth: evolution, population and cooperation."
+    },
+    {
+      "id": "Mythical",
+      "name": "Mythical",
+      "color": "#d4a365",
+      "glyph": "✧",
+      "target": 30,
+      "description": "Strength through legendary power: offense, individual power and overthrow."
+    },
+    {
+      "id": "Arcane",
+      "name": "Arcane",
+      "color": "#ad9bd3",
+      "glyph": "✦",
+      "target": 30,
+      "description": "Strength through manipulation: auras, reactive combinations and disruption."
+    },
+    {
+      "id": "Undead",
+      "name": "Undead",
+      "color": "#93a6bc",
+      "glyph": "☽",
+      "target": 30,
+      "description": "Strength through death: sacrifice, resurrection and historical deaths."
+    },
+    {
+      "id": "Constructs",
+      "name": "Constructs",
+      "color": "#c4af79",
+      "glyph": "⬡",
+      "target": 30,
+      "description": "Strength through defense: fortification, reinforcement and protection."
+    }
+  ],
+  "engineVersion": "1.3.1"
+}

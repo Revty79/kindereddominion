@@ -175,6 +175,7 @@ export async function readPackage(file) {
     throw new Error(
       "Definition artwork manifest differs from the packaged manifest.",
     );
+  if (content.artworkDrafts?.length) throw new Error("Published packages may not contain private artwork library drafts.");
   for (const [id, metadata] of Object.entries(content.metadata)) {
     if (metadata.artwork || metadata.sourceArtwork)
       throw new Error("Published definitions may not embed base64 artwork.");

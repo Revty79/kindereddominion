@@ -1,3 +1,4 @@
+import {validateArtworkDrafts} from "../assets/authoring";
 import {
   EFFECTS,
   MECHANICS,
@@ -437,6 +438,7 @@ export function validatePack(value: unknown): Issue[] {
   }
   if (pack.cards.every(obj) && requiresOwnerRules(libraryOf(pack)) && pack.engineVersion !== OWNER_ENGINE_VERSION)
     error("content", "Collectible identities and ruleset-cap expressions require engine 1.3.1; historical records are not reinterpreted.");
+  for(const message of validateArtworkDrafts(pack.artworkDrafts)) error("artworkDrafts",message);
   const collectibleNumbers = new Map<string, string>();
   const gameplayNumbers = new Map<string, string>();
   const gameplayDefinitions = new Map<string, string>();

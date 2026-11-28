@@ -1,0 +1,24 @@
+{
+  "format": "kindred-dominion-asset-registry",
+  "schema": 1,
+  "assets": [
+    {
+      "id": "private-art-3af09a9029",
+      "revision": "249143f63ee6ac61",
+      "path": "assets/cards/private-art-3af09a9029-249143f63ee6ac61.webp",
+      "category": "cards",
+      "sha256": "249143f63ee6ac6195c0c7f48f0d73ebd6a9e5681fa183483c90f73a32709aa4",
+      "mime": "image/webp",
+      "bytes": 2860,
+      "width": 300,
+      "height": 400,
+      "approval": "testing",
+      "source": {
+        "path": "artwork-source/cards/private-art-3af09a9029-6f251ad1f42dc739.png",
+        "sha256": "6f251ad1f42dc739b25d67b2e5eaee6f2369e81c43d570b34588c72956604fdf",
+        "mime": "image/png",
+        "bytes": 7145
+      }
+    }
+  ]
+}

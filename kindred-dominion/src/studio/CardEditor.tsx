@@ -1,3 +1,4 @@
+import {collectibleParts} from "../engine/identity";
 import { useMemo, useState } from "react";
 import type { CardDefinition, Prerequisite } from "../engine/types";
 import type { CardMetadata, ContentPack } from "../content/types";
@@ -129,9 +130,13 @@ export default function CardEditor({
               value={card.id}
               disabled={!!originalId}
               placeholder="e.g. moss-sentinel"
-              onChange={(e) => update({ id: e.target.value })}
+              onChange={(e) => update({ id: e.target.value,...(card.collectible?{collectible:{...card.collectible,gameplayId:e.target.value}}:{}) })}
             />
           </Field>
+          <fieldset><legend>Permanent collectible identity</legend><p>Reserve a new number in the repository registry during review. Saving a private draft does not reserve or publish it. Published identities cannot be repurposed.</p>
+          <Field label="Permanent collectible number"><input disabled={!!initial?.collectible} value={card.collectible?.number??""} placeholder="N031" onChange={e=>{const number=e.target.value.toUpperCase();if(!number){update({collectible:undefined});return;}update({collectible:{number,gameplayId:card.id,setId:card.collectible?.setId??"",expansionId:card.collectible?.expansionId??"",edition:card.collectible?.edition??"standard",definitionRevision:card.collectible?.definitionRevision??1,artworkId:card.collectible?.artworkId??`art-${card.id}`}});}}/></Field>
+          {card.collectible&&<>{(["setId","expansionId","edition","artworkId"] as const).map(key=><Field key={key} label={`Collectible ${key}`}><input disabled={!!initial?.collectible} value={card.collectible![key]} onChange={e=>update({collectible:{...card.collectible!,[key]:e.target.value}})}/></Field>)}<p>{collectibleParts(card.collectible.number)?"Number syntax is valid. Registry review still required.":"Use an uppercase Kindred prefix and at least three digits, starting at 001."} Definition revision {card.collectible.definitionRevision}.</p></>}
+          </fieldset>
           <Field label="Card name">
             <input
               value={card.name}

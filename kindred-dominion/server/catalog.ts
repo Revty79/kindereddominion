@@ -16,6 +16,7 @@ import {reject} from "./errors";
 export async function activeContent(db:DB|PoolClient):Promise<ContentPack>{const {rows:[r]}=await db.query("SELECT v.pack FROM kd.content_selection s JOIN kd.content_version v ON v.id=s.version_id WHERE singleton");if(!r)reject(503,"catalog_unavailable","Official content is not initialized.");return r.pack;}
 export async function contentVersion(db:DB|PoolClient,id:string):Promise<ContentPack>{const {rows:[r]}=await db.query("SELECT pack FROM kd.content_version WHERE id=$1",[id]);if(!r)reject(404,"content_missing","Content version was not found.");return r.pack;}
 export async function publishContent(pool:DB,pack:ContentPack,channel:"official"|"archived"|"development",activate=false,root=process.cwd(),registry=collectibleRegistry()){
+  if(pack.artworkDrafts?.length)reject(400,"private_artwork_library","Export approved artwork through the publication pipeline; private artwork drafts cannot enter a published catalog.");
   const issues=validatePack(pack).filter(i=>i.severity==="error");if(issues.length)reject(400,"invalid_content","Content failed the shared engine/content validators.");
   if(channel==="official"&&(!pack.cards.length||pack.cards.some(c=>!c.collectible)))reject(400,"missing_identity","Official cards require permanent collectible identities.");
   const manifest=JSON.parse(await fs.readFile(path.join(root,"public/assets/manifest.json"),"utf8"));

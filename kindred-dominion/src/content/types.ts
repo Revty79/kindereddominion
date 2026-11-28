@@ -72,6 +72,7 @@ export type ContentPack = {
   collections: Collection[];
   decks: TestDeck[];
   rulesets: Ruleset[];
+  artworkDrafts?: import("../assets/authoring").ArtworkDraft[];
   assets?: import("../assets/types").OfficialAsset[];
 };
 export type Scenario = {

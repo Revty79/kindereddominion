@@ -1,8 +1,10 @@
+import {useAuthoringConnection} from "./AuthoringConnection";
 import {useEffect,useState} from "react";
 import {api} from "../account/api";
 import {IdentifierInput} from "./IdentifierInput";
 const types=["gameplay_card","alternate_art","card_back","battlefield","treatment","effect","bundle"],methods=["shop","achievement","promotion","tournament","administrator","redemption"];
 export function LimitedDraftTools({document,onChange}:{document:any;onChange:(value:any)=>void}){
+ const api=useAuthoringConnection();
  const [id,setId]=useState(""),[fresh,setFresh]=useState(""),[type,setType]=useState("gameplay_card"),[shop,setShop]=useState<any>(null),[published,setPublished]=useState<string[]>([]),[error,setError]=useState(""),[preview,setPreview]=useState<any>(null),[price,setPrice]=useState(100),[currency,setCurrency]=useState("gold"),[busy,setBusy]=useState(false);
  useEffect(()=>{void api("/admin/configuration/shop").then(v=>setShop(v.active?.document??v.proposal)).catch(e=>setError(e.message));void api("/admin/limited/identities").then(v=>setPublished(v.ids)).catch(e=>setError(e.message));},[]);
  const edition=document.editions.find((e:any)=>e.id===id),frozen=published.includes(id);function change(fn:(e:any)=>void){const next=structuredClone(document);fn(next.editions.find((e:any)=>e.id===id));onChange(next);setPreview(null);}

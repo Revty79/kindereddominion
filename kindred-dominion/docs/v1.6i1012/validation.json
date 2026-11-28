@@ -1,0 +1,64 @@
+{
+  "milestone": "V1.6I.10-12",
+  "baselineSha": "0f45679d4912e9406130b0f897759295845a80d1",
+  "target": "origin/main",
+  "localValidation": {
+    "types": true,
+    "backendTypes": true,
+    "acceptanceTypes": true,
+    "unit": {
+      "passed": 1229,
+      "files": 45
+    },
+    "postgresql18": {
+      "passed": 386,
+      "files": 36
+    },
+    "compiledBrowser": {
+      "studio-authoring": 9,
+      "studio-laboratory": 8,
+      "setup": 3,
+      "store-acceptance": 2,
+      "limited": 4,
+      "cosmetics": 4
+    },
+    "operator": {
+      "passed": 53,
+      "linuxOnlySkipped": 2
+    },
+    "builds": [
+      "backend",
+      "player",
+      "protected-control",
+      "full"
+    ],
+    "publishedContents": 2,
+    "officialAssetEntries": 153
+  },
+  "migration": {
+    "fromSchema": 31,
+    "toSchema": 32,
+    "relations": 128,
+    "rows": 78208,
+    "allExistingColumnsPreserved": true,
+    "originalSourceUntouched": true,
+    "normalDevWrites": false,
+    "hostedAccessed": false
+  },
+  "recognitionRestore": {
+    "freshDatabase": true,
+    "exported": 9,
+    "imported": 9,
+    "permanentRecognitionIdsPreserved": true,
+    "requiresFreshAccountReview": true,
+    "priorAwardRetryCreatesNoInventory": true,
+    "instances": 0,
+    "inventory": 0,
+    "credentialsExported": false
+  },
+  "foundingIdentitiesAndOfficialArtworkChanged": false,
+  "hostedAccessed": false,
+  "livePaymentsEnabled": false,
+  "exactCommitCiRequired": true,
+  "nextAssignment": "V1.6I.13 brief not yet supplied"
+}

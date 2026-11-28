@@ -1,1 +1,1 @@
-export const REQUIRED_MIGRATION="1798100000000_player_learning.cjs";
+export const REQUIRED_MIGRATION="1798200000000_tester_recognition.cjs";

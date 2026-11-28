@@ -1,3 +1,4 @@
+import {materializeArtwork} from "./authoring";
 import { zipSync, strToU8 } from "fflate";
 import type { ContentPack } from "../content/types";
 import { validatePack } from "../content/validation";
@@ -25,7 +26,7 @@ export async function createPublication(
   const errors = validatePack(pack).filter((i) => i.severity === "error");
   if (errors.length) throw new Error(errors.map((e) => e.message).join("\n"));
   const sourceBytes=(pack.assets??[]).reduce((n,a)=>n+a.bytes+a.source.bytes,0)+Object.values(pack.metadata).reduce((n,m)=>n+Math.ceil(((m.sourceArtwork?.length??0)+(m.artwork?.length??0))*3/4),0);
-  if(sourceBytes>150*1024*1024)throw new Error("This collection exceeds a single portable package. Use repository export-content.mjs with --split, then import-founding-artwork.mjs.");
+  if(sourceBytes+(pack.artworkDrafts??[]).reduce((n,d)=>n+Math.ceil((d.artwork.length+d.sourceArtwork.length)*3/4),0)>150*1024*1024)throw new Error("This collection exceeds a single portable package. Use repository export-content.mjs with --split, then import-founding-artwork.mjs.");
   const content = structuredClone(pack);
   content.id = id;
   content.name = name;
@@ -85,6 +86,14 @@ export async function createPublication(
     assets.push(asset);
     hashes.set(asset.sha256, asset);
   }
+  for(const draft of pack.artworkDrafts??[]){
+    if(draft.approval==="experimental")continue;
+    if(approval==="production"&&draft.approval!=="production")throw Error("A testing artwork revision cannot enter production publication.");
+    const local=await materializeArtwork(draft),known=pack.assets?.find(a=>a.id===local.asset.id&&a.revision===local.asset.revision);
+    if(known){if(known.sha256!==local.asset.sha256||known.source.sha256!==local.asset.source.sha256)throw Error("An immutable artwork revision cannot change its source master.");await includeExisting(known,local);}
+    else{const duplicate=hashes.get(local.asset.sha256);if(duplicate&&duplicate.id!==local.asset.id)throw Error("Duplicate artwork bytes must reuse the existing stable artwork ID.");await includeExisting(local.asset,local);}
+  }
+  delete content.artworkDrafts;
   for (const card of content.cards) {
     const meta = content.metadata[card.id];
     if (!meta) continue;
