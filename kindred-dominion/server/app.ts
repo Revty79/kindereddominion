@@ -1,3 +1,4 @@
+import {runtimePublicationRoutes} from "./runtime-publication-routes";
 import {authoringRoutes} from "./studio-authoring";
 import {learningRoutes} from "./learning";
 import {tradingCollectibleRoutes} from "./trading-collectibles";
@@ -72,7 +73,7 @@ export async function createApi(config:BackendConfig,suppliedPool?:DB){
   notificationRoutes(app,pool,auth);
   presentationRoutes(app,pool,auth,config);
   learningRoutes(app,pool,auth,config);
-  authoringRoutes(app,pool,config,auth);
+  authoringRoutes(app,pool,config,auth);runtimePublicationRoutes(app,pool,config,auth);
   starterRoutes(app,pool,config,auth,inventoryTransaction);
   tradingSafetyRoutes(app,pool,config,auth);
   commerceRoutes(app,pool,config,auth);commercialFinancialRoutes(app,pool,config,auth);commerceAdministration(app,pool,config,auth);storeAdministration(app,pool,config,auth);limitedRoutes(app,pool,config,auth);

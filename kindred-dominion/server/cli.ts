@@ -1,3 +1,4 @@
+import {verifyContentStorage} from "./content-assets";
 import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
@@ -60,7 +61,7 @@ try{
     const receipt=JSON.parse(await fs.readFile(input+".json","utf8")),bytes=await fs.readFile(input);
     if(crypto.createHash("sha256").update(bytes).digest("hex")!==receipt.sha256)throw Error("Backup checksum mismatch");
     const m=JSON.parse(await fs.readFile(".local/v1.3d/postgres/instance.json","utf8")),password=(await fs.readFile(".local/v1.3d/postgres/password.private","utf8")).trim();
-    if(m.host!=="127.0.0.1"||m.port===5432||path.resolve(m.data)!==path.resolve(".local/v1.3d/postgres/data"))throw Error("Disposable restore target verification failed");
+    if(m.host!=="127.0.0.1"||m.port===5432||await fs.realpath(m.data)!==await fs.realpath(".local/v1.3d/postgres/data"))throw Error("Disposable restore target verification failed");
     const name="kd_restore_"+crypto.randomBytes(8).toString("hex"),env={...process.env,PGHOST:m.host,PGPORT:String(m.port),PGUSER:"kd_isolation_admin",PGPASSWORD:password,PGDATABASE:"postgres"};
     native("createdb",["--owner=kindred_test",name],env);
     native("pg_restore",["--exit-on-error","--no-owner","--no-privileges","--role=kindred_test","--dbname",name,input],env);
@@ -81,6 +82,7 @@ try{
     if((await restored.query("SELECT to_regclass('kd.trade_settlement') AS relation")).rows[0].relation&&!(await reconcileTrades(restored as any)).ok)throw Error("Restored trade consent, conservation or provenance does not reconcile");
     // Adopt only this newly created disposable copy; the source is never changed.
       if((await restored.query("SELECT to_regclass('kd.commerce_order') AS relation")).rows[0].relation&&!(await reconcileCommerce(restored as any)).ok)throw Error("Restored commercial order sources or payment references do not reconcile");
+    await verifyContentStorage(restored);
     await restored.query("UPDATE kd.environment_guard SET environment='integration',instance_id=$1,disposable=true WHERE singleton",[m.instanceId]);
     }finally{await restored.end();}
     m.restoreDatabases=[...(m.restoreDatabases??[]),name];await fs.writeFile(".local/v1.3d/postgres/instance.json",JSON.stringify(m,null,2));
@@ -88,6 +90,7 @@ try{
     await fs.writeFile(".local/v1.3d/restore.env",restoreEnv,{mode:0o600});
     const result={restored:true,host:m.host,port:m.port,database:name,sourceDatabase:receipt.target.database,comparisons,engineReplaysVerified:true,privateWorkspacesVerified:true,inventoryLedgerReconciled:true,originalUntouched:true,environmentFile:".local/v1.3d/restore.env"};await fs.writeFile(input+".restore.json",JSON.stringify(result,null,2),{mode:0o600});console.log(JSON.stringify(result,null,2));
   }
+  else if(command==="verify-content"){await target(pool,config);console.log(JSON.stringify(await verifyContentStorage(pool)));}
   else if(command==="reset-dev"){
     if(config.environment!=="integration"||value("confirm-reset")!==config.database||value("disposable-token")!==config.isolationToken)throw Error("Reset requires an owned disposable integration target, exact database confirmation and its private instance token. Owner DEV/TEST/PROD are not resettable by this command.");
     const {rows:[g]}=await pool.query("SELECT * FROM kd.environment_guard WHERE singleton");if(!g?.disposable||g.instance_id!==config.isolationToken)throw Error("Disposable database guard verification failed");

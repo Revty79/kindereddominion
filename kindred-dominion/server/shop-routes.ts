@@ -28,8 +28,8 @@ export function shopRoutes(app:FastifyInstance,pool:DB,config:BackendConfig,auth
  app.get<{Params:{id:string};Querystring:{version?:string}}>("/api/shop/product-artwork/:id",async(req,reply)=>{
   const actor=await auth.actor(req),state=await shopState(pool,actor.id,config),product=resolveProduct(state,z.string().max(180).parse(req.params.id));
   if(!product||!visibleProduct(state,product)||!product.artwork||req.query.version&&req.query.version!==state.id)reject(404,"product_artwork_missing","This published product artwork is unavailable.");
-  const value=await checkedArtwork(config,product.artwork,!!state.account.sandbox&&product.testOnly);
-  reply.header("Content-Security-Policy","default-src 'none'; sandbox").header("Cache-Control","private, max-age=60").type(value.asset.mime);return reply.send(createReadStream(value.file));
+  const value=await checkedArtwork(config,product.artwork,!!state.account.sandbox&&product.testOnly,pool);
+  reply.header("Content-Security-Policy","default-src 'none'; sandbox").header("Cache-Control","private, max-age=60").type(value.asset.mime);return reply.send(value.bytes);
  });
  app.get<{Params:{id:string}}>("/api/shop/products/:id",async req=>{const actor=await auth.actor(req),id=z.string().max(180).parse(req.params.id),state=await shopState(pool,actor.id,config),value=await offer(pool,state,actor.id,id);if(value.product.testOnly&&!state.account.sandbox)reject(404,"product_missing","This published product was not found.");return {...value.terms,available:value.available,reasons:value.reasons,cosmeticDefinitions:state.rules.cosmetics.filter(v=>value.product.cosmetics.includes(v.id)).map(v=>({...v,preview:`/api/shop/appearance-preview/${encodeURIComponent(v.id)}`})),content:state.pack};});
  app.post("/api/shop/quotes",async req=>{const actor=await auth.actor(req);requireEconomy(config);await rateLimit(pool,"shop-quote:"+actor.id,30,60);const body=z.object({productId:z.string().min(1).max(180)}).strict().parse(req.body);return transaction(pool,async c=>{await lockPlayer(c,actor.id);return createShopQuote(c,actor.id,body.productId,config);});});

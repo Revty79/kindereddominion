@@ -25,6 +25,7 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
 COPY --from=build /app/server-dist ./server-dist
 COPY --from=build /app/dist-control ./dist-control
+COPY --from=build /app/artwork-source ./artwork-source
 ENV CONTROL_APP_DIR=/app/dist-control
 USER 1000:1000
 EXPOSE 3001

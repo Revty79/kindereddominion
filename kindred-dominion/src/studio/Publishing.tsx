@@ -1,3 +1,4 @@
+import RuntimePublishing from "./RuntimePublishing";
 import { useState } from "react";
 import type { Workspace } from "../content/types";
 import { createPublication } from "../assets/publication";
@@ -38,7 +39,7 @@ export default function Publishing({ workspace }: { workspace: Workspace }) {
     }
   }
   return (
-    <section className="studio-subpanel">
+    <><RuntimePublishing workspace={workspace}/><section className="studio-subpanel">
       <h3>Artwork & content publishing export</h3>
       <p>
         Publishing packages contain approved definition revisions, separate
@@ -116,6 +117,6 @@ export default function Publishing({ workspace }: { workspace: Workspace }) {
         . Existing asset revisions are never overwritten; changed artwork gets a
         new checksum revision while card identifiers remain stable.
       </p>
-    </section>
+    </section></>
   );
 }

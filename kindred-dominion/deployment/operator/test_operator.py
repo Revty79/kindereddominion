@@ -204,6 +204,36 @@ class Adapter(unittest.TestCase):
         with self.assertRaises(OperatorError): pg.compare(expected)
         pg.snapshot = lambda _spec: [{"name": "card_revision", "rows": ["new"]}]
         with self.assertRaises(OperatorError): pg.compare(expected, after_publication=True)
+    def test_runtime_assets_allow_append_but_preserve_all_previous_rows(self):
+        pg = Postgres(None, ".", {})
+        expected = [{"name": "asset_revision", "rows": ["original-master-and-runtime"]}]
+        pg.snapshot = lambda _spec: [{"name": "asset_revision", "rows": ["original-master-and-runtime", "new-revision"]}]
+        self.assertTrue(pg.compare(expected, after_publication=True))
+        pg.snapshot = lambda _spec: [{"name": "asset_revision", "rows": ["changed-master", "new-revision"]}]
+        with self.assertRaises(OperatorError): pg.compare(expected, after_publication=True)
+    def test_verified_runtime_selection_survives_repository_update(self):
+        with tempfile.TemporaryDirectory() as directory:
+            write_json(Path(directory) / "database.snapshot.json", [])
+            previous = [{"id": "runtime-reviewed-r1", "digest": "a" * 64}]
+            host = Host.__new__(Host)
+            host.config = {"publishedContent": "repository-reviewed-r2"}
+            class PG:
+                selected = previous
+                approved = "a" * 64
+                def compare(self, _snapshot, **kwargs):
+                    if not kwargs.get("after_publication"): raise AssertionError("Preservation comparison required")
+                    return True
+                def state(self): return {"content": self.selected}
+                def rows(self, query):
+                    return [{"relation": "kd.content_publication"}] if "to_regclass" in query else [{"digest": self.approved}]
+            host.pg = PG()
+            backup = {"directory": directory, "database": {"content": previous}}
+            host.verify_preservation(backup)
+            host.pg.selected = [{"id": "repository-reviewed-r2", "digest": "b" * 64}]
+            with self.assertRaises(OperatorError): host.verify_preservation(backup)
+            host.pg.selected = previous
+            host.pg.approved = "c" * 64
+            with self.assertRaises(OperatorError): host.verify_preservation(backup)
     def test_snapshot_checks_original_table_and_columns_against_catalog_identity(self):
         pg = Postgres(None, ".", {})
         queries = []

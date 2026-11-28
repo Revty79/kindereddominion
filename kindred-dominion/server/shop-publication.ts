@@ -1,3 +1,4 @@
+import {approvedAssetRegistry,checkedAsset} from "./content-assets";
 import {limitedEdition} from "./limited-supply";
 import {validateLimitedProduct,guardUnlimitedProducts} from "./limited-products";
 import fs from "node:fs/promises";
@@ -21,19 +22,8 @@ import {identifyImage,sanitizeSVG} from "../src/assets/artwork";
 import {validateCosmetic,validateStartingCosmetics} from "./cosmetic-publication";
 import {cosmeticProposal} from "./cosmetic-proposals";
 
-export async function artworkRegistry(config:BackendConfig){
- const candidates=[{manifest:path.join(config.root,"public/assets/manifest.json"),root:path.join(config.root,"public")},{manifest:path.join(config.controlDirectory,"assets/manifest.json"),root:config.controlDirectory}];
- for(const candidate of candidates){try{const document=JSON.parse(await fs.readFile(candidate.manifest,"utf8"));if(document.format!=="kindred-dominion-asset-registry"||document.schema!==1||!Array.isArray(document.assets))continue;return {...candidate,assets:document.assets as OfficialAsset[]};}catch{/* A hosted runtime uses the protected repository asset package. */}}
- reject(503,"artwork_registry_unavailable","The approved repository artwork registry is unavailable.");
-}
-export async function checkedArtwork(config:BackendConfig,reference:{id:string;revision:string},testing:boolean){
- const registry=await artworkRegistry(config),asset=registry.assets.find(a=>a.id===reference.id&&a.revision===reference.revision);
- if(!asset||(!testing&&asset.approval!=="production"))reject(400,"artwork_not_approved","Choose an immutable approved repository artwork reference. Testing artwork requires an explicitly isolated cosmetic.");
- if(!/^assets\/[a-z0-9/_-]+\.(webp|png|jpe?g|svg)$/.test(asset.path)||!["image/webp","image/png","image/jpeg","image/svg+xml"].includes(asset.mime))reject(400,"artwork_format_unavailable","Repository artwork must use a validated portable image format.");
- let file:string,bytes:Buffer;try{file=await fs.realpath(path.join(registry.root,asset.path));const root=await fs.realpath(registry.root);if(!file.startsWith(root+path.sep))throw Error();bytes=await fs.readFile(file);}catch{reject(400,"artwork_file_missing","The referenced optimized artwork is missing from this application package.");}
- if(bytes!.length!==asset.bytes||crypto.createHash("sha256").update(bytes!).digest("hex")!==asset.sha256)reject(400,"artwork_integrity","The referenced artwork failed its immutable checksum validation.");
- try{if(identifyImage(bytes!)!==asset.mime)throw Error();if(asset.mime==="image/svg+xml")sanitizeSVG(bytes!.toString("utf8"));}catch{reject(400,"artwork_format_unavailable","The referenced image is corrupt, incorrectly typed or contains unsafe SVG content.");}return {asset,file:file!,bytes:bytes!};
-}
+export const artworkRegistry=approvedAssetRegistry;
+export const checkedArtwork=checkedAsset;
 async function remember(c:Client,kind:string,id:string,semantic:unknown){const existing=(await c.query("SELECT semantic FROM kd.shop_identity WHERE kind=$1 AND id=$2",[kind,id])).rows[0];if(existing&&economyDigest(existing.semantic)!==economyDigest(semantic))reject(409,"permanent_shop_identity","This permanent shop identity cannot be reassigned to another content classification or product mode.");if(!existing)await c.query("INSERT INTO kd.shop_identity(kind,id,semantic) VALUES($1,$2,$3)",[kind,id,semantic]);}
 export async function validateShopPublication(c:Client,rules:ShopRules,config:BackendConfig){
  const economy=await selectedConfiguration(c,"economy"),currencies=economy?economySchema.parse(economy.document).currencies:DEFAULT_ECONOMY.currencies;
@@ -41,8 +31,8 @@ export async function validateShopPublication(c:Client,rules:ShopRules,config:Ba
  const pack=await activeContent(c),known=new Set((await c.query("SELECT DISTINCT i.id FROM kd.card_identity i JOIN kd.card_revision r ON r.card_id=i.id JOIN kd.content_version v ON v.id=r.version_id WHERE v.channel='official'")).rows.map(r=>r.id));
  const referenced=[...Object.keys(rules.rarities),...rules.collections.flatMap(k=>k.cards),...rules.products.flatMap(p=>[...Object.keys(p.quantities),...p.pool.cards,...p.pool.exclude,...p.slots.flatMap(s=>[...s.pool.cards,...s.pool.exclude])]),...rules.formats.flatMap(f=>[...f.excludeCards,...f.eventPool,...Object.keys(f.cardLimits)]),...rules.cosmetics.flatMap(v=>v.cardId?[v.cardId]:[])];
  if(referenced.some(id=>!known.has(id)))reject(400,"unpublished_shop_card","Publish permanent gameplay identities through the existing content pipeline before offering them in the shop.");
- for(const collection of rules.collections)if(collection.artwork)await checkedArtwork(config,collection.artwork,false);
- for(const product of rules.products){if(product.artwork)await checkedArtwork(config,product.artwork,product.testOnly);if(product.status!=="published"||!product.enabled)continue;
+ for(const collection of rules.collections)if(collection.artwork)await checkedArtwork(config,collection.artwork,false,c);
+ for(const product of rules.products){if(product.artwork)await checkedArtwork(config,product.artwork,product.testOnly,c);if(product.status!=="published"||!product.enabled)continue;
   currency(product.currency);
   for(const id of [...product.pool.collections,...product.slots.flatMap(s=>s.pool.collections)])if(rules.collections.find(k=>k.id===id)?.status!=="published")reject(400,"collection_unpublished","Active products require published collection definitions.");
   for(const id of product.cosmetics){const cosmetic=rules.cosmetics.find(v=>v.id===id);if(!cosmetic?.enabled||cosmetic.status!=="published"||cosmetic.testOnly&&!product.testOnly)reject(400,"cosmetic_unavailable","Active cosmetic products need an active published cosmetic and the same testing boundary.");}
@@ -57,9 +47,9 @@ export async function validateShopPublication(c:Client,rules:ShopRules,config:Ba
   const ids=product.type==="cosmetic"?product.cosmetics:product.type==="booster"?product.slots.map(s=>s.id):pool.map(card=>card.id);offerPrice(product,ids,ids.length,rules,product.type==="bundle"?quantities:undefined);
  }
  for(const direct of [rules.directFirst,rules.directAdditional])if(direct.enabled){currency(direct.currency);for(const card of pack.cards.filter(card=>inPool(card,direct.pool,rules))){await guardUnlimitedProducts(c,[card.id]);if(!rules.rarities[card.id])reject(400,"rarity_unassigned","Every active direct acquisition needs an explicit rarity.");if(BigInt(direct.overrides[card.id]??direct.prices[rules.rarities[card.id]])*BigInt(direct.quantity)>1000000000000n)reject(400,"price_limit","Direct quantity pricing exceeds the supported operation limit.");}}
- for(const cosmetic of rules.cosmetics)await validateCosmetic(cosmetic,config);
- await validateStartingCosmetics(rules,config);
- for(const announcement of rules.announcements??[])if(announcement.artwork)await checkedArtwork(config,announcement.artwork,false);
+ for(const cosmetic of rules.cosmetics)await validateCosmetic(cosmetic,config,c);
+ await validateStartingCosmetics(rules,config,c);
+ for(const announcement of rules.announcements??[])if(announcement.artwork)await checkedArtwork(config,announcement.artwork,false,c);
  const covered=new Set<string>();
  if(rules.directFirst.enabled)for(const card of pack.cards)if(inPool(card,rules.directFirst.pool,rules)&&rules.collections.some(k=>k.status==="published"&&k.acquisition==="free"&&k.cards.includes(card.id)))covered.add(card.id);
  for(const product of rules.products.filter(p=>p.enabled&&p.status==="published"&&p.mode==="first_copy"&&p.currency==="gold"&&!p.testOnly&&!p.startsAt&&!p.endsAt&&!p.limit))for(const card of pack.cards)if(inPool(card,product.pool,rules)&&rules.collections.some(k=>k.status==="published"&&k.acquisition==="free"&&k.cards.includes(card.id))&&(product.type==="bundle"||product.slots.some(s=>inPool(card,s.pool,rules)&&(s.depleted==="available_pool"||s.weights[rules.rarities[card.id]]>0))))covered.add(card.id);

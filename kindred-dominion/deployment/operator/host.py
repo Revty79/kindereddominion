@@ -25,7 +25,7 @@ else:
 
 Path = pathlib.Path
 TABLE = re.compile(r"[a-z_][a-z0-9_]{0,62}")
-APPEND_TABLES = {"schema_migrations", "migration_checksum", "content_version", "card_identity", "card_revision", "edition"}
+APPEND_TABLES = {"schema_migrations", "migration_checksum", "content_version", "card_identity", "card_revision", "edition", "asset_revision"}
 # Both discovery and privilege audits use catalog identity. A WHERE schema
 # predicate does not guarantee name-based expressions run after that filter.
 APPLICATION_RELATIONS = "FROM pg_catalog.pg_class AS c JOIN pg_catalog.pg_namespace AS n ON n.oid=c.relnamespace WHERE n.nspname='kd' AND c.relkind IN ('r','p')"
@@ -553,6 +553,7 @@ class Host:
             self.maintenance(candidate, ["seed", "--source-archive", "--activate", "--file=src/content/published/" + self.config["publishedContent"] + ".json"], name)
             self.grants(restored)
             restored.compare(snapshot, after_publication=True)
+            self.maintenance(candidate, ["verify-content"], name)
             self.maintenance(candidate, ["status"], name)
         result = {"database": name, "restoreVerified": True, "migrationsRehearsed": migrate, "sourceDatabaseUntouched": True, "result": restored.state()}
         write_json(Path(backup["directory"]) / (name + ".rehearsal.json"), result)
@@ -581,8 +582,20 @@ class Host:
     def verify_preservation(self, backup):
         self.pg.compare(json.loads((Path(backup["directory"]) / "database.snapshot.json").read_text()), after_publication=True)
         selected = self.pg.state()["content"]
-        if len(selected) != 1 or selected[0]["id"] != self.config["publishedContent"]:
-            raise OperatorError("Reviewed published content was not selected.")
+        previous = backup["database"]["content"]
+        expected = self.config["publishedContent"]
+        if len(previous) == 1 and re.fullmatch(r"[a-z][a-z0-9-]{0,79}", previous[0]["id"]):
+            table = self.pg.rows("SELECT to_regclass('kd.content_publication') AS relation")[0]["relation"]
+            if table:
+                rows = self.pg.rows("SELECT digest FROM kd.content_publication WHERE version_id='" + previous[0]["id"] + "'")
+                if rows:
+                    if rows[0]["digest"] != previous[0]["digest"]:
+                        raise OperatorError("Preserved runtime publication checksum differs from the verified backup.")
+                    expected = previous[0]["id"]
+        if len(selected) != 1 or selected[0]["id"] != expected:
+            raise OperatorError("Reviewed repository content or preserved runtime publication was not selected.")
+        if expected != self.config["publishedContent"] and selected != previous:
+            raise OperatorError("Application update changed the immutable runtime-selected content.")
 
     def verify_healthy(self, release):
         for service in ("game", "backend"):
