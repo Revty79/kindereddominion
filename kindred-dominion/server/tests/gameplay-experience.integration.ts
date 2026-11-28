@@ -1,4 +1,5 @@
-import {beforeAll,afterAll,describe,it,expect,vi} from "vitest";
+import {withMatchEntropy} from "./match-entropy";
+import {beforeAll,afterAll,describe,it,expect} from "vitest";
 import crypto from "node:crypto";
 import {readConfig} from "../config";
 import {database,transaction} from "../db";
@@ -34,10 +35,7 @@ async function reproducibleMatch(c:Client,deckId:string,seed=163400,startingPlay
  // entropy, production APIs, reward thresholds and real browser journeys stay
  // unchanged. Random openings do not all qualify for participation rewards.
  const options=await c.request("GET",`/match-options?deckId=${deckId}`);expect(options.status).toBe(200);
- const originalBytes=crypto.randomBytes,originalInt=crypto.randomInt,bytes=Buffer.alloc(4);bytes.writeUInt32LE(seed);
- const byteSpy=vi.spyOn(crypto,"randomBytes").mockImplementation(((...args:any[])=>args.length===1&&args[0]===4?Buffer.from(bytes):(originalBytes as any)(...args)) as any);
- const intSpy=vi.spyOn(crypto,"randomInt").mockImplementation(((...args:any[])=>args.length===1&&args[0]===2?startingPlayer:(originalInt as any)(...args)) as any);
- try{const response=await c.request("POST","/matches",{deckId,opponentDeckId:options.body.opponents[0].id});expect(response.status,JSON.stringify(response.body)).toBe(200);expect((await pool.query("SELECT seed,starting_player FROM kd.match WHERE id=$1",[response.body.id])).rows[0]).toEqual({seed:String(seed),starting_player:startingPlayer});return response.body;}finally{byteSpy.mockRestore();intSpy.mockRestore();}
+ return withMatchEntropy(seed,startingPlayer,async()=>{const response=await c.request("POST","/matches",{deckId,opponentDeckId:options.body.opponents[0].id});expect(response.status,JSON.stringify(response.body)).toBe(200);expect((await pool.query("SELECT seed,starting_player FROM kd.match WHERE id=$1",[response.body.id])).rows[0]).toEqual({seed:String(seed),starting_player:startingPlayer});return response.body;});
 }
 beforeAll(async()=>{await applyMigrations(pool,config);await seedRepository(pool);await publishContent(pool,content,"official",true);app=await createApi(config,pool);admin=await new Client().register();await pool.query("UPDATE kd.player SET role='administrator' WHERE id=$1",[admin.player.id]);await publish("economy",DEFAULT_ECONOMY);await publish("shop",DEFAULT_SHOP);await publish("starters",proposal());});
 afterAll(async()=>{try{await publish("starters",proposal(false));await publish("shop",DEFAULT_SHOP);await publish("economy",DEFAULT_ECONOMY);await publish("trading",DEFAULT_TRADING);}finally{await app?.close();await pool.end();}});

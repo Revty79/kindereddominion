@@ -1,3 +1,4 @@
+import {withMatchEntropy} from "./match-entropy";
 import {afterAll,beforeAll,describe,expect,it} from "vitest";
 import crypto from "node:crypto";
 import {readConfig} from "../config";
@@ -10,8 +11,8 @@ import {selectedConfiguration} from "../configuration";
 import {grantReward,currentEconomy,economyEvent,settleMatchReward} from "../economy";
 import {moveCurrency,reconcileEconomy} from "../economy-assets";
 import {inventoryTransaction} from "../inventory";
-import {act,createMatch,legalPlays} from "../../src/engine/game";
-import {appendRecord,newRecord,validateRecord} from "../../src/replay/record";
+import {act,legalPlays} from "../../src/engine/game";
+import {appendRecord,validateRecord} from "../../src/replay/record";
 
 const config=readConfig();if(config.environment!=="integration")throw Error("Economy tests require the registered disposable PostgreSQL instance.");
 const pool=database(config),run=crypto.randomBytes(5).toString("hex"),password=crypto.randomBytes(26).toString("base64url");
@@ -25,8 +26,10 @@ async function publish(document:any){const active=await selectedConfiguration(po
 async function active(){return (await currentEconomy(pool,config))!;}
 async function gold(client:Client){return (await client.request("GET","/api/economy")).body.currencies.find((c:any)=>c.id==="gold").available;}
 async function reward(client:Client,key:string,bundle:any){return transaction(pool,async c=>grantReward(c,client.player.id,"integration",key,bundleSchema.parse(bundle),await active()));}
-async function finish(client:Client,deckId:string,options:{age?:boolean;forfeit?:boolean}={}){
- let response=await client.request("POST","/api/matches",{deckId});expect(response.status).toBe(200);let match=response.body;
+async function finish(client:Client,deckId:string,options:{age?:boolean;forfeit?:boolean;seed?:number}={}){
+ const create=()=>client.request("POST","/api/matches",{deckId,...(options.seed===undefined?{}:{opponentDeckId:"owner-nature-wildwood"})});
+ let response=options.seed===undefined?await create():await withMatchEntropy(options.seed,0,create);expect(response.status).toBe(200);let match=response.body;
+ if(options.seed!==undefined)expect((await pool.query("SELECT seed,starting_player FROM kd.match WHERE id=$1",[match.id])).rows[0]).toEqual({seed:String(options.seed),starting_player:0});
  // Synthetic test-clock adjustment only, never an owner or hosted match.
  if(options.age)await pool.query("UPDATE kd.match SET created_at=now()-interval '5 minutes' WHERE id=$1 AND player_id=$2",[match.id,client.player.id]);
  for(let i=0;i<120&&match.status!=="finished";i++){
@@ -96,7 +99,7 @@ describe.sequential("PostgreSQL 18 authoritative economy",()=>{
  });
  it("uses authoritative replay participation, rejects fast surrender and settles a legitimate battle once",async()=>{
   const deckId=(await player.request("GET","/api/decks")).body.decks[0].id,forfeit=await finish(player,deckId,{forfeit:true});expect(forfeit.rewardSummary).toMatchObject({status:"denied",reason:"insufficient_participation"});
-  const before=await gold(player),match=await finish(player,deckId,{age:true});expect(match.rewardSummary.status,JSON.stringify(match.rewardSummary)).toBe("granted");expect(match.rewardSummary.evidence.humanPlacements).toBeGreaterThanOrEqual(3);expect(await gold(player)).toBeGreaterThan(before);
+  const before=await gold(player),match=await finish(player,deckId,{age:true,seed:163400});expect(match.rewardSummary.status,JSON.stringify(match.rewardSummary)).toBe("granted");expect(match.rewardSummary.evidence.humanPlacements).toBeGreaterThanOrEqual(3);expect(await gold(player)).toBeGreaterThan(before);
   const priorGold=await gold(player),priorXP=(await player.request("GET","/api/economy")).body.progression.xp;const results=await Promise.all(Array.from({length:5},()=>transaction(pool,c=>settleMatchReward(c,match.id,config))));expect(results.every(r=>r.status==="granted")).toBe(true);expect(await gold(player)).toBe(priorGold);expect((await player.request("GET","/api/economy")).body.progression.xp).toBe(priorXP);
   const rewards=(await pool.query("SELECT bundle FROM kd.reward_grant WHERE player_id=$1 AND source='match' AND source_id=$2",[player.player.id,match.id])).rows;expect(rewards).toHaveLength(1);const mastery=(await pool.query("SELECT sum(amount)::int AS n FROM kd.xp_entry WHERE transaction_id=(SELECT transaction_id FROM kd.reward_grant WHERE player_id=$1 AND source='match' AND source_id=$2) AND axis LIKE 'kindred:%'",[player.player.id,match.id])).rows[0].n;expect(mastery).toBe(DEFAULT_ECONOMY.match.mastery);
   expect((await pool.query("SELECT count(*)::int AS n FROM kd.reward_grant WHERE player_id=$1 AND source_id='intro-tutorial:lifetime'",[player.player.id])).rows[0].n).toBe(1);
@@ -111,13 +114,13 @@ describe.sequential("PostgreSQL 18 authoritative economy",()=>{
   try{
    const client=await new Client().register("outcomes"),starter=await client.request("POST","/api/starting-collection",{kindred:"Nature",idempotencyKey:crypto.randomUUID()});
    for(const outcome of ["win","draw","loss","capped"]){
-    const created=await client.request("POST","/api/matches",{deckId:starter.body.deckId,opponentDeckId:"owner-nature-wildwood"}),row=(await pool.query("SELECT * FROM kd.match WHERE id=$1",[created.body.id])).rows[0];
-    // Fix only this synthetic reward fixture's shuffle and starting actor. A
-    // random unaffordable opening hand can legitimately end in a 0–0 draw.
-    let state=createMatch(row.decks,row.record.library,row.config,1,0),record=newRecord(state,row.record.library,row.decks,row.version_id);
+    const created=await withMatchEntropy(1,0,()=>client.request("POST","/api/matches",{deckId:starter.body.deckId,opponentDeckId:"owner-nature-wildwood"})),row=(await pool.query("SELECT * FROM kd.match WHERE id=$1",[created.body.id])).rows[0];
+    // Fix only the synthetic request's shuffle. Keep its genuine server-created
+    // state, initial computer action and replay instead of reconstructing them.
+    let state=row.state,record=row.record;
     // Branch fixtures are genuine legal engine actions, persisted only in this
     // disposable account. Full HTTP/GUI matches are tested separately.
-    for(const player of [0,1]as const){const action={type:"mulligan" as const,player,cards:[]};state=act(state,action,record.library);record=appendRecord(record,action,state);}
+    if(!state.players[0].mulliganDone){const action={type:"mulligan" as const,player:0 as const,cards:[]};state=act(state,action,record.library);record=appendRecord(record,action,state);}
     for(let n=0;n<180&&state.phase!=="finished";n++){const shouldPlay=outcome==="win"?state.active===0:outcome==="loss"?state.active===1:false;const action=shouldPlay?(legalPlays(state,record.library)[0]??{type:"pass" as const,player:state.active}):{type:"pass" as const,player:state.active};state=act(state,action,record.library);record=appendRecord(record,action,state);}
     expect(state.phase).toBe("finished");expect(()=>validateRecord(record)).not.toThrow();if(outcome!=="capped")expect(state.result.winner).toBe(outcome==="win"?0:outcome==="loss"?1:null);
     await pool.query("UPDATE kd.match SET state=$2,record=$3,status='finished',result=$4,created_at=now()-interval '5 minutes',completed_at=now() WHERE id=$1",[row.id,state,record,state.result]);const result=await transaction(pool,c=>settleMatchReward(c,row.id,config));expect(result.status).toBe(outcome==="capped"?"denied":"granted");if(outcome==="capped")expect(result.reason).toBe("daily_reward_limit");

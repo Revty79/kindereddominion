@@ -70,6 +70,28 @@ was added during J.3: required schema remains 35. Private receipts retain unsucc
 fixture attempts and the successful reruns. The exact committed source archive and
 Ubuntu gate are completed before the sequential V1.7A assignment starts.
 
+
+
+## J.3 exact-commit gate follow-up
+
+`03bd8454eb3a68ca6bfba287dd44f28ed261d55f` was committed and pushed after local
+validation. Its paired database/source archive verifies 140 tables/2,366 rows, six
+runtime asset/master pairs, three publications and three coordinated releases;
+every captured column is preserved, the Git bundle verifies, and source is unchanged.
+The original interrupted 140-table/5,636-row source was independently reverified.
+
+[Ubuntu CI 46187593153](https://github.com/Revty79/kindereddominion/actions/runs/46187593153)
+then failed one economy participation regression after successful candidate builds,
+1,239 units and the earlier backup/restoration stages. Release eligibility correctly
+remains false. Five full local economy repeats passed; CI's private assertion body
+was not exposed, and no local reproduction is claimed. The case's uncontrolled
+opening was replaced with the existing request-scoped match-entropy fixture, now
+shared with gameplay-experience. All 29 affected PostgreSQL cases pass, preserving
+the genuine API state/replay, minimum participation and all settlement assertions.
+Production code, schema, workflow and updater are unchanged by this correction.
+The follow-up needs its own commit, paired source archive and successful exact CI
+before A starts. No random rerun is being substituted for correcting the fixture.
+
 ## Assignment queue
 
 | Assignment | Actual state | Next gate |
