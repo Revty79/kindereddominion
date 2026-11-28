@@ -2,6 +2,7 @@ import type { ContentPack, TestDeck } from "../content/types";
 import type { GameConfig, Player } from "../engine/types";
 import type { MatchRecord } from "../replay/record";
 export type SimulationRequest = {
+  ruleset?: import("../content/types").RulesetVersion;
   content: ContentPack;
   decks: TestDeck[];
   pairings: "single" | "roundRobin";

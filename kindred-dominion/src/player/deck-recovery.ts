@@ -1,9 +1,10 @@
 import type {DeckDocument} from "./deck-analysis";
+import {rulesetRefSchema} from "../content/deck-construction";
 export type DeviceDeckEdit={key:string;raw:string;deckId:string;baseRevision:number;revision:number;document:DeckDocument;at:number};
 export const deckEditorKey=(playerId:string)=>`kindred:deck-open:v1:${playerId}`;
 export const recoveryPrefix=(playerId:string,deckId?:string)=>`kindred:deck-edit:v1:${playerId}:${deckId?deckId+":":""}`;
 export function validDeckDocument(d:any):d is DeckDocument {
-  return !!d&&typeof d.name==="string"&&d.name.length<=80&&Array.isArray(d.cards)&&d.cards.length<=15&&d.cards.every((id:any)=>typeof id==="string"&&id.length>0&&id.length<=80)&&!!d.config&&["classic","domination"].includes(d.config.scoring)&&["standard","free"].includes(d.config.mode)&&typeof d.config.collection==="string"&&typeof d.testingAccess==="boolean"&&(d.formatId===null||typeof d.formatId==="string");
+  return !!d&&typeof d.name==="string"&&d.name.length<=80&&Array.isArray(d.cards)&&(d.cards.length<=15||Object.hasOwn(d,"rulesetRef"))&&JSON.stringify(d).length<=1_000_000&&d.cards.every((id:any)=>typeof id==="string"&&id.length>0&&id.length<=80)&&!!d.config&&["classic","domination"].includes(d.config.scoring)&&["standard","free"].includes(d.config.mode)&&typeof d.config.collection==="string"&&typeof d.testingAccess==="boolean"&&(d.formatId===null||typeof d.formatId==="string")&&(d.rulesetRef==null||rulesetRefSchema.safeParse(d.rulesetRef).success);
 }
 export function deviceDeckEdits(playerId:string,deckId?:string):DeviceDeckEdit[]{
   const entries:DeviceDeckEdit[]=[];

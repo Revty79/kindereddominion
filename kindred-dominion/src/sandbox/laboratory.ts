@@ -13,10 +13,15 @@ import {placementDestinations,tacticalPreview} from "../ui/tactical-preview";
 import {resolutionBatch,resolutionCapture,type ResolutionBatch,type AcceptedResolution} from "../ui/resolution-presentation";
 import {retainRecentMoves,type RecentMoves} from "../ui/recent-moves";
 import {DEFAULT_PRESENTATION,normalizePresentation} from "../player/presentation-preferences";
+import {rulesetDeckIssues} from "../content/deck-construction";
 
 export const laboratoryMetadata=(content:ContentPack,seed=1,workspaceRevision?:number):ScenarioLaboratory=>({classification:"artificial",opponent:"manual",seed,contentRevision:{id:content.id,createdAt:content.createdAt,engineVersion:content.engineVersion,...(workspaceRevision===undefined?{}:{workspaceRevision})},reference:""});
 export function representativeScenario(content:ContentPack,ruleset:RulesetVersion,decks:[string[],string[]],seed:number,startingPlayer:Player):Scenario{
- validateRulesetVersion(ruleset);const state=createMatch(decks,libraryOf(content),ruleset.config,seed,startingPlayer);
+ validateRulesetVersion(ruleset);
+ if(ruleset.construction&&ruleset.contentVersion!==content.id)throw Error("Laboratory content differs from the pinned ruleset revision.");
+ if(ruleset.construction?.execution==="generalized-private")throw Error("This generalized ruleset is available for deck construction; Laboratory execution is not enabled yet.");
+ if(ruleset.construction){const issues=decks.flatMap(deck=>rulesetDeckIssues(deck,libraryOf(content),ruleset.config,ruleset.construction));if(issues.length)throw Error(issues.join(" "));}
+ const state=createMatch(decks,libraryOf(content),ruleset.config,seed,startingPlayer);
  return {id:"scenario-"+crypto.randomUUID(),name:"Production-representative battle",description:"Starts from real deck validation, shuffle and opening hand; no constructed state.",content:structuredClone(content),state,savedAt:new Date().toISOString(),laboratory:{...laboratoryMetadata(content,seed),classification:"production-representative",opponent:"computer",decks:structuredClone(decks),ruleset:structuredClone(ruleset)}};
 }
 export function regressionResult(scenario:Scenario){

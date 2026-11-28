@@ -72,7 +72,8 @@ const modelSchema=z.object({
   }).strict(),
 }).strict();
 export type PrivateModelInput = z.input<typeof modelSchema>;
-type DeepReadonly<T> = T extends readonly unknown[] ? {readonly [K in keyof T]:DeepReadonly<T[K]>}
+type DeepReadonly<T> = T extends string|number|boolean|bigint|symbol|null|undefined ? T
+  : T extends readonly unknown[] ? {readonly [K in keyof T]:DeepReadonly<T[K]>}
   : T extends object ? {readonly [K in keyof T]:DeepReadonly<T[K]>} : T;
 export type PrivateModel = DeepReadonly<z.infer<typeof modelSchema>>;
 
@@ -84,7 +85,7 @@ const limitsSchema=z.object({
 export type ModelLimits = z.infer<typeof limitsSchema>;
 export type ModelIssue = {path:string;message:string};
 
-function freeze<T>(value:T):DeepReadonly<T>{
+export function freeze<T>(value:T):DeepReadonly<T>{
   if(value&&typeof value==="object"){
     for(const child of Object.values(value))freeze(child);
     Object.freeze(value);

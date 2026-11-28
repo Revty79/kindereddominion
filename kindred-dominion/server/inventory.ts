@@ -17,6 +17,8 @@ import {ownerContent} from "../src/content/owner";
 import type {BackendConfig} from "./config";
 import {selectedStarters,grantStarterUpgrade} from "./starters";
 import {deckFormat} from "./shop-formats";
+import {rulesetDeckIssues,type DeckConstruction} from "../src/content/deck-construction";
+import type {EligibilityCatalog} from "../src/content/eligibility";
 export async function owned(db:DB|PoolClient,playerId:string){
   const {rows}=await db.query("SELECT e.card_id, e.id AS edition_id,e.edition,i.quantity,i.acquired_at FROM kd.inventory i JOIN kd.edition e ON e.id=i.edition_id WHERE player_id=$1 ORDER BY e.card_id,e.edition",[playerId]);return rows;
 }
@@ -52,9 +54,9 @@ export async function grant(pool:DB,targetId:string,key:string,source:string,cha
     if(!result.replayed)await c.query("INSERT INTO kd.audit_event(actor_id,operation,target_id,details) VALUES($1,'inventory-grant',$2,$3)",[actor.id,targetId,{acquisition:result.id,source}]);return result;
   });
 }
-export async function ownedDeckLegality(c:DB|PoolClient,actor:Actor,cards:string[],pack:ContentPack,config:GameConfig,testing=false){
-  const blocking=[...validateRules(config).filter(x=>x.severity==="error").map(x=>x.message)];
-  if(config.deckSize!==15)blocking.push("Permanent playing decks must contain exactly 15 cards.");
+export async function ownedDeckLegality(c:DB|PoolClient,actor:Actor,cards:string[],pack:ContentPack,config:GameConfig,testing=false,construction?:DeckConstruction,eligibility?:Pick<EligibilityCatalog,"collections"|"rarities">){
+  const blocking=construction?.execution==="generalized-private"?[]:[...validateRules(config).filter(x=>x.severity==="error").map(x=>x.message)];
+  if(!construction&&config.deckSize!==15)blocking.push("Permanent playing decks must contain exactly 15 cards.");
   if(testing&&actor.role==="player")blocking.push("Unrestricted testing requires an authorized developer role.");
   for(const id of new Set(cards))if(!pack.cards.some(card=>card.id===id))blocking.push(`${id}: card is not in the active published catalog.`);
   if(!testing){
@@ -64,18 +66,18 @@ export async function ownedDeckLegality(c:DB|PoolClient,actor:Actor,cards:string
   }
   const identities=cards.map(id=>pack.cards.find(x=>x.id===id)?.collectible?.gameplayId??id);
   if((await c.query("SELECT id FROM kd.card_identity WHERE retired AND id=ANY($1)",[identities])).rowCount)blocking.push("Retired cards are unavailable for new playing decks or matches; historical records remain preserved.");
-  return {errors:[...blocking,...validateDeck(cards,libraryOf(pack),config)],blockingDraftErrors:blocking};
+  return {errors:[...blocking,...rulesetDeckIssues(cards,libraryOf(pack),config,construction,eligibility)],blockingDraftErrors:blocking};
 }
-export async function validateOwnedDeck(c:DB|PoolClient,actor:Actor,cards:string[],pack:ContentPack,config:GameConfig,testing=false,draft=false){
+export async function validateOwnedDeck(c:DB|PoolClient,actor:Actor,cards:string[],pack:ContentPack,config:GameConfig,testing=false,draft=false,construction?:DeckConstruction,eligibility?:Pick<EligibilityCatalog,"collections"|"rarities">){
   if(testing&&actor.role==="player")reject(403,"testing_forbidden","Unrestricted testing requires an authorized developer role.");
   if(draft){
-    const rules=validateRules(config).filter(x=>x.severity==="error").map(x=>x.message);
+    const rules=construction?[]:validateRules(config).filter(x=>x.severity==="error").map(x=>x.message);
     const known=new Set((await c.query("SELECT id FROM kd.card_identity WHERE id=ANY($1)",[[...new Set(cards)]])).rows.map(r=>r.id));
     for(const id of new Set(cards))if(!known.has(id))rules.push(`${id}: unknown permanent card identity.`);
     if(rules.length)reject(400,"illegal_deck",rules.join(" "));
     return; // A draft records intentions, never ownership or permission to play.
   }
-  const report=await ownedDeckLegality(c,actor,cards,pack,config,testing),errors=report.errors;
+  const report=await ownedDeckLegality(c,actor,cards,pack,config,testing,construction,eligibility),errors=report.errors;
   if(errors.length)reject(400,"illegal_deck",errors.join(" "));
 }
 export async function startingCollection(pool:DB,actor:Actor,kindred:string,key:string,onAcquired?:(c:PoolClient,cards:string[])=>Promise<void>,serverConfig?:BackendConfig){

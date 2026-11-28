@@ -6,7 +6,40 @@ Assignments run sequentially through V1.7Q; V1.8 is not authorized. Implement on
 supplied briefs. Unresolved gameplay, legal and commercial decisions remain open.
 Technical verification, exact-commit CI and hosted owner acceptance are separate.
 
-## Current checkpoint — J.3 accepted; A foundation validation
+## Current checkpoint — A accepted; B–C integration validation
+
+A `39ba309a159c8cd605181aa05557d6141882cdb8` passed
+[exact Ubuntu CI 46192535126](https://github.com/Revty79/kindereddominion/actions/runs/46192535126):
+1,293 units, 436 PostgreSQL cases, all 57 operator cases, three candidate images
+and the complete recovery rehearsal. Its paired source/database archive verifies
+all 140 tables/2,366 rows and runtime artwork/releases, with source unchanged and
+the exact Git bundle verified. Release eligibility changed from false while CI was
+pending to true only after success. Main is synchronized and clean at that revision.
+
+All seven remaining owner briefs through P–Q were received and saved verbatim in
+`docs/briefs/`; the P–Q attachment copy was independently byte-verified. The owner
+explicitly authorized steering the whole queue into the active conversation.
+Continue sequentially and stop after Q for owner acceptance; V1.8 remains excluded.
+
+B–C is implemented in isolated `D:/kindereddominion-v17bc-match-model`: versioned
+private initialization, topology/orientation/assignment/relationship validation,
+shared ruleset deck construction and the actual player Deck Builder. The additive
+schema-36 migration preserves old rows while binding new decks to immutable content
+ruleset revisions and removing the old slot-99 storage constraint. Classic engines
+and historical records remain intact. New bound rulesets award no legitimate
+progression; generalized execution remains unavailable. The full native suite passes
+442 cases, the full unit suite passes 1,339 cases including four refresh-completion
+cases, and all four distinct original/new compiled Deck Builder journeys pass on
+the final build. All production builds/types pass; local operators pass 55 with two
+Windows skips. The verified A backup restores and upgrades to schema 36 with all
+140 tables/2,366 original rows and runtime artwork/releases preserved, source
+unchanged. A label defect and refresh-completion behavior are corrected; a combined
+QA run's 601st request correctly hit the unchanged 600/minute protection. Failed
+receipts remain separate. B–C still requires its clean committed-source companion
+and exact-commit CI before D–E starts.
+
+The following sections retain the earlier recovery history and evidence, rather
+than treating uncommitted recovery receipts as a second implementation.
 
 J.3 follow-up `56500541141ce225a717a3935d55354d2ff9f0eb` passed
 [exact Ubuntu CI 46189393801](https://github.com/Revty79/kindereddominion/actions/runs/46189393801):
@@ -134,14 +167,14 @@ before A starts. No random rerun is being substituted for correcting the fixture
 | V1.6J.1 | Supplied requirements audited against existing implementation and integrated tests; committed exact-commit CI verified | Reused; hosted owner acceptance remains separate |
 | V1.6J.2 | Implemented, committed, exact-commit CI and J.3 integration verified; reuse Publication Center | Hosted owner acceptance remains separate |
 | V1.6J.3 | Accepted `5650054`, exact CI 46189393801 and paired committed-source preservation verified | Hosted owner acceptance remains separate |
-| V1.7A | Audit, architecture, owner decisions and private foundations implemented | Full local validation, commit and exact-commit CI |
-| V1.7B–C | Authorized sequence; brief not yet supplied | Validated A and supplied brief |
-| V1.7D–E | Authorized sequence; brief not yet supplied | Prior validated assignment and supplied brief |
-| V1.7F–H | Authorized sequence; brief not yet supplied | Prior validated assignment and supplied brief |
-| V1.7I–K | Authorized sequence; brief not yet supplied | Prior validated assignment and supplied brief |
-| V1.7L | Authorized sequence; brief not yet supplied | Prior validated assignment and supplied brief |
-| V1.7M–O | Authorized sequence; brief not yet supplied | Prior validated assignment and supplied brief |
-| V1.7P–Q | Authorized sequence; brief not yet supplied | Prior validated assignment and supplied brief; stop after Q |
+| V1.7A | Accepted `39ba309`, CI 46192535126 and paired preservation verified | Private foundations only; owner gameplay decisions remain open |
+| V1.7B–C | Brief saved; implementation and integrated validation active | Final full validation, preservation, commit and exact CI |
+| V1.7D–E | Brief saved; queued | Validated B–C checkpoint |
+| V1.7F–H | Brief saved; queued | Validated D–E checkpoint |
+| V1.7I–K | Brief saved; queued | Validated F–H checkpoint |
+| V1.7L | Brief saved; queued | Validated I–K checkpoint |
+| V1.7M–O | Brief saved; queued | Validated L checkpoint |
+| V1.7P–Q | Brief saved; queued | Prior validated assignment; stop after Q for owner acceptance |
 
 ## Preservation and owner decisions
 

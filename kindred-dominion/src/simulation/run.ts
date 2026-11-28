@@ -1,4 +1,6 @@
 import { act, assertInvariants, createMatch, validateDeck } from "../engine/game";
+import {rulesetDeckIssues} from "../content/deck-construction";
+import {validateRulesetVersion,sameRules} from "../content/rulesets";
 import { chooseComputerAction, computerMulligan } from "../engine/ai";
 import { scoreGame } from "../engine/scoring";
 import { libraryOf, validatePack, validateRules } from "../content/validation";
@@ -45,6 +47,10 @@ export function pairings(request: SimulationRequest): [number, number][] {
   );
 }
 export function validateSimulation(request: SimulationRequest): void {
+  if(request.ruleset){validateRulesetVersion(request.ruleset);
+    if(request.ruleset.contentVersion!==request.content.id||!sameRules(request.ruleset.config,request.config))throw Error("Simulation differs from its pinned content/ruleset revision.");
+    if(request.ruleset.construction?.execution==="generalized-private")throw Error("Generalized multiplayer simulation execution is not enabled yet.");
+  }
   const errors = [
     ...validatePack(request.content),
     ...validateRules(request.config),
@@ -70,7 +76,7 @@ export function validateSimulation(request: SimulationRequest): void {
   // Validate actual deck compositions, rather than silently repairing them for a simulation.
   const lib = libraryOf(request.content);
   for (const deck of request.decks) {
-    const legality = validateDeck(deck.cards, lib, request.config);
+    const legality = rulesetDeckIssues(deck.cards,lib,request.config,request.ruleset?.construction);
     if (legality.length) throw new Error(`${deck.name}: ${legality.join(" ")}`);
     if (deck.cards.length !== request.config.deckSize)
       throw new Error(

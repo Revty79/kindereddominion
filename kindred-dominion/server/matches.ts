@@ -1,3 +1,6 @@
+import {rulesForSavedDeck,rulesetPlayIssues} from "./deck-rulesets";
+import {rulesetDeckIssues,type DeckConstruction} from "../src/content/deck-construction";
+import type {EligibilityCatalog} from "../src/content/eligibility";
 import {battleView} from "../src/ui/battle-view";
 import crypto from "node:crypto";
 import {z} from "zod";
@@ -35,7 +38,7 @@ const actionInput=z.discriminatedUnion("type",[
 export const publicMatch=battleView;
 export function matchRoutes(app:FastifyInstance,pool:DB,auth:Authentication,serverConfig:BackendConfig){
   const previews=new PreviewCache();
-  const opponents=(pack:ContentPack,config:GameState["config"])=>pack.decks.filter(deck=>validateDeck(deck.cards,libraryOf(pack),config).length===0);
+  const opponents=(pack:ContentPack,config:GameState["config"],construction?:DeckConstruction,membership?:Pick<EligibilityCatalog,"collections"|"rarities">)=>pack.decks.filter(deck=>validateDeck(deck.cards,libraryOf(pack),config).length===0&&rulesetDeckIssues(deck.cards,libraryOf(pack),config,construction,membership).length===0);
   async function own(db:any,id:string,playerId:string,lock=false){const {rows:[r]}=await db.query(`SELECT * FROM kd.match WHERE id=$1 AND player_id=$2 ${lock?"FOR UPDATE":""}`,[id,playerId]);if(!r)reject(404,"match_missing","Match was not found.");return decorateMatch(db,r);}
   async function complete(c:any,row:any,state:GameState){if(state.phase!=="finished")return;
     await settleMatchReward(c,row.id,serverConfig);
@@ -44,33 +47,37 @@ export function matchRoutes(app:FastifyInstance,pool:DB,auth:Authentication,serv
     await c.query("INSERT INTO kd.match_completion(match_id,player_id,scoring,kindreds,outcome) VALUES($1,$2,$3,$4,$5) ON CONFLICT(match_id) DO NOTHING",[row.id,row.player_id,state.config.scoring,JSON.stringify(kinds),state.result!.winner===0?"win":state.result!.winner===null?"draw":"loss"]);
   }
   app.get("/api/match-options",async req=>{
-    const actor=await auth.actor(req),query=z.object({deckId:uuid}).strict().parse(req.query),deck=await getDeck(pool,query.deckId,actor.id),pack=await activeContent(pool);
+    const actor=await auth.actor(req),query=z.object({deckId:uuid}).strict().parse(req.query),deck=await getDeck(pool,query.deckId,actor.id),binding=await rulesForSavedDeck(pool,deck,await activeContent(pool)),pack=binding.pack;
     if(deck.draft||deck.testingAccess)reject(400,"deck_not_ready","Choose a legal ordinary playing deck.");
-    await validateOwnedDeck(pool,actor,deck.cards,pack,deck.config);
-    const eligibility=await deckFormat(pool,deck.cards,pack,deck.config,deck.formatId,actor.id);if(eligibility.errors.length)reject(400,"deck_format_ineligible",eligibility.errors.join(" "));
-    return {deckRevision:deck.revision,contentVersion:pack.id,configuration:deck.config,opponents:opponents(pack,deck.config).map(deck=>({id:deck.id,name:deck.name,kindred:deck.collection,count:deck.cards.length}))};
+    const playIssues=rulesetPlayIssues(binding.construction);if(playIssues.length)reject(400,"ruleset_not_playable",playIssues.join(" "));
+    const eligibility=await deckFormat(pool,deck.cards,pack,deck.config,deck.formatId,actor.id,binding.construction);await validateOwnedDeck(pool,actor,deck.cards,pack,deck.config,false,false,binding.construction,eligibility.membership);if(eligibility.errors.length)reject(400,"deck_format_ineligible",eligibility.errors.join(" "));
+    return {deckRevision:deck.revision,contentVersion:pack.id,configuration:deck.config,opponents:opponents(pack,deck.config,binding.construction,eligibility.membership).map(deck=>({id:deck.id,name:deck.name,kindred:deck.collection,count:deck.cards.length}))};
   });
   app.post("/api/matches",async req=>{
     const actor=await auth.actor(req),b=z.object({deckId:uuid,scoring:z.enum(["classic","domination"]).optional(),opponentDeckId:z.string().min(1).max(100).optional(),deckRevision:z.number().int().positive().optional()}).strict().parse(req.body);
     return transaction(pool,async c=>{
       await c.query("SELECT id FROM kd.player WHERE id=$1 FOR UPDATE",[actor.id]);
-      const deck=await getDeck(c,b.deckId,actor.id),pack=await activeContent(c),library=libraryOf(pack),config={...deck.config,...(b.scoring?{scoring:b.scoring}:{})};
+      const deck=await getDeck(c,b.deckId,actor.id),binding=await rulesForSavedDeck(c,deck,await activeContent(c)),pack=binding.pack,library=libraryOf(pack),config={...deck.config,...(b.scoring?{scoring:b.scoring}:{})};
+      const playIssues=rulesetPlayIssues(binding.construction);if(playIssues.length)reject(400,"ruleset_not_playable",playIssues.join(" "));
+      if(binding.rule&&config.scoring!==binding.rule.config.scoring)reject(400,"ruleset_configuration","This pinned ruleset fixes scoring.");
       if(b.deckRevision!==undefined&&b.deckRevision!==deck.revision)reject(409,"stale_deck","Your battle deck changed. Review the updated match settings before starting.");
       if(deck.draft)reject(400,"draft_deck","Finish and save a legal playing deck before entering a match.");
-      await validateOwnedDeck(c,actor,deck.cards,pack,config,deck.testingAccess);
+      const eligibility=await deckFormat(c,deck.cards,pack,config,deck.formatId,actor.id,binding.construction);if(eligibility.errors.length&&!deck.testingAccess)reject(400,"deck_format_ineligible",eligibility.errors.join(" "));
+      await validateOwnedDeck(c,actor,deck.cards,pack,config,deck.testingAccess,false,binding.construction,eligibility.membership);
       // Test-only acquisition lots cannot bootstrap ordinary reward progression.
       // Freeze this classification with the match, independent of later trades.
       const sandboxAccount=(await c.query("SELECT sandbox FROM kd.economy_account WHERE player_id=$1",[actor.id])).rows[0]?.sandbox;
-      const testingAccess=deck.testingAccess||!!sandboxAccount||await deckUsesSandbox(c,actor.id,deck.cards,pack);
-      const candidates=opponents(pack,config);
+      const testingAccess=deck.testingAccess||!!deck.rulesetRef||!!sandboxAccount||await deckUsesSandbox(c,actor.id,deck.cards,pack);
+      const candidates=opponents(pack,config,binding.construction,eligibility.membership);
       if(!candidates.length)reject(400,"opponent_deck_unavailable","No computer deck is legal under this selected configuration.");
       const selected=b.opponentDeckId?candidates.find(deck=>deck.id===b.opponentDeckId):null;
       if(b.opponentDeckId&&!selected)reject(400,"opponent_deck_unavailable","Choose a published computer formation allowed by this deck's rules.");
       const seed=crypto.randomBytes(4).readUInt32LE(),startingPlayer=crypto.randomInt(2) as 0|1,opponent=selected??candidates[crypto.randomInt(candidates.length)];
       const decks:[string[],string[]]=[deck.cards,opponent.cards];let state=createMatch(decks,library,config,seed,startingPlayer),record=newRecord(state,library,decks,pack.id,"Server-authoritative computer match");
+      if(deck.rulesetRef)record={...record,rulesetRef:structuredClone(deck.rulesetRef)};
       const ai:Action={type:"mulligan",player:1,cards:computerMulligan(state,library,1)};state=act(state,ai,library);record=appendRecord(record,ai,state);
       const id=crypto.randomUUID(),{rows:[row]}=await c.query("INSERT INTO kd.match(id,player_id,opponent_type,version_id,engine_version,config,decks,seed,starting_player,state,record,status,testing_access) VALUES($1,$2,'computer',$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING *",[id,actor.id,pack.id,record.engineVersion,config,JSON.stringify(decks),seed,startingPlayer,state,record,state.phase,testingAccess]);
-      await c.query("INSERT INTO kd.match_action(match_id,sequence,request_id,action,signature) VALUES($1,1,'server-initial-mulligan',$2,$3)",[id,ai,record.actions[0].signature]);await captureMatchShop(c,id,actor.id,deck.cards,pack,config,deck.formatId,deck.testingAccess);await enrollEconomyMatch(c,id,serverConfig);if(!deck.testingAccess)await c.query("UPDATE kd.player SET default_deck_id=$2 WHERE id=$1",[actor.id,deck.id]);return publicMatch(await decorateMatch(c,row),pack);
+      await c.query("INSERT INTO kd.match_action(match_id,sequence,request_id,action,signature) VALUES($1,1,'server-initial-mulligan',$2,$3)",[id,ai,record.actions[0].signature]);await captureMatchShop(c,id,actor.id,deck.cards,pack,config,deck.formatId,deck.testingAccess,binding.construction);await enrollEconomyMatch(c,id,serverConfig);if(!deck.testingAccess)await c.query("UPDATE kd.player SET default_deck_id=$2 WHERE id=$1",[actor.id,deck.id]);return publicMatch(await decorateMatch(c,row),pack);
     });
   });
   app.get("/api/matches",async req=>{const a=await auth.actor(req),{rows}=await pool.query("SELECT id,status,version_id,engine_version,config,revision,result,testing_access,created_at,completed_at FROM kd.match WHERE player_id=$1 ORDER BY created_at DESC LIMIT 200",[a.id]);return {matches:rows};});

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { ContentPack, TestDeck } from "../content/types";
-import { deckAnalysis } from "../content/validation";
+import { deckAnalysis,libraryOf } from "../content/validation";
+import {rulesetDeckIssues,constructionConfig,constructionBounds} from "../content/deck-construction";
 import { Field } from "./components";
 export default function Decks({
   content,
@@ -21,11 +22,11 @@ export default function Decks({
   const deck = draft ?? content.decks.find((d) => d.id === id);
   const rule = content.rulesets.find((r) => r.id === ruleId)!;
   const config = {
-    ...rule.config,
+    ...(rule.construction?constructionConfig(rule.config,rule.construction,deck?.cards.length??0):rule.config),
     mode: free ? ("free" as const) : rule.config.mode,
     collection: deck?.collection ?? "mixed",
   };
-  const analysis = deck ? deckAnalysis(deck.cards, content, config) : null;
+  const analysis = deck ? {...deckAnalysis(deck.cards,content,config),errors:rulesetDeckIssues(deck.cards,libraryOf(content),config,rule.construction)} : null;
   const update = (patch: Partial<TestDeck>) =>
     deck && setDraft({ ...deck, ...patch });
   async function save() {
@@ -234,7 +235,7 @@ export default function Decks({
                   .map((c) => (
                     <button
                       key={c.id}
-                      disabled={deck.cards.length >= config.deckSize}
+                      disabled={deck.cards.length >= (rule.construction?constructionBounds(rule.construction).maximum:config.deckSize)}
                       onClick={() => update({ cards: [...deck.cards, c.id] })}
                       aria-label={`Add ${c.name} to test deck`}
                     >

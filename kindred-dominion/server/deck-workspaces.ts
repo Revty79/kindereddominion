@@ -8,14 +8,15 @@ import {activeContent} from "./catalog";
 import {selectedConfiguration} from "./configuration";
 import {shopSchema} from "./shop-rules";
 import {selectedStarters} from "./starters";
-import {documentOf,workspaceDocument} from "./deck-schema";
+import {documentOf,workspaceDocumentFor} from "./deck-schema";
+import {rulesetChoices} from "./deck-rulesets";
 import {economyDigest} from "./economy-hash";
 import {reject} from "./errors";
 
 type DeckReader=(db:any,id:string,playerId:string,lock?:boolean)=>Promise<any>;
 export function deckWorkspaceRoutes(app:FastifyInstance,pool:DB,auth:Authentication,config:BackendConfig,getDeck:DeckReader){
   app.get("/api/deck-builder",async req=>{
-    await auth.actor(req);
+    const actor=await auth.actor(req);
     const pack=await activeContent(pool),selected=await selectedConfiguration(pool,"shop"),rules=selected?shopSchema.parse(selected.document):null;
     const visible=new Set(pack.cards.map(c=>c.id));
     const policy=await selectedStarters(pool,config);
@@ -28,7 +29,9 @@ export function deckWorkspaceRoutes(app:FastifyInstance,pool:DB,auth:Authenticat
       if(at>=0)recommended[at]=replacement;
       for(const [index,alternative]of d.alternatives.entries())recommended.push({...replacement,...alternative,id:replacement.id+"-alternative-"+(index+1)});
     }
-    return {contentVersion:pack.id,recommendations:recommended,eligibility:{version:selected?.id??null,defaultFormat:rules?.defaultFormat??null,formats:rules?.formats.filter(f=>f.enabled)??[],collections:rules?.collections.filter(c=>c.status!=="draft").map(c=>({id:c.id,name:c.name,status:c.status,cards:c.cards.filter(id=>visible.has(id))}))??[],rarities:rules?Object.fromEntries(Object.entries(rules.rarities).filter(([id])=>visible.has(id))):{},retired:(await pool.query("SELECT id FROM kd.card_identity WHERE retired AND id=ANY($1)",[[...visible]])).rows.map(r=>r.id)}};
+    const previous=(await pool.query("SELECT DISTINCT v.pack FROM kd.deck d JOIN kd.content_version v ON v.id=d.version_id WHERE d.player_id=$1 AND d.ruleset_id IS NOT NULL AND v.channel='official' AND d.deleted_at IS NULL",[actor.id])).rows;
+    const choices=new Map([...rulesetChoices(pack),...previous.flatMap(r=>rulesetChoices(r.pack))].map(r=>[r.ref.contentVersion+":"+r.ref.id+":"+r.ref.revision,r]));
+    return {contentVersion:pack.id,deckCapacity:config.deckCapacity,rulesets:[...choices.values()],recommendations:recommended,eligibility:{version:selected?.id??null,defaultFormat:rules?.defaultFormat??null,formats:rules?.formats.filter(f=>f.enabled)??[],collections:rules?.collections.filter(c=>c.status!=="draft").map(c=>({id:c.id,name:c.name,status:c.status,cards:c.cards.filter(id=>visible.has(id))}))??[],rarities:rules?Object.fromEntries(Object.entries(rules.rarities).filter(([id])=>visible.has(id))):{},retired:(await pool.query("SELECT id FROM kd.card_identity WHERE retired AND id=ANY($1)",[[...visible]])).rows.map(r=>r.id)}};
   });
   app.get<{Params:{id:string}}>("/api/decks/:id/workspace",async req=>{
     const a=await auth.actor(req),id=uuid.parse(req.params.id);
@@ -39,7 +42,7 @@ export function deckWorkspaceRoutes(app:FastifyInstance,pool:DB,auth:Authenticat
     });
   });
   app.put<{Params:{id:string}}>("/api/decks/:id/workspace",async req=>{
-    const a=await auth.actor(req),id=uuid.parse(req.params.id),b=z.object({revision:z.number().int().min(0),baseRevision:z.number().int().positive(),document:workspaceDocument}).strict().parse(req.body);
+    const a=await auth.actor(req),id=uuid.parse(req.params.id),b=z.object({revision:z.number().int().min(0),baseRevision:z.number().int().positive(),document:workspaceDocumentFor(config.deckCapacity)}).strict().parse(req.body);
     if(b.document.testingAccess&&a.role==="player")reject(403,"testing_forbidden","Unrestricted testing requires an authorized developer role.");
     return transaction(pool,async c=>{
       await c.query("SELECT id FROM kd.player WHERE id=$1 FOR UPDATE",[a.id]);

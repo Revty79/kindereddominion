@@ -1,4 +1,7 @@
 import {validateArtworkDrafts} from "../assets/authoring";
+import {ID} from "./ids";
+export {ID} from "./ids";
+import {constructionSchema,constructionBaseIssues} from "./deck-construction";
 import {
   EFFECTS,
   MECHANICS,
@@ -24,7 +27,6 @@ import { OWNER_ENGINE_VERSION, SUPPORTED_ENGINES, requiresOwnerRules } from "../
 import { collectibleParts } from "../engine/identity";
 export const libraryOf = (pack: ContentPack): CardLibrary =>
   Object.fromEntries(pack.cards.map((c) => [c.id, c]));
-export const ID = /^[a-zA-Z][a-zA-Z0-9_-]{0,79}$/;
 const obj = (x: unknown): x is Record<string, any> =>
   !!x && typeof x === "object" && !Array.isArray(x);
 const num = (x: unknown, min = -100, max = 100) =>
@@ -591,6 +593,13 @@ export function validatePack(value: unknown): Issue[] {
     }
   }
   for (const rule of pack.rulesets) {
+    if(rule.construction){
+      for(const message of constructionBaseIssues(rule.config))error(`rulesets.${rule.id}.config`,message);
+      const result=constructionSchema.safeParse(rule.construction);
+      if(!Number.isSafeInteger(rule.revision)||rule.revision!<1)error(`rulesets.${rule.id}.revision`,"A construction ruleset requires an explicit positive immutable revision.");
+      if(!result.success)for(const issue of result.error.issues)error(`rulesets.${rule.id}.construction`,issue.message);
+      if(result.success&&result.data.kindreds.some(id=>!pack.collections.some(c=>c.id===id)))error(`rulesets.${rule.id}.construction`,"A permitted Kindred is not present in this content revision.");
+    }
     if (!obj(rule) || rule.completion !== "twoPasses" || !str(rule.name))
       error(
         "rulesets",

@@ -38,6 +38,8 @@ export type Ruleset = {
   description: string;
   config: GameConfig;
   completion: "twoPasses";
+  revision?: number;
+  construction?: import("./deck-construction").DeckConstruction;
 };
 export type RulesetVersion = {
   id: string;
@@ -48,6 +50,7 @@ export type RulesetVersion = {
   publishedAt: string;
   contentVersion: string;
   classification: "private-testing";
+  construction?: import("./deck-construction").DeckConstruction;
 };
 export type ScenarioLaboratory = {
   classification: "artificial" | "production-representative";
