@@ -6,6 +6,41 @@ Assignments run sequentially through V1.7Q; V1.8 is not authorized. Implement on
 supplied briefs. Unresolved gameplay, legal and commercial decisions remain open.
 Technical verification, exact-commit CI and hosted owner acceptance are separate.
 
+## Current checkpoint — J.3 accepted; A foundation validation
+
+J.3 follow-up `56500541141ce225a717a3935d55354d2ff9f0eb` passed
+[exact Ubuntu CI 46189393801](https://github.com/Revty79/kindereddominion/actions/runs/46189393801):
+1,239 unit tests, 436 PostgreSQL cases, all 57 operator cases, three application
+images and the complete isolated update/recovery rehearsal. The existing release
+verifier accepted that exact revision with no host connection and Production
+disabled. Main was fast-forwarded only after acceptance and was clean.
+
+The matching committed-source/database archive verifies all 140 tables/2,366 rows,
+six runtime artwork/master pairs, three publications and three coordinated
+releases; source is unchanged and the Git bundle verifies. The interrupted original
+source independently verifies 140 tables/5,636 original rows. No homeserver or
+normal owner DEV database was accessed. J.1/J.2 were reused and J.3 is complete at
+the technical checkpoint; hosted/human owner acceptance remains separate.
+
+V1.7A continues in isolated `D:/kindereddominion-v17a-foundation`, based on that
+accepted revision. The three required A reports map the binary engine dependencies,
+select a separate versioned engine family, plan shared-tool/network integration
+and retain unresolved owner decisions. Private foundations model stable rosters,
+teams, individual control/shared territory and exact/range deck policies using
+existing identity/format services. No live entry point, engine, saved deck,
+schema, content, assets, payment mode or updater is changed.
+
+The new 54 focused tests pass. The initial full local unit run passed 1,292 cases
+and hit the unchanged five-second founding simulation timeout under default worker
+contention; its failed receipt is retained. A lower-concurrency full run retains
+the same assertions and timeout and passes all **1,293 tests across 47 files**.
+No timeout or CI change was made. Local operator results are 55 passed and two
+Windows skips (57 cases); Ubuntu must execute all 57. Client/server types and
+backend/player/control/full builds pass. Private model modules are excluded from
+compiled application entry points. No application migration is added. The candidate's
+exact-commit CI and preserved-data rehearsal remain required before accepting A or
+starting a later assignment.
+
 ## Recovered checkpoint — 2026-11-28
 
 - Main and live remote main both identify `7ed77cf7424a3f592b8dd352a2184f46acabf207`.
@@ -97,9 +132,9 @@ before A starts. No random rerun is being substituted for correcting the fixture
 | Assignment | Actual state | Next gate |
 | --- | --- | --- |
 | V1.6J.1 | Supplied requirements audited against existing implementation and integrated tests; committed exact-commit CI verified | Reused; hosted owner acceptance remains separate |
-| V1.6J.2 | Implemented, committed, exact-commit CI verified; reuse Publication Center | J.3 integrated verification and owner review |
-| V1.6J.3 | Implementation, regression corrections, training and all local validation complete | Commit, paired committed-source preservation and exact-commit CI before A |
-| V1.7A | Supplied and saved; not started | Validated J.3 checkpoint |
+| V1.6J.2 | Implemented, committed, exact-commit CI and J.3 integration verified; reuse Publication Center | Hosted owner acceptance remains separate |
+| V1.6J.3 | Accepted `5650054`, exact CI 46189393801 and paired committed-source preservation verified | Hosted owner acceptance remains separate |
+| V1.7A | Audit, architecture, owner decisions and private foundations implemented | Full local validation, commit and exact-commit CI |
 | V1.7B–C | Authorized sequence; brief not yet supplied | Validated A and supplied brief |
 | V1.7D–E | Authorized sequence; brief not yet supplied | Prior validated assignment and supplied brief |
 | V1.7F–H | Authorized sequence; brief not yet supplied | Prior validated assignment and supplied brief |
