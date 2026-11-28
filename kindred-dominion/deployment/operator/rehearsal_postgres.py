@@ -166,7 +166,7 @@ INSERT INTO kd.invite(token_hash,max_uses,expires_at) VALUES('fixture-invite',1,
         restored = pg.copy(rehearsal["database"])
         if len(restored.state()["migrations"]) != len(real_migrations) + 1:
             raise OperatorError("Additive fixture migration did not execute")
-        if [call[0] for call in host.maintenance_calls[source_calls:]] != ["migrate", "seed", "seed", "status"]:
+        if [call[0] for call in host.maintenance_calls[source_calls:]] != ["migrate", "seed", "seed", "verify-content", "status"]:
             raise OperatorError("Complete rehearsal maintenance order changed")
         # Exercise the database checks used after live publication, on the
         # restored disposable copy only; the original source never migrates.
