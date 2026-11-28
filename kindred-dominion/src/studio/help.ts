@@ -1,4 +1,19 @@
-export const studioHelp=[
+export type StudioHelpTopic={id:string;section:string;title:string;body:string;steps?:string[];image?:string;imageAlt?:string};
+const trainingImages={
+ back:new URL("../../docs/images/v1.6j/artwork-back.png",import.meta.url).href,
+ field:new URL("../../docs/images/v1.6j/artwork-field.png",import.meta.url).href,
+ alternate:new URL("../../docs/images/v1.6j/cosmetic-alternate.png",import.meta.url).href,
+ pack:new URL("../../docs/images/v1.6j/artwork-pack.png",import.meta.url).href,
+ booster:new URL("../../docs/images/v1.6j/booster-authoring.png",import.meta.url).href,
+ limited:new URL("../../docs/images/v1.6j/limited-product.png",import.meta.url).href,
+ promotion:new URL("../../docs/images/v1.6j/promotion-training.png",import.meta.url).href,
+ publication:new URL("../../docs/images/v1.6j/release-review-training.png",import.meta.url).href,
+ export:new URL("../../docs/images/v1.6j/portable-export-training.png",import.meta.url).href,
+ gameplay:new URL("../../docs/images/v1.6j/gameplay-card-training.png",import.meta.url).href,
+ expansion:new URL("../../docs/images/v1.6j/expansion-training.png",import.meta.url).href,
+ schedule:new URL("../../docs/images/v1.6j/schedule-training.png",import.meta.url).href,
+};
+export const studioHelp:StudioHelpTopic[]=[
   {
     "id": "Overview",
     "section": "Overview",
@@ -9,7 +24,17 @@ export const studioHelp=[
     "id": "Card creation",
     "section": "Card Editor",
     "title": "Create a permanent card",
-    "body": "Create an unnumbered card or duplicate a card in Card Library. Choose a new stable ID, name and Kindred. Configure placement rank/type, influence, supported abilities, printed power, copy limit, rarity and text. For official content assign a new permanent number, set, expansion, edition and artwork identity. Saving does not reserve a number. Review and register it in the repository before official publication; published identities cannot be reused."
+    "body": "Create privately with the existing Card Editor. New permanent numbers are registered atomically only when an administrator publishes the exact reviewed release. Existing identities and mechanics cannot be silently replaced.",
+    "steps": [
+      "Choose Card Library ? Create card, or duplicate an existing definition into a new identity.",
+      "Set the stable card identifier, permanent collectible number, set, expansion, name and Kindred. Use only supported placement, influence, abilities and evolution requirements.",
+      "Upload original artwork, retain its master and explicitly review Artwork approval and Development status before Save card.",
+      "In Publication Center select the card and Prepare saved workspace publication. Saving alone does not reserve its permanent number.",
+      "Save a legal intended-action regression in Battlefield Sandbox, capture its expected result and run the exact candidate laboratory regression.",
+      "Coordinate acquisition, explicit rarity and eligible formats; preview, approve and publish. Existing battles keep their snapshots."
+    ],
+    "image": trainingImages.gameplay,
+    "imageAlt": "Verified disposable DEV interface: Create a permanent card"
   },
   {
     "id": "Library",
@@ -33,19 +58,29 @@ export const studioHelp=[
     "id": "Expansions",
     "section": "Product and Collection Designer",
     "title": "Create an expansion collection",
-    "body": "Create a shop configuration draft and open Collection membership and expansion drafts. Choose a new permanent collection ID, classification, acquisition policy, membership and status. Gameplay cards must first be registered and published through the repository. Tournament classification describes a future reward destination, not a running tournament engine. Founding free paths are validated and cannot be removed."
+    "body": "Design Kindreds and acquisition collections remain distinct. Prepare new gameplay cards privately, then coordinate their publication with the acquisition collection, rarity, offers and eligibility in one reviewed release. Founding free acquisition paths remain protected.",
+    "steps": [
+      "Prepare the exact gameplay/artwork candidate in Publication Center.",
+      "Open Product and Collection Designer and Create draft from current settings.",
+      "Open Collection membership and expansion drafts ? enter a new collection identity ? Create private collection.",
+      "Review classification, acquisition and status; Choose collection membership visually from the prepared candidate.",
+      "Configure explicit new-card rarities, products and Competitive eligibility draft. Validate and save draft.",
+      "Select this Shop draft with the content candidate in Publication Center. Review and activate the complete release together."
+    ],
+    "image": trainingImages.expansion,
+    "imageAlt": "Verified disposable DEV interface: Create an expansion collection"
   },
   {
     "id": "Artwork",
     "section": "Artwork Studio",
     "title": "Upload and package artwork",
-    "body": "Choose a portable stable artwork ID and purpose. Upload PNG, JPEG, WebP or safe SVG. The original is retained; a WebP preview is generated. Inspect dimensions and shared player previews. Explicitly approve a revision, validate its manifest and export a reviewed artwork package. Experimental files and unsupported effects are excluded. Import with npm run content:import -- package.zip --validate-only, then the same command without --validate-only. Commit runtime files, masters, manifest and associated definitions together."
+    "body": "Import original PNG, JPEG, WebP or safe SVG files in Artwork Studio. Separate original masters are retained. Explicit production review and Publication Center make supported images available at runtime; portable ZIP export remains available for independent repository archives."
   },
   {
     "id": "Alternate art",
     "section": "Artwork Studio",
     "title": "Create a cosmetic",
-    "body": "Package approved alternate art/card-back/battlefield images. In Product Designer create an appearance product; set the exact asset ID/revision and underlying card where required. Border cosmetics use implemented metallic, holographic or edge treatments. Image-driven/animated effects are future drafts only. Preview and publish the underlying cosmetic before its limited edition."
+    "body": "Cosmetic licenses remain separate from gameplay identities and power. Use implemented card backs, battlefields, alternate artwork or metallic, holographic and edge treatments. New artwork can be selected visually from the exact private publication candidate; unsupported animated effects stay drafts."
   },
   {
     "id": "Decks",
@@ -81,7 +116,17 @@ export const studioHelp=[
     "id": "Booster",
     "section": "Product and Collection Designer",
     "title": "Create a booster",
-    "body": "Create a shop draft from current settings. Choose Gold first-copy or sandbox premium booster. Set eligible pools, slot probabilities totaling 10000, depletion behavior, quantities, currency, price, schedule, limits and packaging reference. Run deterministic preview and diagnostics. Simulation grants nothing. Gold founding boosters preserve lifetime guaranteed-new acquisition."
+    "body": "Create a shop draft from current settings. Choose Gold first-copy or sandbox premium booster. Set eligible pools, slot probabilities totaling 10000, depletion behavior, quantities, currency, price, schedule, limits and packaging reference. Run deterministic preview and diagnostics. Simulation grants nothing. Gold founding boosters preserve lifetime guaranteed-new acquisition.",
+    "steps": [
+      "Create a Shop draft in Product and Collection Designer. Choose a new product identity and Gold first-copy booster or another authorized supported purpose.",
+      "Set the eligible collections/cards and each slot?s weights totaling 10000. Review duplicates, depleted-pool behavior, currency, price, quantities and purchase limits.",
+      "Choose product artwork visually from the exact prepared packaging candidate.",
+      "Run Validate and preview product draft and Simulate private booster draft. Candidate previews roll back and grant no cards or stock.",
+      "Validate and save draft; include it with its packaging/content candidate in Publication Center.",
+      "After exact administrator approval, publish. Players review exact purchase terms and can recover settled pack reveals from My settled packs."
+    ],
+    "image": trainingImages.booster,
+    "imageAlt": "Verified disposable DEV interface: Create a booster"
   },
   {
     "id": "Fixed collection",
@@ -99,7 +144,17 @@ export const studioHelp=[
     "id": "Limited",
     "section": "Limited Edition Workshop",
     "title": "Create a serialized edition",
-    "body": "Create a new edition identity and choose an implemented gameplay/cosmetic component. Specify immutable lifetime maximum, numbering, cohort, exact components and reserved allocations. Configure availability, per-account limits, methods, tradeability, formats and artwork. Create a disabled linked shop draft for its price. All channels share the existing global ledger. Supply and serials cannot be recycled."
+    "body": "Create a new edition identity and choose an implemented gameplay/cosmetic component. Specify immutable lifetime maximum, numbering, cohort, exact components and reserved allocations. Configure availability, per-account limits, methods, tradeability, formats and artwork. Create a disabled linked shop draft for its price. All channels share the existing global ledger. Supply and serials cannot be recycled.",
+    "steps": [
+      "Open Limited Edition Workshop ? Create draft from current settings. Enter a new edition ID, select an implemented Edition template and Add private edition template.",
+      "Review immutable lifetime issuance, numbering, exact components, ordinary/sandbox cohort and any reserved reward allocations. These promises lock on first publication.",
+      "Set operational availability, supported distribution methods, account limits and permitted trading. Unsupported effects and future distribution services remain inactive.",
+      "Configure a linked fixed-content Shop product with the exact edition identity and matching contents, quantity, currency and cohort. Save both drafts.",
+      "For new cosmetics/editions, select the explicit Shop prerequisite in Publication Center: underlying cosmetics, edition, then final Shop all commit together.",
+      "Review all prerequisites and approve/publish the exact release. Retirement stops future acquisition while existing ownership, original serials and lifetime issuance remain intact."
+    ],
+    "image": trainingImages.limited,
+    "imageAlt": "Verified disposable DEV interface: Create a serialized edition"
   },
   {
     "id": "Future distributions",
@@ -115,9 +170,19 @@ export const studioHelp=[
   },
   {
     "id": "Publication",
-    "section": "Content Versions and Backups",
+    "section": "Publication Center",
     "title": "Validate, review and publish",
-    "body": "Checkpoint the private draft; inspect errors and differences. Export an explicitly reviewed portable package. Validate/import using the repository command. Register new permanent identities using scripts/register-content.mjs before official backend publication. Review Git diff, validate assets and builds, then commit approved files. Commercial configurations publish separately through Administration in dependency order. Studio does not bypass approvals."
+    "body": "Publication Center coordinates reviewed gameplay, artwork and the existing commercial publishers. Private preparation and rolled-back previews grant nothing. An administrator separately approves the exact checksum and activates the complete release. Routine publication needs no repository import, application rebuild or deployment.",
+    "steps": [
+      "Prepare an immutable private content/artwork candidate and applicable saved laboratory evidence.",
+      "Select exact saved Shop, Limited, economy and commerce drafts. Include only explicitly reviewed prerequisite snapshots.",
+      "Prepare coordinated release and inspect its permanent identities, artwork, before/after definitions, prices and availability.",
+      "Preview complete release dependencies runs the real publishers in a transaction that is always rolled back. Correct blocked dependencies rather than bypassing them.",
+      "An administrator records the Release approval reason, acknowledges the exact review and chooses Approve exact coordinated release.",
+      "Choose Publish approved coordinated release or Activate approved availability. Review the saved receipt/history. Refresh the player catalog or navigate to the appropriate destination."
+    ],
+    "image": trainingImages.publication,
+    "imageAlt": "Verified disposable DEV interface: Validate, review and publish"
   },
   {
     "id": "History",
@@ -130,5 +195,117 @@ export const studioHelp=[
     "section": "Content Versions and Backups",
     "title": "Recover an authoring error",
     "body": "Download a full private backup before import/recovery. Failed validation writes nothing. On a revision conflict preserve/export the draft and reload; never overwrite another editor silently. Use a new publication ID/revision for corrections. Keep repository artwork masters and database backups separately. Partial commercial setup resumes from existing saved drafts."
+  },
+  {
+    "id": "Card backs",
+    "section": "Artwork Studio",
+    "title": "Create a card back",
+    "body": "A supported 3:4 portrait image is independent of gameplay rules and hidden card faces.",
+    "steps": [
+      "In Artwork Studio enter a distinct New artwork identity and choose Artwork purpose ? card-back.",
+      "Import original artwork. Review the preserved master and optimized preview; set Artwork approval ? production.",
+      "Validate source and runtime revision, then prepare the explicitly selected artwork in Publication Center.",
+      "In Product and Collection Designer create a Card-back product. Select its cosmetic definition, choose the exact image visually, set its reviewed status and availability, then save the private Shop draft.",
+      "Coordinate the image and Shop draft in Publication Center. Preview, separately approve and publish.",
+      "After ordinary acquisition, use Customization ? Card back ? Save appearances. Opponent hidden information remains concealed."
+    ],
+    "image": trainingImages.back,
+    "imageAlt": "Verified disposable DEV interface: Create a card back"
+  },
+  {
+    "id": "Battlefields",
+    "section": "Artwork Studio",
+    "title": "Create a battlefield",
+    "body": "Battlefield images remain cosmetic and do not change tile geometry, ownership or scoring.",
+    "steps": [
+      "Choose a new artwork identity and Artwork purpose ? battlefield. Import and inspect the original and optimized image.",
+      "Explicitly approve production artwork and validate the immutable revision.",
+      "Prepare the artwork candidate in Publication Center. Create a Battlefield product and select its exact image in the matching cosmetic definition.",
+      "Validate/save and coordinate the artwork and acquisition configuration. Review and publish the complete release.",
+      "After acquisition choose Customization ? Battlefield ? Save appearances. Verify the image in an actual battle.",
+      "Always use the neutral battlefield remains available in Presentation settings; fallback and reduced-motion preferences remain supported."
+    ],
+    "image": trainingImages.field,
+    "imageAlt": "Verified disposable DEV interface: Create a battlefield"
+  },
+  {
+    "id": "Alternate illustration",
+    "section": "Artwork Studio",
+    "title": "Create alternate creature artwork",
+    "body": "Alternate artwork preserves the permanent card identity, printed mechanics and ownership quantities.",
+    "steps": [
+      "Choose Artwork purpose ? alternate-art and import an independent original illustration with 3:4 portrait proportions.",
+      "Review production approval, source master and immutable runtime revision.",
+      "Prepare the artwork in Publication Center; create an Alternate artwork product in Product and Collection Designer.",
+      "Use the visual underlying-card selector and exact cosmetic artwork revision. Do not edit card statistics or replace its permanent ID.",
+      "Save the Shop draft, coordinate it with the image candidate and conduct exact administrator review/publication.",
+      "Acquire the license and choose My alternate artwork ? Equip artwork. Inspect collection, hand, battlefield and saved preferences."
+    ],
+    "image": trainingImages.alternate,
+    "imageAlt": "Verified disposable DEV interface: Create alternate creature artwork"
+  },
+  {
+    "id": "Packaging",
+    "section": "Artwork Studio",
+    "title": "Create booster packaging",
+    "body": "Packaging is a product image, separate from the executable booster definition and its probabilities.",
+    "steps": [
+      "Enter a new artwork identity in Artwork Studio and select Artwork purpose ? booster.",
+      "Import original artwork and inspect the product preview. Preserve the separate original master.",
+      "Record production approval and Validate source and runtime revision.",
+      "In Publication Center include explicitly production-approved Artwork Studio library revisions and prepare the private candidate.",
+      "In the booster?s Product artwork section use the visual selector for that exact identity/revision.",
+      "Coordinate packaging and the saved booster draft, then preview, review, approve and publish. Portable export retains the original source."
+    ],
+    "image": trainingImages.pack,
+    "imageAlt": "Verified disposable DEV interface: Create booster packaging"
+  },
+  {
+    "id": "Promotional rewards",
+    "section": "Reward and Promotion Designer",
+    "title": "Prepare a promotional reward",
+    "body": "Only administrators edit reward policy. Preparing a private draft never grants assets or fabricates an approval.",
+    "steps": [
+      "Open Reward and Promotion Designer and create a draft from current settings.",
+      "Open Achievement, challenge and promotion authoring. Create a reusable reward bundle and review integer currencies, XP, mastery, card modes and supported entitlements.",
+      "For limited rewards choose the exact already configured reserved allocation; every channel shares lifetime supply.",
+      "Create a private promotion, select its bundle, review its UTC availability and any mastery Kindred. New promotions start disabled.",
+      "Validate and save draft. Coordinate dependent Shop/edition drafts before final economy publication.",
+      "An administrator explicitly reviews enabling and availability before approval/publication. Tutorial and other one-time reward provenance remain protected."
+    ],
+    "image": trainingImages.promotion,
+    "imageAlt": "Verified disposable DEV interface: Prepare a promotional reward"
+  },
+  {
+    "id": "Scheduling",
+    "section": "Publication Center",
+    "title": "Schedule an approved release",
+    "body": "Schedules survive restarts and activate idempotently using authoritative server time.",
+    "steps": [
+      "Prepare the complete private release and its exact dependencies.",
+      "Set Approved availability time (your local time; blank for immediate). Review the displayed time and target environment.",
+      "Preview dependencies, record the exact approval reason and separately approve the release.",
+      "Choose Activate approved availability. Confirm scheduled status in Release history.",
+      "The server rechecks dependencies and the approving administrator when due. Review the published receipt or an explicit failure.",
+      "Cancel uncommitted release before activation when needed. A changed dependency needs a fresh reviewed release; copying a database does not activate its source schedules."
+    ],
+    "image": trainingImages.schedule,
+    "imageAlt": "Verified disposable DEV interface: Schedule an approved release"
+  },
+  {
+    "id": "Content backup",
+    "section": "Publication Center",
+    "title": "Export and back up content",
+    "body": "Portable content archives and full operational backups serve different purposes.",
+    "steps": [
+      "Review the coordinated release and Export coordinated content and artwork dependencies. This includes original masters and existing artwork referenced by its acquisition configuration; the standalone revision export remains available.",
+      "Export configuration plan from the coordinated release. Keep both files in the approved backup location.",
+      "Content Versions and Backups also retains private workspace/version exports; download a private backup before recovery/import.",
+      "At a destination import the portable ZIP and configuration plan as fresh private drafts, select local references, then perform a new local administrator review.",
+      "Content promotion does not transfer accounts, balances, ownership or issued serial histories. Published edition configuration imports require the destination?s existing lifetime history; restore verified history rather than recreating supply.",
+      "Use the existing verified operator database/source backup and isolated restoration process for complete disaster recovery. Test restoration before relying on a backup."
+    ],
+    "image": trainingImages.export,
+    "imageAlt": "Verified disposable DEV interface: Export and back up content"
   }
-] as const;
+];

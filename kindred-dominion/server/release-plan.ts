@@ -26,6 +26,21 @@ export function releaseSteps(payload:ReleasePayload){
   if(!earlyEconomy)add(economy);
   add(chosen("commerce"));return steps;
 }
+export function releaseContentReferences(payload:ReleasePayload,library:Set<string>,packaged:Set<string>){
+  const cards=new Set<string>(),assets=new Map<string,{id:string;revision:string}>();
+  const card=(value:string)=>{if(library.has(value)&&!packaged.has(value))cards.add(value);};
+  const walk=(value:unknown)=>{
+    if(typeof value==="string")card(value);
+    else if(value&&typeof value==="object"){
+      const v=value as Record<string,unknown>;
+      if(typeof v.id==="string"&&typeof v.revision==="string"&&/^[a-f0-9]{16}$/.test(v.revision))assets.set(v.id+"@"+v.revision,{id:v.id,revision:v.revision});
+      for(const [key,child]of Object.entries(v)){card(key);walk(child);}
+    }
+  };
+  for(const configuration of payload.configurations)walk(configuration.document);
+  if(payload.prerequisiteShop)walk(payload.prerequisiteShop);
+  return {cards:[...cards],assets:[...assets.values()]};
+}
 export function releaseConsequences(payload:ReleasePayload,currentShop:any){
   const shop=payload.configurations.find(c=>c.domain==="shop")?.document;
   const changed=shop?.products.filter((p:any)=>{const old=currentShop?.products.find((old:any)=>old.id===p.id);return !old||digest(p)!==digest(old);})??[];

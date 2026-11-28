@@ -47,7 +47,14 @@ export function publicationCenterRoutes(app:FastifyInstance,pool:DB,config:Backe
     if(a.role!=="administrator"&&(b.prerequisiteEconomy||b.configurations.some(c=>c.domain==="economy")))reject(403,"administrator_required","An administrator must import economy and reward policy drafts.");
     if(b.prerequisiteShop)configurationValidator("shop").parse(b.prerequisiteShop);
     return transaction(pool,async c=>{
-      const configurations=[];for(const item of b.configurations){const d=await createConfigurationDraft(c,item.domain,item.document,a.id,config);configurations.push({domain:item.domain,id:d.id,revision:d.revision});}
+      const configurations=[];for(const item of b.configurations){
+        if(item.domain==="limited"){
+          const document=configurationValidator("limited").parse(item.document),ids=document.editions.filter((e:any)=>e.status!=="draft").map((e:any)=>e.id);
+          const existing=new Set((await c.query("SELECT id FROM kd.limited_edition WHERE id=ANY($1::text[])",[ids])).rows.map(r=>r.id));
+          if(ids.some((id:string)=>!existing.has(id)))reject(409,"edition_history_required","This plan contains published edition identities whose lifetime supply and serial history are absent here. Restore their verified database history first. Promote artwork/content independently; commission a genuinely new local edition under a new reviewed identity. Content promotion cannot recreate issued supply.");
+        }
+        const d=await createConfigurationDraft(c,item.domain,item.document,a.id,config);configurations.push({domain:item.domain,id:d.id,revision:d.revision});
+      }
       const prerequisiteEconomy=b.prerequisiteEconomy?await createConfigurationDraft(c,"economy",b.prerequisiteEconomy,a.id,config):null;
       return {configurations,prerequisiteEconomy:prerequisiteEconomy?{id:prerequisiteEconomy.id,revision:prerequisiteEconomy.revision}:null,includeShopPrerequisite:!!b.prerequisiteShop,sourceEnvironment:b.sourceEnvironment,published:false,approvalsImported:false,assetsGranted:false,notice:"Only fresh private drafts were created. Import the associated portable content package separately, choose the local content draft, review target dependencies and record a new administrator approval. No schedules or issuance histories were imported."};
     });

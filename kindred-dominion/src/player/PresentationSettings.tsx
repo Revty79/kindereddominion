@@ -1,14 +1,14 @@
-import {useEffect,useState} from "react";
+import {useState} from "react";
 import {useBattleConnection} from "./BattleConnection";
 import {usePresentationPreferences,type SavedPresentation} from "./usePresentationPreferences";
 import type {PresentationMode,PresentationPreferences} from "./presentation-preferences";
 import "./history.css";
 export default function PresentationSettings({authenticated=true,onSaved}:{authenticated?:boolean;onSaved?:(value:SavedPresentation)=>void}){
   const {request:api,sandbox,preferenceEvent}=useBattleConnection();
-  const settings=usePresentationPreferences(authenticated),[draft,setDraft]=useState(settings.saved.preferences),[base,setBase]=useState(0),[dirty,setDirty]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState("");
-  useEffect(()=>{if(!dirty){setDraft(settings.saved.preferences);setBase(settings.saved.revision);}},[settings.saved,dirty]);
+  const settings=usePresentationPreferences(authenticated),[edited,setDraft]=useState(settings.saved.preferences),[base,setBase]=useState(0),[dirty,setDirty]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState("");
+  const draft=dirty?edited:settings.saved.preferences;
   if(!authenticated)return <section className="player-panel"><h1>Presentation settings</h1><p>Log in to save display settings across your devices. System reduced motion applies by default.</p></section>;
-  function edit(next:PresentationPreferences){setDraft(next);setDirty(true);setMessage("");}
+  function edit(next:PresentationPreferences){if(!dirty)setBase(settings.saved.revision);setDraft(next);setDirty(true);setMessage("");}
   return <section className="presentation-settings" aria-label="Presentation settings"><h2>Battle presentation</h2><p>{sandbox?"Saved only for this laboratory session; account display settings are unchanged.":"Saved to your account and shared across devices."}</p>
     {settings.error&&<p role="alert">{settings.error}</p>}
     <label>Animation mode<select aria-label="Animation mode" value={draft.mode} disabled={busy||!settings.loaded} onChange={e=>edit({...draft,mode:e.target.value as PresentationMode})}><option value="system">Follow device setting</option><option value="normal">Normal</option><option value="fast">Fast</option><option value="reduced">Reduced motion</option><option value="instant">Instant</option></select></label>

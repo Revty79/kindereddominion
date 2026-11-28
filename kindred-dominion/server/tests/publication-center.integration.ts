@@ -81,6 +81,14 @@ describe.sequential("coordinated releases on actual PostgreSQL 18",()=>{
   lab=await ok(developer.request("POST","/api/developer/publication-center/laboratory",{draftId:content.id,scenarioId:workspace.scenarios.at(-1).id}));expect(lab.report).toMatchObject({passed:true,covered:[cardId],competitive:false,rewardsGranted:false});
   expect((await player.request("GET","/api/progression")).body).toEqual(before);
  });
+ it("previews products against the exact private card and artwork candidate without publishing or leaking it",async()=>{
+  const d=(await ok(developer.request("GET","/api/developer/content-publications/"+content.id))),ref=d.payload.pack.metadata[cardId].artworkRef,document=createProductDraft(shopDocument,"private-preview-"+run,"gold-booster"),product=document.products.at(-1);product.artwork=ref;
+  const body={document,productId:product.id,seed:42,samples:3};expect((await developer.request("POST","/api/developer/shop/preview",body)).status).toBe(400);
+  const preview=await ok(developer.request("POST","/api/developer/shop/preview",{...body,contentId:content.id}));expect(preview).toMatchObject({simulationOnly:true,assetsGranted:false,samples:3});expect(preview.first).toHaveLength(5);
+  const analysis=await ok(admin.request("POST","/api/admin/shop/analysis",{...body,contentId:content.id}));expect(analysis).toMatchObject({valid:true,simulationOnly:true,assetsGranted:false,publicationPerformed:false});
+  expect((await foreign.request("POST","/api/developer/shop/preview",{...body,contentId:content.id})).status).toBe(404);expect((await player.request("POST","/api/developer/shop/preview",{...body,contentId:content.id})).status).toBe(403);
+  expect((await pool.query("SELECT id FROM kd.card_identity WHERE id=$1",[cardId])).rowCount).toBe(0);expect((await pool.query("SELECT id FROM kd.asset_revision WHERE id=$1 AND revision=$2",[ref.id,ref.revision])).rowCount).toBe(0);expect((await activeContent(pool)).id).toBe(base.id);
+ });
  it("previews content and acquisition together without reserving numbers, artwork, products or stock",async()=>{
   const d=await configuration("shop",shopDocument);release=await prepare([{domain:"shop",id:d.id,revision:d.revision}]);
   const preview=await ok(developer.request("POST",`/api/developer/publication-center/releases/${release.id}/preview`,{}));expect(preview.valid,JSON.stringify(preview)).toBe(true);expect(preview.consequences.products.map((p:any)=>p.id)).toContain(productId);
@@ -175,6 +183,12 @@ describe.sequential("coordinated releases on actual PostgreSQL 18",()=>{
   const retirement=await ok(scheduler.request("POST",`/api/admin/publication-center/releases/${r.id}/retirement`,{productIds:[product],availableAt:null})),b=await review(retirement,scheduler);await ok(activate(retirement,b,scheduler));
   expect((await player.request("GET","/api/collection")).body.personalCosmetics.treatment.cosmeticId).toBe(cosmetic.id);expect((await player.request("POST","/api/shop/quotes",{productId:product})).status).toBe(404);expect((await verifyContentStorage(pool)).releases).toBeGreaterThan(6);
  });
+ it("rejects edition promotion without existing lifetime history and rolls back all imported drafts",async()=>{
+  const limited=structuredClone(DEFAULT_LIMITED);limited.editions.push({id:"absent-history-"+run,name:"Published source promise",description:"No target issuance history",type:"gameplay_card",maxSupply:2,serialized:true,contents:[{kind:"card",id:"n003",quantity:1}],testOnly:false,exclusiveGameplay:false,allowedFormats:[],tradeable:false,cosmeticTrading:false,methods:["shop"],allocations:[],status:"published",enabled:true});
+  const before=(await pool.query("SELECT count(*)::int n FROM kd.configuration_draft")).rows[0];
+  const result=await scheduler.request("POST","/api/developer/publication-center/import-plan",{format:"kindred-release-configuration-plan",schema:1,sourceEnvironment:"test",contentDraft:null,configurations:[{domain:"shop",document:await currentShop()},{domain:"limited",document:limited}],prerequisiteEconomy:null,prerequisiteShop:null,notice:"Independent environment promotion fixture"});
+  expect(result.status,JSON.stringify(result.body)).toBe(409);expect(result.body.error.code).toBe("edition_history_required");expect((await pool.query("SELECT count(*)::int n FROM kd.configuration_draft")).rows[0]).toEqual(before);expect((await pool.query("SELECT id FROM kd.limited_edition WHERE id=$1",[limited.editions[0].id])).rowCount).toBe(0);
+ });
  it("coordinates prerequisite Shop, immutable edition and final SKU without partial exposure or stock regeneration",async()=>{
   const product="center-serialized-"+run,editionId="center-edition-"+run;let shop=createProductDraft(await currentShop(),product,"border");
   const cosmetic=shop.cosmetics.at(-1);Object.assign(cosmetic,{name:"Temporary serialized edge",status:"published",enabled:true,treatment:"edge"});Object.assign(shop.products.at(-1),{name:"Temporary serialized offer",status:"published",enabled:true,currency:"gold",price:1,limitedEdition:editionId});
@@ -187,5 +201,8 @@ describe.sequential("coordinated releases on actual PostgreSQL 18",()=>{
   const issued=(await pool.query("SELECT max_supply,issued,shop_version FROM kd.limited_edition WHERE id=$1",[editionId])).rows[0];expect(Number(issued.issued)).toBe(1);
   const again=await configuration("limited",limited,scheduler),promotion=await prepare([{domain:"limited",id:again.id,revision:again.revision}],null,[],null,scheduler),b=await review(promotion,scheduler);await ok(activate(promotion,b,scheduler));
   expect((await pool.query("SELECT max_supply,issued,shop_version FROM kd.limited_edition WHERE id=$1",[editionId])).rows[0]).toEqual(issued);expect((await pool.query("SELECT serial,ordinal FROM kd.limited_instance WHERE edition_id=$1",[editionId])).rows).toEqual([{serial:"1",ordinal:"1"}]);
+  const imported=await ok(scheduler.request("POST","/api/developer/publication-center/import-plan",{format:"kindred-release-configuration-plan",schema:1,sourceEnvironment:"test",contentDraft:null,configurations:[{domain:"limited",document:limited}],prerequisiteEconomy:null,prerequisiteShop:null,notice:"Promote definitions against preserved target history"}));
+  const promoted=await prepare(imported.configurations,null,[],null,scheduler),localApproval=await review(promoted,scheduler);await ok(activate(promoted,localApproval,scheduler));expect((await pool.query("SELECT max_supply,issued,shop_version FROM kd.limited_edition WHERE id=$1",[editionId])).rows[0]).toEqual(issued);expect((await pool.query("SELECT serial,ordinal FROM kd.limited_instance WHERE edition_id=$1",[editionId])).rows).toEqual([{serial:"1",ordinal:"1"}]);
+
  });
 });

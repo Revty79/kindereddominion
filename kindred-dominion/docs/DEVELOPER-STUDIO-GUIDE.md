@@ -1,6 +1,8 @@
 # Developer Studio guide
 
-V1.6I.10–12. All original modules remain available. Use the searchable **Studio Help** inside the protected control application. Developer/administrator roles come from the trusted operator, not public provisioning.
+V1.6J.3. Routine supported content publication uses the protected browser workflow. Developer and administrator roles still come from the trusted operator. All illustrations show disposable DEV examples; their artwork, prices and supply are not approved commercial policies.
+
+[Publication architecture](V1.6J-PUBLICATION-ARCHITECTURE.md) | [Publication Center](V1.6J-PUBLICATION-CENTER.md) | [Acceptance](V1.6J-OWNER-ACCEPTANCE.md)
 
 ## Private server workspaces
 
@@ -8,7 +10,16 @@ Open the protected control application as a developer or administrator. Initiali
 
 ## Create a permanent card
 
-Create an unnumbered card or duplicate a card in Card Library. Choose a new stable ID, name and Kindred. Configure placement rank/type, influence, supported abilities, printed power, copy limit, rarity and text. For official content assign a new permanent number, set, expansion, edition and artwork identity. Saving does not reserve a number. Review and register it in the repository before official publication; published identities cannot be reused.
+Create privately with the existing Card Editor. New permanent numbers are registered atomically only when an administrator publishes the exact reviewed release. Existing identities and mechanics cannot be silently replaced.
+
+1. Choose Card Library ? Create card, or duplicate an existing definition into a new identity.
+2. Set the stable card identifier, permanent collectible number, set, expansion, name and Kindred. Use only supported placement, influence, abilities and evolution requirements.
+3. Upload original artwork, retain its master and explicitly review Artwork approval and Development status before Save card.
+4. In Publication Center select the card and Prepare saved workspace publication. Saving alone does not reserve its permanent number.
+5. Save a legal intended-action regression in Battlefield Sandbox, capture its expected result and run the exact candidate laboratory regression.
+6. Coordinate acquisition, explicit rarity and eligible formats; preview, approve and publish. Existing battles keep their snapshots.
+
+![Verified disposable DEV interface: Create a permanent card](images/v1.6j/gameplay-card-training.png)
 
 ## Browse and preserve cards
 
@@ -24,15 +35,24 @@ The historical Collection Manager defines design Kindreds and their color, glyph
 
 ## Create an expansion collection
 
-Create a shop configuration draft and open Collection membership and expansion drafts. Choose a new permanent collection ID, classification, acquisition policy, membership and status. Gameplay cards must first be registered and published through the repository. Tournament classification describes a future reward destination, not a running tournament engine. Founding free paths are validated and cannot be removed.
+Design Kindreds and acquisition collections remain distinct. Prepare new gameplay cards privately, then coordinate their publication with the acquisition collection, rarity, offers and eligibility in one reviewed release. Founding free acquisition paths remain protected.
+
+1. Prepare the exact gameplay/artwork candidate in Publication Center.
+2. Open Product and Collection Designer and Create draft from current settings.
+3. Open Collection membership and expansion drafts ? enter a new collection identity ? Create private collection.
+4. Review classification, acquisition and status; Choose collection membership visually from the prepared candidate.
+5. Configure explicit new-card rarities, products and Competitive eligibility draft. Validate and save draft.
+6. Select this Shop draft with the content candidate in Publication Center. Review and activate the complete release together.
+
+![Verified disposable DEV interface: Create an expansion collection](images/v1.6j/expansion-training.png)
 
 ## Upload and package artwork
 
-Choose a portable stable artwork ID and purpose. Upload PNG, JPEG, WebP or safe SVG. The original is retained; a WebP preview is generated. Inspect dimensions and shared player previews. Explicitly approve a revision, validate its manifest and export a reviewed artwork package. Experimental files and unsupported effects are excluded. Import with npm run content:import -- package.zip --validate-only, then the same command without --validate-only. Commit runtime files, masters, manifest and associated definitions together.
+Import original PNG, JPEG, WebP or safe SVG files in Artwork Studio. Separate original masters are retained. Explicit production review and Publication Center make supported images available at runtime; portable ZIP export remains available for independent repository archives.
 
 ## Create a cosmetic
 
-Package approved alternate art/card-back/battlefield images. In Product Designer create an appearance product; set the exact asset ID/revision and underlying card where required. Border cosmetics use implemented metallic, holographic or edge treatments. Image-driven/animated effects are future drafts only. Preview and publish the underlying cosmetic before its limited edition.
+Cosmetic licenses remain separate from gameplay identities and power. Use implemented card backs, battlefields, alternate artwork or metallic, holographic and edge treatments. New artwork can be selected visually from the exact private publication candidate; unsupported animated effects stay drafts.
 
 ## Test a battle deck
 
@@ -58,6 +78,15 @@ Open saved replay records, step actions, inspect traces, scoring, ownership and 
 
 Create a shop draft from current settings. Choose Gold first-copy or sandbox premium booster. Set eligible pools, slot probabilities totaling 10000, depletion behavior, quantities, currency, price, schedule, limits and packaging reference. Run deterministic preview and diagnostics. Simulation grants nothing. Gold founding boosters preserve lifetime guaranteed-new acquisition.
 
+1. Create a Shop draft in Product and Collection Designer. Choose a new product identity and Gold first-copy booster or another authorized supported purpose.
+2. Set the eligible collections/cards and each slot?s weights totaling 10000. Review duplicates, depleted-pool behavior, currency, price, quantities and purchase limits.
+3. Choose product artwork visually from the exact prepared packaging candidate.
+4. Run Validate and preview product draft and Simulate private booster draft. Candidate previews roll back and grant no cards or stock.
+5. Validate and save draft; include it with its packaging/content candidate in Publication Center.
+6. After exact administrator approval, publish. Players review exact purchase terms and can recover settled pack reveals from My settled packs.
+
+![Verified disposable DEV interface: Create a booster](images/v1.6j/booster-authoring.png)
+
 ## Create a fixed-content product
 
 Create a fixed set, completion set or additional-copy bundle. Choose exact membership, per-card quantities, pricing, discounts, acquisition mode and artwork. Direct singles have separate first/additional price controls. Deluxe products must reference an owner-approved recipe; editing a product cannot approve one.
@@ -70,6 +99,15 @@ Use the authoritative commerce draft editor. Configure only supported sandbox pr
 
 Create a new edition identity and choose an implemented gameplay/cosmetic component. Specify immutable lifetime maximum, numbering, cohort, exact components and reserved allocations. Configure availability, per-account limits, methods, tradeability, formats and artwork. Create a disabled linked shop draft for its price. All channels share the existing global ledger. Supply and serials cannot be recycled.
 
+1. Open Limited Edition Workshop ? Create draft from current settings. Enter a new edition ID, select an implemented Edition template and Add private edition template.
+2. Review immutable lifetime issuance, numbering, exact components, ordinary/sandbox cohort and any reserved reward allocations. These promises lock on first publication.
+3. Set operational availability, supported distribution methods, account limits and permitted trading. Unsupported effects and future distribution services remain inactive.
+4. Configure a linked fixed-content Shop product with the exact edition identity and matching contents, quantity, currency and cohort. Save both drafts.
+5. For new cosmetics/editions, select the explicit Shop prerequisite in Publication Center: underlying cosmetics, edition, then final Shop all commit together.
+6. Review all prerequisites and approve/publish the exact release. Retirement stops future acquisition while existing ownership, original serials and lifetime issuance remain intact.
+
+![Verified disposable DEV interface: Create a serialized edition](images/v1.6j/limited-product.png)
+
 ## Prepare future tournament/redemption rewards
 
 Record tournament or redemption methods and reserve named lifetime quotas in an edition draft. These are extension points only. Do not claim tournament or physical redemption services exist. Promotions and achievement integration use existing supported services; tester awards use reviewed recognition and reserved promotion supply.
@@ -80,7 +118,16 @@ Administrators review private tester evidence and an actual registered active ac
 
 ## Validate, review and publish
 
-Checkpoint the private draft; inspect errors and differences. Export an explicitly reviewed portable package. Validate/import using the repository command. Register new permanent identities using scripts/register-content.mjs before official backend publication. Review Git diff, validate assets and builds, then commit approved files. Commercial configurations publish separately through Administration in dependency order. Studio does not bypass approvals.
+Publication Center coordinates reviewed gameplay, artwork and the existing commercial publishers. Private preparation and rolled-back previews grant nothing. An administrator separately approves the exact checksum and activates the complete release. Routine publication needs no repository import, application rebuild or deployment.
+
+1. Prepare an immutable private content/artwork candidate and applicable saved laboratory evidence.
+2. Select exact saved Shop, Limited, economy and commerce drafts. Include only explicitly reviewed prerequisite snapshots.
+3. Prepare coordinated release and inspect its permanent identities, artwork, before/after definitions, prices and availability.
+4. Preview complete release dependencies runs the real publishers in a transaction that is always rolled back. Correct blocked dependencies rather than bypassing them.
+5. An administrator records the Release approval reason, acknowledges the exact review and chooses Approve exact coordinated release.
+6. Choose Publish approved coordinated release or Activate approved availability. Review the saved receipt/history. Refresh the player catalog or navigate to the appropriate destination.
+
+![Verified disposable DEV interface: Validate, review and publish](images/v1.6j/release-review-training.png)
 
 ## Review historical revisions
 
@@ -89,3 +136,113 @@ Inspect checkpoints, exports, active/testing versions and differences. Commercia
 ## Recover an authoring error
 
 Download a full private backup before import/recovery. Failed validation writes nothing. On a revision conflict preserve/export the draft and reload; never overwrite another editor silently. Use a new publication ID/revision for corrections. Keep repository artwork masters and database backups separately. Partial commercial setup resumes from existing saved drafts.
+
+## Create a card back
+
+A supported 3:4 portrait image is independent of gameplay rules and hidden card faces.
+
+1. In Artwork Studio enter a distinct New artwork identity and choose Artwork purpose ? card-back.
+2. Import original artwork. Review the preserved master and optimized preview; set Artwork approval ? production.
+3. Validate source and runtime revision, then prepare the explicitly selected artwork in Publication Center.
+4. In Product and Collection Designer create a Card-back product. Select its cosmetic definition, choose the exact image visually, set its reviewed status and availability, then save the private Shop draft.
+5. Coordinate the image and Shop draft in Publication Center. Preview, separately approve and publish.
+6. After ordinary acquisition, use Customization ? Card back ? Save appearances. Opponent hidden information remains concealed.
+
+![Verified disposable DEV interface: Create a card back](images/v1.6j/artwork-back.png)
+
+## Create a battlefield
+
+Battlefield images remain cosmetic and do not change tile geometry, ownership or scoring.
+
+1. Choose a new artwork identity and Artwork purpose ? battlefield. Import and inspect the original and optimized image.
+2. Explicitly approve production artwork and validate the immutable revision.
+3. Prepare the artwork candidate in Publication Center. Create a Battlefield product and select its exact image in the matching cosmetic definition.
+4. Validate/save and coordinate the artwork and acquisition configuration. Review and publish the complete release.
+5. After acquisition choose Customization ? Battlefield ? Save appearances. Verify the image in an actual battle.
+6. Always use the neutral battlefield remains available in Presentation settings; fallback and reduced-motion preferences remain supported.
+
+![Verified disposable DEV interface: Create a battlefield](images/v1.6j/artwork-field.png)
+
+## Create alternate creature artwork
+
+Alternate artwork preserves the permanent card identity, printed mechanics and ownership quantities.
+
+1. Choose Artwork purpose ? alternate-art and import an independent original illustration with 3:4 portrait proportions.
+2. Review production approval, source master and immutable runtime revision.
+3. Prepare the artwork in Publication Center; create an Alternate artwork product in Product and Collection Designer.
+4. Use the visual underlying-card selector and exact cosmetic artwork revision. Do not edit card statistics or replace its permanent ID.
+5. Save the Shop draft, coordinate it with the image candidate and conduct exact administrator review/publication.
+6. Acquire the license and choose My alternate artwork ? Equip artwork. Inspect collection, hand, battlefield and saved preferences.
+
+![Verified disposable DEV interface: Create alternate creature artwork](images/v1.6j/cosmetic-alternate.png)
+
+## Create booster packaging
+
+Packaging is a product image, separate from the executable booster definition and its probabilities.
+
+1. Enter a new artwork identity in Artwork Studio and select Artwork purpose ? booster.
+2. Import original artwork and inspect the product preview. Preserve the separate original master.
+3. Record production approval and Validate source and runtime revision.
+4. In Publication Center include explicitly production-approved Artwork Studio library revisions and prepare the private candidate.
+5. In the booster?s Product artwork section use the visual selector for that exact identity/revision.
+6. Coordinate packaging and the saved booster draft, then preview, review, approve and publish. Portable export retains the original source.
+
+![Verified disposable DEV interface: Create booster packaging](images/v1.6j/artwork-pack.png)
+
+## Prepare a promotional reward
+
+Only administrators edit reward policy. Preparing a private draft never grants assets or fabricates an approval.
+
+1. Open Reward and Promotion Designer and create a draft from current settings.
+2. Open Achievement, challenge and promotion authoring. Create a reusable reward bundle and review integer currencies, XP, mastery, card modes and supported entitlements.
+3. For limited rewards choose the exact already configured reserved allocation; every channel shares lifetime supply.
+4. Create a private promotion, select its bundle, review its UTC availability and any mastery Kindred. New promotions start disabled.
+5. Validate and save draft. Coordinate dependent Shop/edition drafts before final economy publication.
+6. An administrator explicitly reviews enabling and availability before approval/publication. Tutorial and other one-time reward provenance remain protected.
+
+![Verified disposable DEV interface: Prepare a promotional reward](images/v1.6j/promotion-training.png)
+
+## Schedule an approved release
+
+Schedules survive restarts and activate idempotently using authoritative server time.
+
+1. Prepare the complete private release and its exact dependencies.
+2. Set Approved availability time (your local time; blank for immediate). Review the displayed time and target environment.
+3. Preview dependencies, record the exact approval reason and separately approve the release.
+4. Choose Activate approved availability. Confirm scheduled status in Release history.
+5. The server rechecks dependencies and the approving administrator when due. Review the published receipt or an explicit failure.
+6. Cancel uncommitted release before activation when needed. A changed dependency needs a fresh reviewed release; copying a database does not activate its source schedules.
+
+![Verified disposable DEV interface: Schedule an approved release](images/v1.6j/schedule-training.png)
+
+## Export and back up content
+
+Portable content archives and full operational backups serve different purposes.
+
+1. Review the coordinated release and Export coordinated content and artwork dependencies. This includes original masters and existing artwork referenced by its acquisition configuration; the standalone revision export remains available.
+2. Export configuration plan from the coordinated release. Keep both files in the approved backup location.
+3. Content Versions and Backups also retains private workspace/version exports; download a private backup before recovery/import.
+4. At a destination import the portable ZIP and configuration plan as fresh private drafts, select local references, then perform a new local administrator review.
+5. Content promotion does not transfer accounts, balances, ownership or issued serial histories. Published edition configuration imports require the destination's existing lifetime history; restore verified history rather than recreating supply.
+6. Use the existing verified operator database/source backup and isolated restoration process for complete disaster recovery. Test restoration before relying on a backup.
+
+![Verified disposable DEV interface: Export and back up content](images/v1.6j/portable-export-training.png)
+
+## Recover a pending player purchase
+
+Card Shop shows a prominent **Pending purchase** notice when a saved confirmation
+pauses new purchase buttons. **Resume confirmation** returns to its exact details;
+**Cancel pending confirmation** discards a confirmation that was never submitted.
+An expired unsubmitted confirmation offers **Get fresh quote** for a new review of
+the current price and contents.
+
+After submission or an interrupted response, use **View purchase history** or
+**Recover purchase**. Recovery retries the original confirmation and may complete
+it if the first request never arrived. An already settled purchase returns its
+original receipt without another charge. The saved operation cannot be replaced
+or cancelled while settlement is uncertain. A definitive server expiry rejection
+allows a fresh review; loss of connectivity preserves recovery across navigation,
+reload and login. Older confirmations lacking submission information receive the
+same conservative recovery treatment.
+
+![Disposable DEV pending-confirmation notice and recovery controls](images/v1.6j/shop-pending-mobile.png)
