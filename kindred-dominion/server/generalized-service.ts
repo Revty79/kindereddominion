@@ -46,7 +46,7 @@ export async function configurePrivateComputer(c:PoolClient,lobby:any,actor:Acto
   const template=checkedPrivateTemplate(lobby.configuration.privateExecution,limits);
   if(lobby.host_id!==actor.id)reject(403,"host_required","Only the host may configure private computer seats.");
   if(template.controllers[seat]!=="computer")reject(400,"unsupported_computer_slot","This reviewed roster slot is not a computer participant.");
-  const rules=await privateRuleset(c,{contentVersion:lobby.version_id,id:lobby.ruleset_id,revision:lobby.ruleset_revision}),checked=await checkedPrivateDeck(c,actor,deckId,deckRevision,rules);
+  const rules=await privateRuleset(c,{contentVersion:lobby.version_id,id:lobby.ruleset_id,revision:lobby.ruleset_revision},{generalized:true,limits}),checked=await checkedPrivateDeck(c,actor,deckId,deckRevision,rules);
   checkGeneralizedDeck(checked,rules);
   const existing=(await c.query("SELECT id FROM kd.match_participant WHERE lobby_id=$1 AND seat=$2",[lobby.id,seat])).rows[0],ai={id:"private-first-legal-v1",revision:1,sourceAccountId:actor.id,sourceDeckId:deckId,sourceDeckRevision:deckRevision};
   if(existing)await c.query("UPDATE kd.match_participant SET ai_profile=$2,ready=true,ready_snapshot=$3 WHERE id=$1 AND controller='computer'",[existing.id,ai,checked.snapshot]);
@@ -60,13 +60,15 @@ export async function configurePrivateComputer(c:PoolClient,lobby:any,actor:Acto
 export async function startGeneralizedPrivateMatch(c:PoolClient,lobby:any,limits:ModelLimits){
   await c.query("SELECT pg_advisory_xact_lock(hashtext('private-matchmaking-v1'))");
   const template=checkedPrivateTemplate(lobby.configuration.privateExecution,limits),members=(await c.query("SELECT * FROM kd.match_participant WHERE lobby_id=$1 ORDER BY seat",[lobby.id])).rows;
+  const declaredRules=await privateRuleset(c,{contentVersion:lobby.version_id,id:lobby.ruleset_id,revision:lobby.ruleset_revision},{generalized:true,limits});
+  if(declaredRules.rule.multiplayer&&await executionSignature(declaredRules.rule.multiplayer)!==await executionSignature(template))reject(409,"published_ruleset_override","The lobby differs from its published immutable declaration.");
   if(lobby.configuration.templateChecksum!==await executionSignature(template))reject(409,"private_configuration_changed","The private configuration differs from its captured review. Prepare a new reviewed lobby.");
   if(members.length!==template.participantCount||members.some((p,i)=>p.seat!==i||p.controller!==template.controllers[i]||!p.ready||!p.ready_snapshot))
     reject(400,"roster_not_ready","Every reviewed human or computer slot must be claimed and ready.");
   const ids=[...new Set([lobby.host_id,...members.filter(p=>p.controller==="human").map(p=>p.player_id)])].sort(),accounts=(await c.query("SELECT * FROM kd.player WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE",[ids])).rows;
   if(accounts.length!==ids.length||accounts.some(p=>p.status!=="active"))reject(400,"participant_unavailable","A private participant is unavailable.");
   for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++)if(await blockedPlayers(c,ids[i],ids[j]))reject(403,"invitation_unavailable","This private roster is unavailable.");
-  const rules=await privateRuleset(c,{contentVersion:lobby.version_id,id:lobby.ruleset_id,revision:lobby.ruleset_revision}),checked:Awaited<ReturnType<typeof checkedPrivateDeck>>[]=[];
+  const rules=await privateRuleset(c,{contentVersion:lobby.version_id,id:lobby.ruleset_id,revision:lobby.ruleset_revision},{generalized:true,limits}),checked:Awaited<ReturnType<typeof checkedPrivateDeck>>[]=[];
   for(const p of members){
     const computer=p.controller==="computer",source=computer?p.ai_profile?.sourceAccountId:p.player_id;
     if(computer&&(p.ai_profile?.id!=="private-first-legal-v1"||p.ai_profile?.revision!==1||source!==lobby.host_id))reject(400,"invalid_computer_profile","The private computer policy or owned source is unsupported.");

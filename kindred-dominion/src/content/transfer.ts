@@ -1,4 +1,7 @@
-import {validateRulesetVersion} from "./rulesets";
+import {validateRulesetVersion,sameRules} from "./rulesets";
+import {validateMultiplayerScenario} from "../sandbox/multiplayer-laboratory";
+import {validateMultiplayerSimulationReport} from "../simulation/multiplayer";
+import {GENERALIZED_ENGINE} from "../multiplayer/execution-policy";
 import { baselineContent } from "./baseline";
 import { ENGINE_VERSION } from "./types";
 import type { ContentPack, EntityType, Transfer, Workspace } from "./types";
@@ -9,18 +12,11 @@ import { ADVANCED_ENGINE_VERSION } from "../engine/advanced-types";
 import { hasAdvancedMechanics } from "../engine/evaluation";
 import { libraryOf } from "./validation";
 import { engineVersionFor, SUPPORTED_ENGINES } from "../engine/versions";
+const TRANSFER_ENGINES=[...SUPPORTED_ENGINES,GENERALIZED_ENGINE];
 const plain = (value: unknown): value is Record<string, any> =>
   !!value && typeof value === "object" && !Array.isArray(value);
-export function safeTree(value: unknown, depth = 0): void {
-  if (depth > 70)
-    throw new Error("Import nesting exceeds the supported limit.");
-  if (value && typeof value === "object")
-    for (const [key, child] of Object.entries(value)) {
-      if (["__proto__", "prototype", "constructor"].includes(key))
-        throw new Error("Unsafe object key in import.");
-      safeTree(child, depth + 1);
-    }
-}
+export {safeTree} from "./import-safety";
+import {safeTree} from "./import-safety";
 const canonical = (v: any): string =>
   JSON.stringify(v, (_, x) =>
     plain(x)
@@ -65,6 +61,19 @@ export function validateWorkspace(value: unknown): void {
   if (!ws.versions.some((v) => v.id === ws.activeVersion))
     throw new Error("Active version is missing.");
   if(ws.rulesetVersions!==undefined){if(!Array.isArray(ws.rulesetVersions)||ws.rulesetVersions.length>1000)throw Error("Invalid ruleset publication history.");const keys=new Set<string>();for(const v of ws.rulesetVersions){validateRulesetVersion(v);const key=v.id+":"+v.revision;if(keys.has(key))throw Error("Duplicate ruleset publication revision.");keys.add(key);}}
+  if(ws.multiplayerScenarios!==undefined){
+    if(!Array.isArray(ws.multiplayerScenarios)||ws.multiplayerScenarios.length>1000)throw Error("Invalid private multiplayer scenario library.");
+    const ids=new Set<string>();let actions=0;
+    for(const scenario of ws.multiplayerScenarios){validateMultiplayerScenario(scenario);if(ids.has(scenario.id))throw Error("Duplicate private multiplayer scenario identifier.");ids.add(scenario.id);actions+=scenario.prelude.length;
+      if(scenario.classification==="production-representative"&&!ws.rulesetVersions?.some(v=>sameRules(v,scenario.authoringRevision)))throw Error("Representative scenario authoring revision is missing from this workspace's immutable history.");}
+    if(actions>4000)throw Error("Split the private scenario library to stay within its per-operation validation work budget.");
+  }
+  if(ws.multiplayerReports!==undefined){
+    if(!Array.isArray(ws.multiplayerReports)||ws.multiplayerReports.length>1000)throw Error("Invalid private multiplayer report library.");
+    const ids=new Set<string>();let actions=0;
+    for(const report of ws.multiplayerReports){validateMultiplayerSimulationReport(report);if(ids.has(report.id))throw Error("Duplicate private multiplayer report identifier.");ids.add(report.id);actions+=report.examples.reduce((n,e)=>n+e.record.actions.length,0);}
+    if(actions>4000)throw Error("Split private diagnostic examples to stay within the per-operation validation work budget.");
+  }
   for (const scenario of ws.scenarios) {
     const errors = validateScenario(scenario).filter(
       (i) => i.severity === "error",
@@ -99,14 +108,15 @@ function validateReport(value: any): void {
     if (summary.replay) validateRecord(summary.replay);
 }
 function newestIncludedEngine(data: unknown, fallback: string): string {
-  let index = SUPPORTED_ENGINES.indexOf(fallback);
+  let index = TRANSFER_ENGINES.indexOf(fallback);
   const visit = (value: unknown): void => {
     if (!value || typeof value !== "object") return;
-    if ("engineVersion" in value) index = Math.max(index, SUPPORTED_ENGINES.indexOf(String(value.engineVersion)));
+    if ("engineVersion" in value) index = Math.max(index, TRANSFER_ENGINES.indexOf(String(value.engineVersion)));
+    if("multiplayerEngine" in value&&value.multiplayerEngine===GENERALIZED_ENGINE||"format" in value&&value.format==="kindred-multiplayer-laboratory")index=Math.max(index,TRANSFER_ENGINES.indexOf(GENERALIZED_ENGINE));
     for (const child of Object.values(value)) visit(child);
   };
   visit(data);
-  return SUPPORTED_ENGINES[Math.max(0, index)];
+  return TRANSFER_ENGINES[Math.max(0, index)];
 }
 export function exportTransfer(
   workspace: Workspace,
@@ -123,7 +133,7 @@ export function exportTransfer(
               metadata:
                 type === "cards" ? workspace.working.metadata : undefined,
             }
-          : workspace[type as "scenarios" | "replays" | "reports"];
+          : type==="scenarios"?[...workspace.scenarios,...(workspace.multiplayerScenarios??[])]:type==="reports"?[...workspace.reports,...(workspace.multiplayerReports??[])]:workspace.replays;
   return {
     format: "kindred-dominion-studio",
     schema: 1,
@@ -142,7 +152,7 @@ export function parseTransfer(text: string): Transfer {
     !plain(value) ||
     value.format !== "kindred-dominion-studio" ||
     value.schema !== 1 ||
-    !SUPPORTED_ENGINES.includes(value.engineVersion) ||
+    !TRANSFER_ENGINES.includes(value.engineVersion) ||
     ![
       "cards",
       "collections",
@@ -175,7 +185,7 @@ export function importPreview(workspace: Workspace, transfer: Transfer) {
       ? workspace.working.cards
       : ["cards", "collections", "decks", "rulesets"].includes(type)
         ? (workspace.working as any)[type]
-        : (workspace as any)[type];
+        : type==="scenarios"?[...workspace.scenarios,...(workspace.multiplayerScenarios??[])]:type==="reports"?[...workspace.reports,...(workspace.multiplayerReports??[])]:workspace.replays;
   return {
     type,
     count: items.length,
@@ -221,6 +231,12 @@ export function applyImport(
         ...next.working.metadata,
         ...structuredClone(metadata ?? {}),
       };
+  } else if(transfer.type==="scenarios"||transfer.type==="reports"){
+    const key=transfer.type,other=key==="scenarios"?"multiplayerScenarios":"multiplayerReports",items=transfer.data as any[],ids=new Set(items.map(i=>i.id)),
+      isMulti=(i:any)=>i.format===(key==="scenarios"?"kindred-multiplayer-laboratory":"kindred-multiplayer-simulation");
+    (next as any)[key]=[...next[key].filter(i=>!ids.has(i.id)),...structuredClone(items.filter(i=>!isMulti(i)))];
+    (next as any)[other]=[...((next as any)[other]??[]).filter((i:any)=>!ids.has(i.id)),...structuredClone(items.filter(isMulti))];
+    if(key==="scenarios")for(const s of items.filter(isMulti))if(s.authoringRevision){const v=s.authoringRevision,old=next.rulesetVersions?.find(r=>r.id===v.id&&r.revision===v.revision);if(old&&!sameRules(old,v))throw Error("Imported private ruleset revision conflicts with immutable history.");if(!old)next.rulesetVersions=[...(next.rulesetVersions??[]),structuredClone(v)];}
   } else {
     const key = transfer.type as "scenarios" | "replays" | "reports";
     const items = transfer.data as { id: string }[];

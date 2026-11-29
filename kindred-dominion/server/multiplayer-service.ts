@@ -49,10 +49,10 @@ export function openLobby(lobby:any,revision:number){
 export async function lobbyView(c:PoolClient,lobby:any,playerId:string){
   const rows=(await c.query("SELECT m.*,p.display_name FROM kd.match_participant m LEFT JOIN kd.player p ON p.id=m.player_id WHERE m.lobby_id=$1 ORDER BY m.seat",[lobby.id])).rows;
   const self=rows.find(p=>p.player_id===playerId);if(!self)reject(404,"lobby_missing","Private lobby was not found.");
-  const rules=await privateRuleset(c,{contentVersion:lobby.version_id,id:lobby.ruleset_id,revision:lobby.ruleset_revision});
+  const rules=await privateRuleset(c,{contentVersion:lobby.version_id,id:lobby.ruleset_id,revision:lobby.ruleset_revision},{generalized:generalizedLobby(lobby),allowRetired:true});
   const invitations=lobby.host_id===playerId?(await c.query("SELECT i.id,i.status,i.expires_at,p.display_name FROM kd.match_invitation i JOIN kd.player p ON p.id=i.recipient_id WHERE lobby_id=$1 ORDER BY i.created_at DESC LIMIT 50",[lobby.id])).rows.map(r=>({id:r.id,status:r.status,expiresAt:r.expires_at,displayName:r.display_name})):[];
   return {schema:1,id:lobby.id,revision:lobby.revision,status:lobby.status,matchId:lobby.match_id,capacity:lobby.capacity,
-    isHost:lobby.host_id===playerId,participantId:self.id,rulesetRef:rules.ref,rulesetName:rules.rule.name,
+    isHost:lobby.host_id===playerId,participantId:self.id,rulesetRef:rules.ref,rulesetName:rules.rule.name,futureStartsEnabled:!rules.retired,
     configuration:rules.rule.config,construction:rules.rule.construction??null,assignment:lobby.configuration.assignment,lifecyclePolicy:lobby.configuration.lifecyclePolicy??null,
     classification:"private-development",public:false,teamsSupported:generalizedLobby(lobby),
     ...(generalizedLobby(lobby)?{family:GENERALIZED_FAMILY,privateExecution:lobby.configuration.privateExecution,

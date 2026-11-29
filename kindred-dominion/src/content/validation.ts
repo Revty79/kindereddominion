@@ -2,6 +2,7 @@ import {validateArtworkDrafts} from "../assets/authoring";
 import {ID} from "./ids";
 export {ID} from "./ids";
 import {constructionSchema,constructionBaseIssues} from "./deck-construction";
+import {multiplayerRulesetIssues} from "../multiplayer/ruleset";
 import {
   EFFECTS,
   MECHANICS,
@@ -593,6 +594,8 @@ export function validatePack(value: unknown): Issue[] {
     }
   }
   for (const rule of pack.rulesets) {
+    if(obj(rule))for(const key of Object.keys(rule))if(!["id","name","description","config","completion","revision","construction","multiplayer","multiplayerEngine","availability"].includes(key))error(`rulesets.${rule.id}.${key}`,"Unsupported ruleset field; private notes and unimplemented settings cannot enter a content definition.");
+    if(obj(rule))for(const message of multiplayerRulesetIssues(rule))error(`rulesets.${rule.id}.multiplayer`,message);
     if(rule.construction){
       for(const message of constructionBaseIssues(rule.config))error(`rulesets.${rule.id}.config`,message);
       const result=constructionSchema.safeParse(rule.construction);
@@ -600,10 +603,10 @@ export function validatePack(value: unknown): Issue[] {
       if(!result.success)for(const issue of result.error.issues)error(`rulesets.${rule.id}.construction`,issue.message);
       if(result.success&&result.data.kindreds.some(id=>!pack.collections.some(c=>c.id===id)))error(`rulesets.${rule.id}.construction`,"A permitted Kindred is not present in this content revision.");
     }
-    if (!obj(rule) || rule.completion !== "twoPasses" || !str(rule.name))
+    if (!obj(rule) || !["twoPasses","participant-policy"].includes(rule.completion) || !str(rule.name))
       error(
         "rulesets",
-        "Use a named ruleset and the supported two-pass completion condition.",
+        "Use a named ruleset and its supported captured completion policy.",
       );
     out.push(
       ...validateRules(rule.config).map((i) => ({

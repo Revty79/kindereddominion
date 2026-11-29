@@ -1,0 +1,1 @@
+.network-setup-grid,.network-setup-seats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.7rem}.network-setup-seats fieldset{min-width:0;border:1px solid #536d57;border-radius:.4rem}.private-execution-setup{margin-top:1rem}.network-setup-grid input,.network-setup-seats input{width:100%;box-sizing:border-box}.network-setup-grid button{align-self:end}

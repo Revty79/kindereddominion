@@ -8,6 +8,8 @@ import {digest} from "./security";
 import {identifyImage,sanitizeSVG} from "../src/assets/artwork";
 import {validatePack} from "../src/content/validation";
 import {verifyReleaseStorage} from "./release-integrity";
+import {verifyMultiplayerWorkspace} from "./multiplayer-studio-validation";
+import {validateWorkspace} from "../src/content/transfer";
 export type ContentDatabase={query:(sql:string,args?:any[])=>Promise<any>};
 export const byteDigest=(bytes:Uint8Array)=>crypto.createHash("sha256").update(bytes).digest("hex");
 const initialized=new WeakSet<object>();
@@ -53,5 +55,7 @@ export async function verifyContentStorage(c:ContentDatabase){
  for(const {id} of drafts){const d=(await c.query("SELECT payload,payload_digest,artwork_digest=encode(sha256(artwork),'hex') AS binary_valid FROM kd.content_publication_draft WHERE id=$1",[id])).rows[0];if(digest(d.payload)!==d.payload_digest||!d.binary_valid)throw Error("Restored publication draft integrity failed");}
  const publications=(await c.query("SELECT p.version_id,p.digest,v.digest AS content_digest,a.digest AS approved_digest,d.payload_digest,a.draft_id AS approved_draft,p.draft_id,a.base_version AS approved_base,d.base_version,p.environment,d.source_environment FROM kd.content_publication p JOIN kd.content_version v ON v.id=p.version_id JOIN kd.content_approval a ON a.id=p.approval_id JOIN kd.content_publication_draft d ON d.id=p.draft_id")).rows;
  for(const p of publications){if(p.digest!==p.content_digest||p.approved_digest!==p.payload_digest||p.approved_draft!==p.draft_id||p.approved_base!==p.base_version||p.environment!==p.source_environment)throw Error("Restored publication approval integrity failed");const pack=(await c.query("SELECT pack FROM kd.content_version WHERE id=$1",[p.version_id])).rows[0].pack;if(digest(pack)!==p.digest||validatePack(pack).some(i=>i.severity==="error"))throw Error("Restored runtime definitions are corrupt or incompatible with the candidate engine");}
- return {assets:assets.count,drafts:drafts.length,publications:publications.length,...await verifyReleaseStorage(c)};
+ let multiplayerScenarios=0;
+ for(const row of (await c.query("SELECT workspace FROM kd.studio_workspace WHERE workspace::jsonb ?| array['multiplayerScenarios','multiplayerReports']")).rows){validateWorkspace(row.workspace);multiplayerScenarios+=(await verifyMultiplayerWorkspace(row.workspace)).multiplayerScenarios;}
+ return {assets:assets.count,drafts:drafts.length,publications:publications.length,...await verifyReleaseStorage(c),...(multiplayerScenarios?{multiplayerScenarios}:{})};
 }

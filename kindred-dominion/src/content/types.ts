@@ -37,20 +37,26 @@ export type Ruleset = {
   name: string;
   description: string;
   config: GameConfig;
-  completion: "twoPasses";
+  completion: "twoPasses" | "participant-policy";
   revision?: number;
   construction?: import("./deck-construction").DeckConstruction;
+  multiplayer?: import("../multiplayer/template").PrivateExecutionTemplate;
+  multiplayerEngine?: string;
+  availability?: "available" | "retired";
 };
 export type RulesetVersion = {
   id: string;
   revision: number;
   name: string;
   config: GameConfig;
-  completion: "twoPasses";
+  completion: "twoPasses" | "participant-policy";
   publishedAt: string;
   contentVersion: string;
   classification: "private-testing";
   construction?: import("./deck-construction").DeckConstruction;
+  multiplayer?: import("../multiplayer/template").PrivateExecutionTemplate;
+  multiplayerEngine?: string;
+  availability?: "available" | "retired";
 };
 export type ScenarioLaboratory = {
   classification: "artificial" | "production-representative";
@@ -97,6 +103,8 @@ export type Workspace = {
   replays: MatchRecord[];
   reports: SimulationReport[];
   rulesetVersions?: RulesetVersion[];
+  multiplayerScenarios?: import("../sandbox/multiplayer-laboratory").MultiplayerScenario[];
+  multiplayerReports?: import("../simulation/multiplayer").MultiplayerSimulationReport[];
 };
 export type Issue = {
   severity: "error" | "warning" | "info";

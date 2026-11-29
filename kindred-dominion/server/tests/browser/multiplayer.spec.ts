@@ -7,6 +7,7 @@ import {applyMigrations} from "../../migrations";
 import {seedRepository} from "../../catalog";
 import {createApi} from "../../app";
 import {grant} from "../../inventory";
+import {keyed} from "../../security";
 import type {Actor} from "../../auth";
 import {currentOwnerContent} from "../../../src/content/current";
 import {validateRecord,replayAt} from "../../../src/replay/record";
@@ -30,6 +31,9 @@ test.beforeAll(async()=>{
   await pool.query("UPDATE kd.player SET role='administrator' WHERE id=$1",[created.json().player.id]);admin={...created.json().player,role:"administrator"};await setup.close();await services.start();
 });
 test.afterAll(async()=>{await services.stop();await pool.end();});
+// Separate bulk fixture setup from gameplay without resetting or weakening limits.
+test.beforeEach(async()=>{if(!enabled)return;const row=(await pool.query("SELECT greatest(0,extract(epoch FROM window_at+interval '60 seconds'-clock_timestamp())*1000)::float8 remaining FROM kd.rate_bucket WHERE key=$1",["api:"+keyed("127.0.0.1",config)])).rows[0],ms=Math.ceil(row?.remaining??0);expect(ms).toBeLessThanOrEqual(60000);if(ms>0)await new Promise(resolve=>setTimeout(resolve,ms+50));});
+
 
 async function person(browser:any,label:string,mobile=false):Promise<Person>{
   const context=await browser.newContext({baseURL:config.origin,viewport:mobile?{width:390,height:844}:{width:1440,height:1000},hasTouch:mobile,isMobile:mobile}),page=await context.newPage(),username=`net_${label.slice(0,7)}_${run}_${accountSerial++}`;
@@ -46,7 +50,8 @@ async function person(browser:any,label:string,mobile=false):Promise<Person>{
 }
 async function readyMatch(host:Person,guest:Person){
   await host.page.getByRole("button",{name:"Create private lobby",exact:true}).click();const h=host.page.getByRole("region",{name:"Private lobby",exact:true});await expect(h).toBeVisible();const lobbyId=(await h.getAttribute("data-lobby-id"))!;
-  await host.page.getByLabel("Invite player username",{exact:true}).fill(guest.username);await host.page.getByRole("button",{name:"Send private invitation",exact:true}).click();
+  const invited=host.page.waitForResponse(r=>r.request().method()==="POST"&&r.url().endsWith(`/api/multiplayer/lobbies/${lobbyId}/invitations`));
+  await host.page.getByLabel("Invite player username",{exact:true}).fill(guest.username);await host.page.getByRole("button",{name:"Send private invitation",exact:true}).click();expect((await invited).status()).toBe(200);
   await guest.page.getByRole("button",{name:"Refresh invitations and lobbies",exact:true}).click();await guest.page.getByRole("button",{name:"Accept private invitation",exact:true}).click();await expect(guest.page.getByRole("region",{name:"Private lobby",exact:true})).toBeVisible();
   await host.page.getByRole("button",{name:"Refresh this lobby",exact:true}).click();await expect(h.locator(".network-roster li")).toHaveCount(2);
   for(const participant of [host,guest]){await participant.page.getByRole("button",{name:"Refresh this lobby",exact:true}).click();await participant.page.getByLabel("Private lobby deck",{exact:true}).selectOption(participant.deck.id);await participant.page.getByRole("button",{name:"Ready with selected deck",exact:true}).click();await expect(participant.page.getByRole("region",{name:"Private lobby",exact:true}).locator(".network-roster li").filter({hasText:"You"})).toContainText("Ready");}
@@ -128,7 +133,7 @@ test.describe.serial("Compiled authenticated private Classic",()=>{
       await pool.query("UPDATE kd.session SET expires_at=clock_timestamp()-interval '1 second' WHERE player_id=$1",[guestAccount.id]);await expect(guest.page.getByRole("status",{name:"Private match connection",exact:true})).toContainText("Log in");await expect(guest.page.getByRole("button",{name:"Pass turn",exact:true})).toBeDisabled();
       expect((await playerApi(guest.page,`/multiplayer/matches/${id}?afterRevision=${view.revision}`)).status).toBe(401);
       await guest.page.getByRole("button",{name:"Return to private lobbies",exact:true}).click();await guest.page.getByRole("button",{name:"Main menu",exact:true}).click();await expect(guest.page.getByRole("button",{name:"Log in",exact:true})).toBeVisible();
-      await login(guest.page,guest.username,password);await nav(guest.page,"Private play");await guest.page.locator(`button[data-match-id="${id}"]`).click();await expect(guest.page.locator("[data-network-match]")).toHaveAttribute("data-participant-id",participant);await expect(guest.page.locator("[data-network-match]")).toHaveAttribute("data-authoritative-revision",String(view.revision));
+      await login(guest.page,guest.username,password);await nav(guest.page,"Private play");const saved=guest.page.locator(`button[data-match-id="${id}"]`),resumed=guest.page.locator(`[data-network-match="${id}"]`);await expect.poll(async()=>await saved.isVisible()||await resumed.isVisible()).toBe(true);if(await saved.isVisible())await saved.click();await expect(resumed).toBeVisible();await expect(guest.page.locator("[data-network-match]")).toHaveAttribute("data-participant-id",participant);await expect(guest.page.locator("[data-network-match]")).toHaveAttribute("data-authoritative-revision",String(view.revision));
       expect((await pool.query("SELECT revision,md5(state::text) state,md5(record::text) record FROM kd.match WHERE id=$1",[id])).rows[0]).toEqual(stable);
       await fs.writeFile(".local/v17de/browser-guards-result.json",JSON.stringify({compiled:true,storageFailurePreventedDispatch:true,knownOfflinePausedControls:true,onlineResyncWithoutMutation:true,expiredSessionDenied:true,sameAccountReauthenticated:true,sameParticipantAndMatchRestored:true,stateAndReplayUnchanged:true,hostedTouched:false},null,2));
     }finally{for(const p of people)await p.context.close();}

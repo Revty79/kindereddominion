@@ -4,6 +4,12 @@ import type { GameConfig, Player } from "../engine/types";
 import { battlefield } from "../engine/config";
 import { validateRules } from "../content/validation";
 import { Field, Issues, NumberField } from "./components";
+import RulesetConstruction,{defaultConstruction} from "./RulesetConstruction";
+import PrivateTemplateEditor from "../ui/PrivateTemplateEditor";
+import {multiplayerRulesetIssues,multiplayerAuthoringBudget} from "../multiplayer/ruleset";
+import {GENERALIZED_ENGINE} from "../multiplayer/execution-policy";
+import {constructionSchema,constructionLabel} from "../content/deck-construction";
+const revisionDeckSize=(v:RulesetVersion)=>v.construction?constructionLabel(v.construction):String(v.config.deckSize);
 export default function Rules({
   content,
   onSave,
@@ -14,6 +20,7 @@ export default function Rules({
   onPublish?:(rule:Ruleset)=>Promise<void>;
   onSave: (pack: ContentPack) => Promise<void>;
 }) {
+  const [showMultiplayer,setShowMultiplayer]=useState(false);
   const [selected, setSelected] = useState(content.rulesets[0].id),
     [draft, setDraft] = useState<Ruleset | null>(null),
     [message, setMessage] = useState("");
@@ -38,7 +45,9 @@ export default function Rules({
       },
     });
   }
-  const issues = validateRules(rule.config);
+  const construction=rule.construction?constructionSchema.safeParse(rule.construction):null;
+  const issues = [...validateRules(rule.config),...multiplayerRulesetIssues(rule).map(message=>({severity:"error" as const,path:"multiplayer",message})),
+    ...(construction&&!construction.success?construction.error.issues.map(i=>({severity:"error" as const,path:"construction",message:i.message})):[])];
   async function save() {
     try {
       if (!rule.name.trim() || issues.some((i) => i.severity === "error"))
@@ -109,7 +118,8 @@ export default function Rules({
           value={selected}
           onChange={(e) => {
             setSelected(e.target.value);
-            setDraft(null);
+            setDraft(e.target.value?null:{...structuredClone(rule),id:"rules-"+crypto.randomUUID(),revision:1,name:"New private format"});
+            setShowMultiplayer(false);
           }}
         >
           <option value="">New experiment</option>
@@ -127,7 +137,7 @@ export default function Rules({
             onChange={(e) => update({ name: e.target.value })}
           />
         </Field>
-        <Field label="Scoring method">
+        {!rule.multiplayer&&<><Field label="Scoring method">
           <select
             value={rule.config.scoring}
             onChange={(e) => config({ scoring: e.target.value })}
@@ -217,7 +227,7 @@ export default function Rules({
             <option value="standard">Standard</option>
             <option value="free">Free Play</option>
           </select>
-        </Field>
+        </Field></>}
       </div>
       <Field label="Ruleset description">
         <textarea
@@ -225,7 +235,15 @@ export default function Rules({
           onChange={(e) => update({ description: e.target.value })}
         />
       </Field>
-      <h3>Starting territory painter</h3>
+      <div className="studio-grid three"><label>Official ruleset revision<input aria-label="Official ruleset revision" type="number" min={1} value={rule.revision??1} onChange={e=>update({revision:Number(e.target.value)})}/></label><label>Future match availability<select aria-label="Ruleset availability" value={rule.availability??"available"} onChange={e=>update({availability:e.target.value as "available"|"retired"})}><option value="available">Available for reviewed private matches</option><option value="retired">Retire future match creation</option></select></label></div>
+      <RulesetConstruction content={content} rule={rule} onChange={update}/>
+      <section className="studio-subpanel"><h3>Multiplayer execution</h3><p>Save a supported private declaration, run it in Battle Laboratory, then select the ruleset in Publication Center. Publication needs an administrator's separate approval. Active games retain their captured revisions.</p>
+        {!rule.multiplayer&&!showMultiplayer&&<button onClick={()=>setShowMultiplayer(true)}>Configure multiplayer execution</button>}
+        {(rule.multiplayer||showMultiplayer)&&<PrivateTemplateEditor key={rule.id+JSON.stringify(rule.multiplayer)} initial={rule.multiplayer} limits={multiplayerAuthoringBudget} busy={false} title="Multiplayer ruleset declaration" submitLabel="Use reviewed multiplayer declaration" onApply={async multiplayer=>{const construction={...(rule.construction??defaultConstruction(rule)),execution:"generalized-private" as const,capability:{family:"generalized-private-v1" as const,engine:GENERALIZED_ENGINE}};update({multiplayer,multiplayerEngine:GENERALIZED_ENGINE,construction,revision:rule.revision??1,completion:"participant-policy",config:{...rule.config,scoring:"classic"}});setShowMultiplayer(false);setMessage("Multiplayer declaration captured in this private draft. Save explicitly before testing or publication.");}}/>}
+        {rule.multiplayer&&<button onClick={()=>{update({multiplayer:undefined,multiplayerEngine:undefined,completion:"twoPasses",construction:rule.construction?{...rule.construction,execution:"classic-compatible",capability:undefined}:undefined});setShowMultiplayer(false);}}>Return draft to Classic execution</button>}
+        <p>Private authoring can model 20 participants and 225 cells. Server admission and tested playable capacity are separate; unsupported server dependencies prevent activation. These are configurable engineering envelopes.</p>
+      </section>
+      {!rule.multiplayer&&<><h3>Starting territory painter</h3>
       <p>
         Changing dimensions resets starts to edge columns. Cell painting sets
         explicit coordinates, tokens and fortification.
@@ -299,6 +317,7 @@ export default function Rules({
           ))}
         </div>
       </details>
+      </>}
       <Issues issues={issues} />
       <button
         className="primary"
@@ -307,9 +326,9 @@ export default function Rules({
       >
         Save experimental ruleset
       </button>
-      <section className="studio-subpanel"><h3>Private testing revisions</h3><p>Save the draft first, then publish an immutable private testing revision. This does not approve a hosted competitive ruleset or change an active match.</p><button disabled={!onPublish||!!draft||issues.some(i=>i.severity==="error")} onClick={()=>void onPublish?.(rule).then(()=>setMessage("Private tactical ruleset revision published. Existing scenarios and matches keep their snapshots.")).catch(e=>setMessage(String(e)))}>Publish private ruleset revision</button><ol>{versions.filter(v=>v.id===rule.id).map(v=><li key={v.revision}>Revision {v.revision} · {v.publishedAt} · {v.config.battlefield.rows}×{v.config.battlefield.cols} · {v.config.deckSize}-card deck <button onClick={()=>setDraft({...rule,name:v.name,config:structuredClone(v.config),completion:v.completion})}>Restore revision {v.revision} as draft</button></li>)}</ol></section>
-      <details className="studio-subpanel"><summary>All preserved private ruleset revisions</summary><p>This includes rules no longer present in the current draft after backup restoration. Loading a revision creates an editable draft; it cannot rewrite the published entry.</p><ul>{versions.map(v=><li key={v.id+":"+v.revision}>{v.name} · {v.id} revision {v.revision} · {v.config.battlefield.rows}×{v.config.battlefield.cols} · {v.config.deckSize} cards · {v.contentVersion}<button onClick={()=>{setSelected(content.rulesets.some(r=>r.id===v.id)?v.id:"");setDraft({id:v.id,name:v.name,description:"Restored from a preserved private testing revision.",config:structuredClone(v.config),completion:v.completion});}}>Load {v.id} revision {v.revision} as draft</button></li>)}</ul>{!versions.length&&<p>No private ruleset revision has been published in this workspace.</p>}</details>
-      <details className="studio-subpanel"><summary>Supported rules and implementation boundaries</summary><p>Current engine: two alternating participants; one action per turn, automatic draw and mandatory single opening exchange, consecutive-pass completion or active-player surrender. Scoring options above are executable engine settings. Collection, mode and copy settings are applied by the existing deck validator; per-card copy limits remain authoritative.</p><p>Studio authoring is currently validated up to 300 tiles, 20 rows and 30 columns. The engine's separate safety ceiling is 1,000 tiles. Larger-board usability and performance need testing; these are not permanent game-design limits.</p><p>Custom turn/victory scripts, arbitrary ruleset-specific card lists, shared teams, registration-order starts and more than two participants require V1.7 engine work. They remain inactive; no custom settings are silently converted to Classic Duel.</p><button disabled>Team and multiplayer settings — engine dependency</button><button disabled>Custom victory or turn rules — engine dependency</button></details>
+      <section className="studio-subpanel"><h3>Private testing revisions</h3><p>Save the draft first, then publish an immutable private testing revision. This does not approve a hosted competitive ruleset or change an active match.</p><button disabled={!onPublish||!!draft||issues.some(i=>i.severity==="error")} onClick={()=>void onPublish?.(rule).then(()=>setMessage("Private tactical ruleset revision published. Existing scenarios and matches keep their snapshots.")).catch(e=>setMessage(String(e)))}>Publish private ruleset revision</button><ol>{versions.filter(v=>v.id===rule.id).map(v=><li key={v.revision}>Revision {v.revision} · {v.publishedAt} · {v.multiplayer?.topology.rows??v.config.battlefield.rows}×{v.multiplayer?.topology.cols??v.config.battlefield.cols} · {revisionDeckSize(v)}-card deck <button onClick={()=>setDraft({...rule,name:v.name,revision:v.revision,config:structuredClone(v.config),completion:v.completion,construction:structuredClone(v.construction),multiplayer:structuredClone(v.multiplayer),multiplayerEngine:v.multiplayerEngine,availability:v.availability})}>Restore revision {v.revision} as draft</button></li>)}</ol></section>
+      <details className="studio-subpanel"><summary>All preserved private ruleset revisions</summary><p>This includes rules no longer present in the current draft after backup restoration. Loading a revision creates an editable draft; it cannot rewrite the published entry.</p><ul>{versions.map(v=><li key={v.id+":"+v.revision}>{v.name} · {v.id} revision {v.revision} · {v.multiplayer?.topology.rows??v.config.battlefield.rows}×{v.multiplayer?.topology.cols??v.config.battlefield.cols} · {revisionDeckSize(v)} cards · {v.contentVersion}<button onClick={()=>{setSelected(content.rulesets.some(r=>r.id===v.id)?v.id:"");setDraft({id:v.id,name:v.name,description:"Restored from a preserved private testing revision.",revision:v.revision,config:structuredClone(v.config),completion:v.completion,construction:structuredClone(v.construction),multiplayer:structuredClone(v.multiplayer),multiplayerEngine:v.multiplayerEngine,availability:v.availability});}}>Load {v.id} revision {v.revision} as draft</button></li>)}</ul>{!versions.length&&<p>No private ruleset revision has been published in this workspace.</p>}</details>
+      <details className="studio-subpanel"><summary>Supported rules and implementation boundaries</summary><p>Current engine: two alternating participants; one action per turn, automatic draw and mandatory single opening exchange, consecutive-pass completion or active-player surrender. Scoring options above are executable engine settings. Collection, mode and copy settings are applied by the existing deck validator; per-card copy limits remain authoritative.</p><p>Studio authoring is currently validated up to 300 tiles, 20 rows and 30 columns. The engine's separate safety ceiling is 1,000 tiles. Larger-board usability and performance need testing; these are not permanent game-design limits.</p><p>Captured generalized declarations support private fixed-affiliation teams, shared placement, registration-order and other reviewed starts, variable rosters and supported influence. Advanced abilities and additional execution policies remain unavailable. Construction restrictions use the same validator in player, Studio and server paths.</p><button disabled>Custom victory or turn rules — engine dependency</button></details>
       {message && <p role="status">{message}</p>}
     </section>
   );

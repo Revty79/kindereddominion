@@ -33,5 +33,5 @@ export function configForRuleset(rule:Ruleset,count:number,input:{scoring:string
   return {...constructionConfig(rule.config,rule.construction!,count),collection:input.collection};
 }
 export function rulesetPlayIssues(construction:Ruleset["construction"]):string[]{
-  return construction?.execution==="generalized-private"?["This private generalized ruleset supports deck preparation; its multiplayer execution is not enabled."]:[];
+  return construction?.execution==="generalized-private"?[construction.capability?"Use Private play for this captured multiplayer ruleset. This solo adapter cannot execute it.":"This private generalized ruleset supports deck preparation; its multiplayer execution is not enabled."]:[];
 }

@@ -1,4 +1,6 @@
 import LaboratoryBattle from "./LaboratoryBattle";
+import MultiplayerLaboratory from "./MultiplayerLaboratory";
+import type {MultiplayerScenario} from "../sandbox/multiplayer-laboratory";
 import {LaboratorySession,laboratoryMetadata,representativeScenario,regressionResult,exportRegression,importRegression} from "../sandbox/laboratory";
 import {matchingRuleset} from "../content/rulesets";
 import {download} from "./components";
@@ -28,7 +30,7 @@ import Diagnostics from "./Diagnostics";
 import { recordArtworkMap } from "../assets/references";
 import PowerDetails from "../ui/PowerDetails";
 import { MAX_POWER } from "../engine/advanced-types";
-export default function Sandbox({
+function ClassicSandbox({
   workspace,
   onSave,
   onReplay,
@@ -158,7 +160,7 @@ export default function Sandbox({
     try{await onReplay({...record,artwork:recordArtworkMap(content)});setMessage("Sandbox action record saved in Replay & Diagnostics.");}catch(e){setMessage(String(e));}finally{setSaving(false);}
   }
   function syncSession(){const current=session.current;if(!current)return;setHistory([...current.states]);setRecord(current.record);setSteps(current.steps);setIntermediate(null);}
-  const available = workspace.working.rulesets;
+  const available = workspace.working.rulesets.filter(r=>!r.multiplayer);
   const selectedContent =
     version === "working"
       ? workspace.working
@@ -875,4 +877,12 @@ export default function Sandbox({
       {battleOpen&&session.current&&<LaboratoryBattle session={session.current} onChange={syncSession} onExit={()=>setBattleOpen(false)}/>}
     </section>
   );
+}
+
+export default function Sandbox(props:{workspace:Workspace;onSave:(scenario:Scenario)=>Promise<void>;onReplay:(record:MatchRecord)=>Promise<void>;onMultiplayerSave?:(scenario:MultiplayerScenario)=>Promise<void>}){
+  const[mode,setMode]=useState("classic");
+  return <><nav className="button-row" aria-label="Battle Laboratory execution family"><button aria-pressed={mode==="classic"} onClick={()=>setMode("classic")}>Classic mechanics laboratory</button><button aria-pressed={mode==="multiplayer"} onClick={()=>setMode("multiplayer")}>Multiplayer policies laboratory</button></nav>
+    <div hidden={mode!=="classic"}>{props.workspace.working.rulesets.some(r=>!r.multiplayer)?<ClassicSandbox {...props}/>:<p>This workspace has no Classic execution declaration. Use the multiplayer laboratory for its captured formats.</p>}</div>
+    <div hidden={mode!=="multiplayer"}><MultiplayerLaboratory workspace={props.workspace} onSave={props.onMultiplayerSave??(async()=>{throw Error("This workspace adapter does not support multiplayer scenario persistence.");})}/></div>
+  </>;
 }

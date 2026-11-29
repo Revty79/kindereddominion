@@ -12,9 +12,13 @@ import {equippedAppearances,appearanceURL} from "./cosmetic-views";
 import {digest} from "./security";
 import {reject} from "./errors";
 import {ApiError} from "./errors";
+import {activeContent} from "./catalog";
+import {multiplayerRulesetIssues,multiplayerAuthoringBudget} from "../src/multiplayer/ruleset";
+import type {ModelLimits} from "../src/multiplayer/foundation";
 
 export function privateClassicIssues(rule:Ruleset):string[]{
   const issues=constructionBaseIssues(rule.config);
+  if(rule.multiplayer)issues.push("This captured multiplayer declaration requires its generalized private adapter.");
   issues.push(...validateRules(rule.config).filter(i=>i.severity==="error").map(i=>i.message));
   if(rule.completion!=="twoPasses")issues.push("This Classic adapter requires the preserved two-pass completion policy.");
   if(rule.config.battlefield.rows!==3||rule.config.battlefield.cols!==5)
@@ -31,18 +35,22 @@ export function privateClassicIssues(rule:Ruleset):string[]{
   }
   return [...new Set(issues)];
 }
-export function privateRulesetChoices(pack:ContentPack){return pack.rulesets.map(rule=>{
-  const issues=privateClassicIssues(rule);
+export function privateRulesetChoices(pack:ContentPack,current=pack,limits:ModelLimits=multiplayerAuthoringBudget){return pack.rulesets.map(rule=>{
+  const issues=rule.multiplayer?multiplayerRulesetIssues(rule,limits):privateClassicIssues(rule);
+  if(rule.availability==="retired"||current.rulesets.find(r=>r.id===rule.id)?.availability==="retired")issues.push("This ruleset is retired from future match creation. Existing games and ownership remain preserved.");
   return {ref:{contentVersion:pack.id,id:rule.id,revision:rule.revision??1},name:rule.name,description:rule.description,
-    configuration:rule.config,construction:rule.construction??null,supported:issues.length===0,reasons:issues};
+    configuration:rule.config,construction:rule.construction??null,multiplayer:rule.multiplayer??null,multiplayerEngine:rule.multiplayerEngine??null,availability:rule.availability??"available",supported:issues.length===0,reasons:issues};
 });}
-export async function privateRuleset(db:DB|PoolClient,value:unknown){
+export async function privateRuleset(db:DB|PoolClient,value:unknown,options:{generalized?:boolean;limits?:ModelLimits;allowRetired?:boolean}={}){
   const ref=rulesetRefSchema.parse(value),stored=(await db.query("SELECT pack FROM kd.content_version WHERE id=$1 AND channel='official'",[ref.contentVersion])).rows[0];
   if(!stored)reject(400,"ruleset_unavailable","Select a published immutable ruleset; private Studio content is unavailable.");
   const pack=stored.pack as ContentPack,rule=pack.rulesets.find(r=>r.id===ref.id&&(r.revision??1)===ref.revision);
   if(!rule)reject(400,"ruleset_unavailable","The exact published ruleset revision is unavailable.");
-  const issues=privateClassicIssues(rule);if(issues.length)reject(400,"unsupported_ruleset",issues.join(" "));
-  return {ref,pack,rule};
+  const current=await activeContent(db);
+  const retired=rule.availability==="retired"||current.rulesets.find(r=>r.id===rule.id)?.availability==="retired";
+  if(retired&&!options.allowRetired)reject(400,"ruleset_retired","This ruleset is retired from future match creation. Existing games remain available.");
+  const issues=rule.multiplayer&&options.generalized?multiplayerRulesetIssues(rule,options.limits??multiplayerAuthoringBudget):privateClassicIssues(rule);if(issues.length)reject(400,"unsupported_ruleset",issues.join(" "));
+  return {ref,pack,rule,retired};
 }
 export type PrivateRules=Awaited<ReturnType<typeof privateRuleset>>;
 

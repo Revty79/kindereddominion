@@ -60,7 +60,7 @@ Build private decks and inspect copy counts, prerequisite chains, validation and
 
 ## Publish a private tactical ruleset
 
-Choose board dimensions, supported starting tokens, scoring and deck settings. Validate and save. Publish a new immutable testing revision; old revisions remain available. The current engine supports two participants. Larger participant counts and new rules need a separate engine assignment.
+Choose board dimensions, supported starting tokens, scoring and deck settings. Validate and save. Publish a new immutable testing revision; old revisions remain available. Classic retains its original two-participant executor. Supported private multiplayer declarations use the versioned generalized executor; unsupported mechanics and server capacity dependencies reject with reasons. Model authoring sizes are not playable capacity claims.
 
 ## Build a reproducible test
 
@@ -246,3 +246,31 @@ reload and login. Older confirmations lacking submission information receive the
 same conservative recovery treatment.
 
 ![Disposable DEV pending-confirmation notice and recovery controls](images/v1.6j/shop-pending-mobile.png)
+
+
+## Author a supported private multiplayer format
+
+1. In **Tactical Ruleset Editor**, duplicate an existing ruleset and choose **Configure multiplayer execution**.
+2. Review the roster, teams, human/computer controllers, geometry, starting assignment and orientations. **Suggest perimeter positions** explicitly replaces geometry. Review strict advanced topology and turn order before **Use reviewed multiplayer declaration**.
+3. Set exact or ranged deck size, opening hand, copy limits, Kindreds, collection IDs and individual restrictions. The same validator checks player submissions, Laboratory and actual starts. **Exclude definitions with unsupported multiplayer mechanics** offers explicit eligibility restrictions; it never changes printed cards.
+4. **Save experimental ruleset**, then **Publish private ruleset revision**. Existing private revisions remain immutable.
+5. In **Battlefield Sandbox**, choose **Multiplayer policies laboratory**. Select that ruleset and representative classification. Choose published membership or the exact private Shop draft that supplies a new collection. Review independent virtual decks and seed; **Create captured multiplayer scenario**.
+6. **Open multiplayer battlefield**, preview the roster slots and make legal opening/play choices. Return to controls and **Capture current multiplayer position**. Select an intended legal placement, **Capture multiplayer expected result**, inspect it, run the regression and explicitly save the captured scenario.
+7. In **Publication Center**, select the ruleset under **Explicit tactical ruleset selection**. Prepare a saved workspace publication. Run the saved exact candidate Laboratory regression and select its passing evidence. Coordinate the same Shop dependency draft if needed.
+8. Prepare and preview the coordinated release. An administrator inspects the exact declaration and records separate approval before publication or scheduling. Saving, simulation and private testing never approve content automatically.
+9. Players inspect the new published format in **Private play** and create its captured lobby. In **Deck Builder**, select its ruleset and **Save as separate ruleset copy** before editing. Original decks remain unchanged. Owned quantities are checked again when starting.
+
+Private generalized play currently uses supported basic influence, independent decks and hands, fixed affiliations and sequential turns. Casual matches have no time limits or timeouts. Live admission limits are separate from private authoring/model budgets. Public competition, generalized timed policies, legitimate rewards, ratings, shared decks and advanced unresolved abilities remain unavailable.
+
+## Multiplayer simulations and portable private evidence
+
+In **Match Simulator**, choose **Multiplayer simulations** and a saved scenario. Repeating a captured position preserves its seed and legal prelude. Initial fixtures can vary deterministic deals; starting-position comparisons require deterministic-random assignment and are labeled artificial forks. Run bounded batches, retain stops/faults, then explicitly save or export the report. Diagnostic replay uses captured definitions and verified engine actions; it has no action or settlement permissions.
+
+**Content Versions and Backups** includes multiplayer scenarios, reports and private immutable ruleset revisions in existing full exports. Review imports before applying. A directly imported Laboratory fixture becomes a separate unsaved artificial copy; fresh representative qualification is required for publication. Routine format publication needs no repository import, rebuild or deployment. New engine mechanics remain software assignments. Tournament management remains future V1.8 work.
+
+
+![Verified ruleset authoring](images/v1.7/ruleset-authoring.png)
+
+![Verified private Laboratory](images/v1.7/laboratory-perspective.png)
+
+![Verified private diagnostic replay](images/v1.7/simulation-replay.png)

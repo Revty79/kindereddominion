@@ -9,6 +9,7 @@ import {economyDigest} from "./economy-hash";
 import {digest} from "./security";
 import {ApiError,reject} from "./errors";
 import {requireLaboratory} from "./release-laboratory";
+import {requirePublicationRulesetDependencies} from "./publication-rulesets";
 import {releaseSteps,releaseConsequences,type ConfigurationSnapshot,type ReleaseDomain,type ReleasePayload} from "./release-plan";
 
 type Actor={id:string;role:string};
@@ -75,11 +76,11 @@ async function assertCurrent(c:PoolClient,release:any,config:BackendConfig){
 async function runPlan(c:PoolClient,release:any,config:BackendConfig,actorId:string,contentApproval:string|null,preview:boolean){
   await assertCurrent(c,release,config);
   const payload=release.payload as ReleasePayload;
-  const laboratory=await requireLaboratory(c,payload.content,payload.laboratory);
+  const laboratory=await requireLaboratory(c,payload.content,payload.laboratory,payload.configurations.find(r=>r.domain==="shop")?.document);
   let content:any=null;
   if(payload.content){
     if(preview){const d=await publicationDraft(c,payload.content.id,{id:actorId,role:"administrator"},true);content=await publishDraftContent(c,d,config);}
-    else{if(!contentApproval)reject(409,"approval_required","The exact content revision needs its recorded administrator approval.");content=await publishApprovedTransaction(c,config,payload.content.id,actorId,{approvalId:contentApproval,digest:payload.content.digest,baseVersion:release.base_content,environment:config.environment});}
+    else{if(!contentApproval)reject(409,"approval_required","The exact content revision needs its recorded administrator approval.");content=await publishApprovedTransaction(c,config,payload.content.id,actorId,{approvalId:contentApproval,digest:payload.content.digest,baseVersion:release.base_content,environment:config.environment,coordinated:true});}
   }
   const configurations=[];
   for(const step of releaseSteps(payload)){
@@ -87,6 +88,7 @@ async function runPlan(c:PoolClient,release:any,config:BackendConfig,actorId:str
     const result=step.source?await publishConfigurationDraft(c,step.domain,step.source.id,{revision:step.source.revision,expectedActiveId:expected,reason},actorId,config):await publishConfigurationDocument(c,step.domain,step.document,expected,actorId,reason,config);
     configurations.push({domain:step.domain,version:result.id,prerequisite:step.prerequisite});
   }
+  if(payload.content){const draft=await publicationDraft(c,payload.content.id,{id:actorId,role:"administrator"});await requirePublicationRulesetDependencies(c,draft.payload.pack,draft.payload.ruleIds??[]);}
   return {content,configurations,laboratory:laboratory.map(r=>r.id)};
 }
 async function previewTransaction(c:PoolClient,release:any,config:BackendConfig,actorId:string){
@@ -110,7 +112,7 @@ export async function approveRelease(pool:DB,config:BackendConfig,id:string,acto
     if(release.digest!==body.digest)reject(409,"release_integrity","Review the exact immutable release checksum.");
     await previewTransaction(c,release,config,actor.id);
     let contentApproval:string|null=null;
-    if(release.payload.content){const selected=release.payload.content;contentApproval=(await approvePublicationTransaction(c,config,selected.id,actor.id,{digest:selected.digest,baseVersion:selected.baseVersion,environment:config.environment,reason:body.reason})).approvalId;}
+    if(release.payload.content){const selected=release.payload.content;contentApproval=(await approvePublicationTransaction(c,config,selected.id,actor.id,{digest:selected.digest,baseVersion:selected.baseVersion,environment:config.environment,reason:body.reason,coordinated:true})).approvalId;}
     const approvalId=crypto.randomUUID();await c.query("INSERT INTO kd.content_release_approval(id,release_id,actor_id,request_id,digest,reason,content_approval) VALUES($1,$2,$3,$4,$5,$6,$7)",[approvalId,id,actor.id,body.requestId,body.digest,body.reason,contentApproval]);
     await c.query("UPDATE kd.content_release_state SET status='approved',approval_id=$2,updated_at=now() WHERE release_id=$1",[id,approvalId]);
     await event(c,id,actor.id,"approved",{approvalId,digest:body.digest,reason:body.reason});return {approvalId,replayed:false};

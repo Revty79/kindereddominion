@@ -332,6 +332,7 @@ export default function Studio({
           {section === "Battlefield Sandbox" && (
             <Sandbox
               workspace={workspace}
+              onMultiplayerSave={scenario=>onChange(w=>({...w,multiplayerScenarios:w.multiplayerScenarios?.some(s=>s.id===scenario.id)?w.multiplayerScenarios.map(s=>s.id===scenario.id?scenario:s):[...(w.multiplayerScenarios??[]),scenario]}))}
               onSave={(scenario) =>
                 onChange((w) => ({
                   ...w,
@@ -358,6 +359,7 @@ export default function Studio({
           {section === "Match Simulator" && (
             <Simulator
               workspace={workspace}
+              onMultiplayerReport={report=>onChange(w=>({...w,multiplayerReports:w.multiplayerReports?.some(r=>r.id===report.id)?w.multiplayerReports.map(r=>r.id===report.id?report:r):[...(w.multiplayerReports??[]),report]}))}
               onBusy={setBusy}
               onReport={(report) =>
                 onChange((w) => ({

@@ -1,5 +1,8 @@
 export type StudioHelpTopic={id:string;section:string;title:string;body:string;steps?:string[];image?:string;imageAlt?:string};
 const trainingImages={
+ multiplayerRules:new URL("../../docs/images/v1.7/ruleset-authoring.png",import.meta.url).href,
+ multiplayerLab:new URL("../../docs/images/v1.7/laboratory-perspective.png",import.meta.url).href,
+ multiplayerSimulation:new URL("../../docs/images/v1.7/simulation-replay.png",import.meta.url).href,
  back:new URL("../../docs/images/v1.6j/artwork-back.png",import.meta.url).href,
  field:new URL("../../docs/images/v1.6j/artwork-field.png",import.meta.url).href,
  alternate:new URL("../../docs/images/v1.6j/cosmetic-alternate.png",import.meta.url).href,
@@ -14,6 +17,24 @@ const trainingImages={
  schedule:new URL("../../docs/images/v1.6j/schedule-training.png",import.meta.url).href,
 };
 export const studioHelp:StudioHelpTopic[]=[
+  {
+    id:"Multiplayer ruleset authoring",section:"Tactical Ruleset Editor",title:"Create and publish a private multiplayer format",
+    body:"Use the existing editor and Publication Center. Private generalized formats currently use independent owned decks, sequential turns, supported basic influence and casual play without time limits or timeouts. Public competition, rewards and ratings remain disabled.",
+    image:trainingImages.multiplayerRules,imageAlt:"Actual private ruleset and deck construction controls",
+    steps:["Duplicate ruleset and give the experiment a name. Choose Configure multiplayer execution.","Review participants, teams, controller types, terrain, orientations and starting assignment. Suggest perimeter positions explicitly replaces geometry. Advanced topology and starting resources exposes the strict supported declaration; scripts and unsupported policies are rejected.","Use reviewed multiplayer declaration. Set exact or minimum/maximum deck size, opening hand, copy limits, Kindreds, acquisition collection IDs and individual restrictions. Exclude definitions with unsupported multiplayer mechanics when appropriate.","Save experimental ruleset, then Publish private ruleset revision. This immutable private revision is Laboratory evidence, not administrative publication.","Run a representative intended placement in Multiplayer policies laboratory and save it. In Publication Center explicitly select the tactical ruleset and Prepare saved workspace publication.","Run exact candidate laboratory regression and select its passing evidence. Coordinate any new Shop collection dependency using the same exact saved Shop draft.","Prepare coordinated release, Preview complete release dependencies and inspect the declaration. An administrator records separate approval and publishes or schedules the exact release.","Players inspect the published format in Private play, copy a saved deck into its ruleset and select compatible owned cards. Existing matches and original decks retain their references."]
+  },
+  {
+    id:"Multiplayer laboratory",section:"Battlefield Sandbox",title:"Capture a multiplayer regression",
+    body:"Multiplayer policies laboratory reuses the actual generalized engine and battle presentation. All cards, accounts and results in these fixtures are virtual. Privileged perspective switching and raw diagnostics remain private Studio tools.",
+    image:trainingImages.multiplayerLab,imageAlt:"Actual isolated multiplayer Laboratory and participant perspective controls",
+    steps:["Select a saved multiplayer declaration with a matching private revision. Choose representative construction for publication evidence; artificial overrides cannot approve a format.","Choose published acquisition membership or the exact private Shop draft used by the release. Suggest supported independent decks, review each virtual deck and the deterministic seed, then Create captured multiplayer scenario.","Open multiplayer battlefield. Preview each roster slot, make opening choices and execute legal actions with the normal card and tile controls.","Return to multiplayer laboratory controls and Capture current multiplayer position. Choose an intended legal placement, Capture multiplayer expected result, inspect assertions and Run multiplayer placement regression.","Save captured multiplayer scenario. Export multiplayer regression fixture for a separate artifact; a direct fixture import becomes an unsaved artificial copy. Complete Studio backups preserve immutable private history."]
+  },
+  {
+    id:"Multiplayer simulations",section:"Match Simulator",title:"Simulate and inspect private multiplayer outcomes",
+    body:"Multiplayer simulations drives every virtual slot using the shared observation-only baseline AI. Reports retain completed outcomes, work-budget stops, faults and cancellation. These observations neither establish network capacity nor authorize balance changes, ratings or rewards.",
+    image:trainingImages.multiplayerSimulation,imageAlt:"Actual read-only private multiplayer diagnostic replay",
+    steps:["Choose a saved multiplayer scenario, simulation count and bounded action budget. Repeat exact captured position preserves its seed and prelude.","For an initial fixture without construction actions, Vary initial private deals permits a new seed sequence. Starting-position comparisons additionally require deterministic-random assignment and create explicit artificial forks.","Run private multiplayer simulations. Inspect affiliation scores, participant power and card play observations. Stops and faults remain in the report.","Save private multiplayer report or export it. Open private multiplayer diagnostic replay for a verified example; step actions, jump to the final position and inspect permitted Studio perspectives.","Use Content Versions and Backups to export complete Studio backup, scenarios or reports. Import requires an explicit validated review and never grants player ownership."]
+  },
   {
     "id": "Overview",
     "section": "Overview",
@@ -92,7 +113,7 @@ export const studioHelp:StudioHelpTopic[]=[
     "id": "Rulesets",
     "section": "Tactical Ruleset Editor",
     "title": "Publish a private tactical ruleset",
-    "body": "Choose board dimensions, supported starting tokens, scoring and deck settings. Validate and save. Publish a new immutable testing revision; old revisions remain available. The current engine supports two participants. Larger participant counts and new rules need a separate engine assignment."
+    "body": "Choose board dimensions, supported starting tokens, scoring and deck settings. Validate and save. Publish a new immutable testing revision; old revisions remain available. Classic retains its original two-participant executor. Configure multiplayer execution captures supported private teams, independent participants, topology and starting policies for the versioned generalized executor. Unsupported mechanics reject with reasons; authoring model sizes do not establish playable capacity."
   },
   {
     "id": "Scenarios",

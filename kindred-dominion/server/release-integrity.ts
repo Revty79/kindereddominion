@@ -1,6 +1,7 @@
 import {digest} from "./security";
 import {economyDigest} from "./economy-hash";
 import type {ContentDatabase} from "./content-assets";
+import {isMultiplayerLaboratory,verifyMultiplayerLaboratoryReceipt} from "./multiplayer-release-laboratory";
 export async function verifyReleaseStorage(c:ContentDatabase){
   if(!(await c.query("SELECT to_regclass('kd.content_release') AS relation")).rows[0].relation)return {releases:0,schedules:0};
   const ids=(await c.query("SELECT id FROM kd.content_release ORDER BY id")).rows;
@@ -14,6 +15,9 @@ export async function verifyReleaseStorage(c:ContentDatabase){
     }
   }
   const labs=(await c.query("SELECT id FROM kd.content_release_lab ORDER BY id")).rows;
-  for(const {id} of labs){const row=(await c.query("SELECT scenario,scenario_digest,report,draft_digest,d.payload_digest FROM kd.content_release_lab l JOIN kd.content_publication_draft d ON d.id=l.draft_id WHERE l.id=$1",[id])).rows[0];if(digest(row.scenario)!==row.scenario_digest||row.report.scenarioJSON&&digest(JSON.parse(row.report.scenarioJSON))!==row.scenario_digest||row.draft_digest!==row.payload_digest)throw Error("Restored release laboratory evidence failed");}
+  for(const {id} of labs){const row=(await c.query("SELECT scenario,scenario_digest,report,draft_digest,d.payload_digest,d.payload FROM kd.content_release_lab l JOIN kd.content_publication_draft d ON d.id=l.draft_id WHERE l.id=$1",[id])).rows[0];if(digest(row.scenario)!==row.scenario_digest||row.report.scenarioJSON&&digest(JSON.parse(row.report.scenarioJSON))!==row.scenario_digest||row.draft_digest!==row.payload_digest)throw Error("Restored release laboratory evidence failed");
+    if(isMultiplayerLaboratory(row.scenario))await verifyMultiplayerLaboratoryReceipt(row,row.payload.pack);
+    else if(row.scenario?.format!==undefined)throw Error("Restored laboratory receipt family is unsupported.");
+  }
   return {releases:ids.length,schedules:(await c.query("SELECT count(*)::int AS n FROM kd.content_release_state WHERE status='scheduled'")).rows[0].n};
 }

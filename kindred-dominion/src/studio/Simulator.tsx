@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from "react";
+import MultiplayerSimulator from "./MultiplayerSimulator";
+import type {MultiplayerSimulationReport} from "../simulation/multiplayer";
 import type { Workspace } from "../content/types";
 import type { SimulationReport, SimulationRequest } from "../simulation/types";
 import { pairings, reportCSV, validateSimulation } from "../simulation/run";
 import { download, Field, NumberField } from "./components";
 const percent = (n: number, d: number) =>
   d ? `${((n / d) * 100).toFixed(1)}%` : "—";
-export default function Simulator({
+function ClassicSimulator({
   workspace,
   onReport,
   onBusy,
@@ -22,7 +24,7 @@ export default function Simulator({
   const [decks, setDecks] = useState<string[]>(
     content.decks.slice(0, 2).map((d) => d.id),
   );
-  const [rule, setRule] = useState(content.rulesets[0].id),
+  const [rule, setRule] = useState(content.rulesets.find(r=>!r.multiplayer)!.id),
     [matches, setMatches] = useState(100),
     [seed, setSeed] = useState(20261126),
     [maxActions, setMaxActions] = useState(200),
@@ -149,7 +151,7 @@ export default function Simulator({
             value={rule}
             onChange={(e) => setRule(e.target.value)}
           >
-            {content.rulesets.map((r) => (
+            {content.rulesets.filter(r=>!r.multiplayer).map((r) => (
               <option key={r.id} value={r.id}>
                 {r.name} · {r.config.battlefield.rows}×
                 {r.config.battlefield.cols}
@@ -527,4 +529,13 @@ export default function Simulator({
       )}
     </section>
   );
+}
+
+export default function Simulator(props:{workspace:Workspace;onReport:(r:SimulationReport)=>Promise<void>;onBusy:(busy:boolean)=>void;onMultiplayerReport?:(r:MultiplayerSimulationReport)=>Promise<void>}){
+  const[family,setFamily]=useState("classic"),[classicBusy,setClassicBusy]=useState(false),[multiplayerBusy,setMultiplayerBusy]=useState(false);
+  useEffect(()=>{props.onBusy(classicBusy||multiplayerBusy);return()=>props.onBusy(false);},[classicBusy,multiplayerBusy,props.onBusy]);
+  return <><nav className="button-row" aria-label="Simulation execution family"><button aria-pressed={family==="classic"} disabled={classicBusy||multiplayerBusy} onClick={()=>setFamily("classic")}>Classic simulations</button><button aria-pressed={family==="multiplayer"} disabled={classicBusy||multiplayerBusy} onClick={()=>setFamily("multiplayer")}>Multiplayer simulations</button></nav>
+    <div hidden={family!=="classic"}>{props.workspace.working.rulesets.some(r=>!r.multiplayer)?<ClassicSimulator {...props} onBusy={setClassicBusy}/>:<p>This workspace contains no Classic execution declaration.</p>}</div>
+    <div hidden={family!=="multiplayer"}><MultiplayerSimulator workspace={props.workspace} onBusy={setMultiplayerBusy} onReport={props.onMultiplayerReport??(async()=>{throw Error("This workspace adapter does not support private multiplayer reports.");})}/></div>
+  </>;
 }

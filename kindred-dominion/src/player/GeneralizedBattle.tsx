@@ -10,7 +10,7 @@ import type {ParticipantObservation} from "../multiplayer/observation-v1";
 import "./generalized-battle.css";
 
 type View=Omit<ParticipantObservation,"participants">&{id:string;content:any;participants:(ParticipantObservation["participants"][number]&{displayName:string;seat:number;controller:string})[];participantPresentations:Record<string,any>;teams:{id:string;label:string}[]};
-export default function GeneralizedBattle({value,paused,onAction,onExit}:{value:View;paused:boolean;onAction:(action:ExecutionAction,revision:number)=>Promise<unknown>;onExit:()=>void}){
+export default function GeneralizedBattle({value,paused,onAction,onExit,studio=false,exitLabel="Save and return to private lobbies"}:{value:View;paused:boolean;onAction:(action:ExecutionAction,revision:number)=>Promise<unknown>;onExit:()=>void;studio?:boolean;exitLabel?:string}){
   const library=useMemo(()=>libraryOf(value.content),[value.content]),art=useMemo(()=>artworkMap(value.content),[value.content]),me=value.participants.find(p=>p.id===value.participantId)!,busyRef=useRef(false);
   const [selected,setSelected]=useState<string|null>(null),[exchange,setExchange]=useState<string[]>([]),[inspect,setInspect]=useState<any>(null),[busy,setBusy]=useState(false),[error,setError]=useState(""),[withdraw,setWithdraw]=useState<number|null>(null),[tileSize,setTileSize]=useState(112);
   const name=(id:string)=>value.participants.find(p=>p.id===id)?.displayName??id,teamName=(id:string)=>value.teams?.find(t=>t.id===id)?.label??"Private team",
@@ -22,10 +22,10 @@ export default function GeneralizedBattle({value,paused,onAction,onExit}:{value:
   async function send(action:ExecutionAction,revision=value.revision){if(locked||busyRef.current)return;busyRef.current=true;setBusy(true);setError("");try{await onAction(action,revision);}catch(e){setError(e instanceof Error?e.message:"The command needs recovery.");}finally{busyRef.current=false;setBusy(false);}}
   function face(card:{definitionId:string;owner:string},scale:"hand"|"battlefield"){const definition=library[card.definitionId];return definition?<CardPresentation value={appearance(card.owner)}><CollectibleCard card={definition} library={library} artwork={art[definition.id]} scale={scale} orientation={orientation(card.owner)}/></CardPresentation>:<span>Unavailable immutable card</span>;}
   return <div className="player-app generalized-battle" data-generalized-family={value.family}>
-    <header className="player-header"><strong>Kindred Dominion · Private battle</strong><button onClick={onExit}>Save and return to private lobbies</button></header>
+    <header className="player-header"><strong>Kindred Dominion · {studio?"Private Laboratory":"Private battle"}</strong><button onClick={onExit}>{exitLabel}</button></header>
     <main className="generalized-main"><section className="player-panel generalized-summary" aria-label="Generalized match status">
       <p className="player-eyebrow">PROVISIONAL PRIVATE RULES · NO REWARDS OR RATINGS</p><h1>{finished?"Private match complete":value.status==="mulligan"?"Choose your opening hand":`${name(value.activeParticipantId)}’s turn`}</h1>
-      <p><strong>Casual — no time limits or timeouts.</strong> This match stays saved through disconnections. Turn {value.turn} · saved revision {value.revision}.</p>
+      <p><strong>Casual — no time limits or timeouts.</strong> {studio?"Save explicitly in Laboratory controls to preserve this private position.":"This match stays saved through disconnections."} Turn {value.turn} · {studio?"local":"saved"} revision {value.revision}.</p>
       <p>{value.configuration.battlefield.rows} × {value.configuration.battlefield.cols} · {value.participants.length} participants · {value.policy.territory==="shared-team-v1"?"Shared team placement; independent ownership and hands":"Individual territory and hands"}</p>
       {finished&&<p role="status">{value.result?.winner?`${affiliation(value.result.winner)} wins`:`Draw${value.result?.tied.length?": "+value.result.tied.map(affiliation).join(", "):""}`} · {value.result?.reason=== "passes"?"Every remaining participant passed consecutively":"Last remaining affiliation"}.</p>}
       {error&&<p role="alert">{error}</p>}
