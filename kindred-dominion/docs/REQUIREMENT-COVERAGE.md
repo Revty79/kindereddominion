@@ -51,14 +51,16 @@ Hosted owner acceptance is pending separately throughout. See the
 | V1.7F–H §5 validation/delivery | Verified checkpoint | Accepted `34dbfe7`, exact CI 46219639202 and paired source/cold-database/browser restoration; 1,349 units, 474 native cases/42 files, 27 distinct compiled cases, 55 operator passes/two Windows skips, all builds/types; schema-39 column-preserving upgrades; illustrated milestone instructions |
 | V1.7I?K executable teams/FFA and full Classic preservation | Accepted checkpoint | `3d73953`, exact CI 46233208300; actual 4/6/10-account and human/AI browser matches, complete results, strict replay and paired cold preservation; 114 advanced definitions explicitly rejected by generalized execution |
 | V1.7L shared ruleset authoring/laboratory/publication | Accepted checkpoint | `d80599c`, exact CI 46244290569; 1,496 units, 498 PostgreSQL cases, 58 Ubuntu operators, 27 compiled cases, immutable browser-authored release and lower-admission historical reads; paired exact-source restore |
-| V1.7M?O results, observations, replay and safety | Locally validated; operational/exact-CI gate pending | Additive migration 41, shared verified result contract, unanimous private spectator consent, protected full replay, bounded evidence/admin review, notification mutes and isolated provisional fixture ledger; 1,514 unit/503 native/16 distinct compiled cases pass; original receipt readers and schema-41 column preservation pass; paired/cold/exact-CI gate pending |
-| V1.7P?Q | Authorized brief saved; queued after M-O | Measure actual capacity; complete fresh/upgrade/recovery/regression and exact CI; prepare V1.8 contracts only; stop after Q |
+| V1.7M–O results, observations, replay and safety | Verified checkpoint | `f9ab2c2`, exact CI 46252905095; additive migration 41, shared verified results, consensual public-only spectating, protected replay, bounded reports/admin review and isolated fixture corrections; 1,514 units, 503 PostgreSQL cases and 58 Ubuntu operators; paired source/data/artwork and cold recovery pass |
+| V1.7P–Q capacity and private TEST preparation | Local gates pass; final regression/CI pending | Seven measured browser workloads/eight completed matches, six deterministic simulation workloads and dense original Classic diagnostic; guarded reviewed TLS TEST opt-in; exact-version response hint; no raised request limits; evidence classes and configurable guards documented |
+| V1.7P–Q preservation and readiness | Local gates pass; final regression/CI pending | Fresh installation, rich commerce/trading/synthetic recognition upgrades, paired runtime masters/rulesets/safety restoration, fifteen-database cold verification and actual DEV 22-to-41 preservation; 1,526 units, 505 PostgreSQL cases and seven build/type steps; V1.8 contracts only |
 
 
 ## V1.7 final acceptance tracking
 
 M-O is accepted at `f9ab2c2d5575b7d327520b203012769da77444c2`, exact CI
-46252905095. P-Q is in progress; use [the final validation ledger](V1.7-VALIDATION.md),
+46252905095. P-Q's final regression and CI gates are tracked in
+[the final validation ledger](V1.7-VALIDATION.md),
 [capacity evidence](V1.7-CAPACITY.md), [owner acceptance](V1.7-OWNER-ACCEPTANCE.md)
 and [V1.8 readiness contracts](V1.8-TOURNAMENT-READINESS.md). Larger model validation
 is separate from actual browser execution. No public, ranked, commercial or hosted

@@ -291,15 +291,16 @@ before A starts. No random rerun is being substituted for correcting the fixture
 | V1.7F–H | Accepted `34dbfe7`; exact CI 46219639202, compiled casual/timed journeys and cold PostgreSQL preservation verified | Continue authorized work; public activation remains disabled |
 | V1.7I–K | Accepted `3d73953`; CI 46233208300, 1,473 units, 487 PostgreSQL cases, 32 compiled browser cases and paired cold-restart preservation | Continue authorized L; private policies and unsupported advanced abilities remain explicit |
 | V1.7L | Accepted `d80599c`; exact CI 46244290569: 1,496 units, 498 PostgreSQL cases, 58 Ubuntu operator checks, 27 compiled browser cases and paired source/cold restart preservation | Continue M-O; existing Publication Center and private laboratory reused |
-| V1.7M?O | Local implementation validated: 1,514 units, 503 native PostgreSQL cases, 16 distinct compiled browser cases, explicit original receipt compatibility, consensual spectating/replay, private reports/reviews and isolated fixture corrections | Final paired/cold recovery and exact CI release gate pending; current feature branch remains ineligible |
-| V1.7P–Q | Brief saved; queued | Prior validated assignment; stop after Q for owner acceptance |
+| V1.7M–O | Accepted `f9ab2c2`; exact CI 46252905095: 1,514 units, 503 PostgreSQL cases, 58 Ubuntu operators, 16 compiled cases and paired cold recovery | Retained compatibility, public-only consented observation, protected reports and isolated provisional rating fixtures |
+| V1.7P–Q | Capacity, fresh installation, rich upgrades, paired restoration and fifteen-database cold verification pass; final broad browser sweep and exact-main CI remain | Complete the release record, then stop at Q for owner acceptance; no V1.8 implementation |
 
 ## Preservation and owner decisions
 
 The [standing autonomous authorization](briefs/STANDING-AUTONOMOUS-DEVELOPMENT-AUTHORIZATION.md)
 permits continued source changes, appropriate development migrations, tests,
 validated commits/pushes and release preparation through Q without intermediate
-owner acceptance. Current database rehearsals remain isolated. Hosted deployment,
+owner acceptance. The actual local DEV 22-to-41 upgrade followed verified backup,
+isolated rehearsal and complete original-column preservation. Hosted deployment,
 public activation, live payments, official tester collectibles and unrelated
 service changes remain outside these assignments.
 Keep original Classic Duel, all founding identities/artwork, accounts, inventories,
