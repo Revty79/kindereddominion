@@ -37,7 +37,9 @@ test("selection, hover and keyboard inspection leave the printed face unchanged"
   const inspect=page.getByRole("button",{name:"Inspect Red Fox on A1",exact:true});await inspect.focus();await page.keyboard.press("Enter");
   const dialog=page.getByRole("dialog",{name:"Red Fox full inspection"});await expect(dialog).toBeVisible();await expect(dialog.locator(".collectible-power b")).toHaveText("2");await expect(dialog).toContainText("Current power 3; printed 2; continuous power +1");
   await expect(dialog.locator(".collectible-ability p")).toBeVisible();
-  await expect(page.getByRole("button",{name:"Close card inspection"})).toBeFocused();await page.keyboard.press("Tab");await expect(page.getByRole("button",{name:"Close card inspection"})).toBeFocused();
+  const close=page.getByRole("button",{name:"Close card inspection"}),readable=dialog.getByRole("region",{name:"Readable card information",exact:true}),details=dialog.locator("summary");
+  await expect(close).toBeFocused();await page.keyboard.press("Tab");await expect(readable).toBeFocused();await page.keyboard.press("Tab");await expect(details).toBeFocused();await page.keyboard.press("Tab");await expect(close).toBeFocused();
+  await page.keyboard.press("Shift+Tab");await expect(details).toBeFocused();await page.keyboard.press("Shift+Tab");await expect(readable).toBeFocused();await page.keyboard.press("Shift+Tab");await expect(close).toBeFocused();
   await page.keyboard.press("Escape");await expect(dialog).toHaveCount(0);await expect(inspect).toBeFocused();
 });
 
