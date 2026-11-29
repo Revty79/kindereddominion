@@ -310,4 +310,21 @@ class Adapter(unittest.TestCase):
             self.assertEqual(events, [OLD]); self.assertFalse(result["databaseDeleted"])
 
 
+
+
+class PrivateProofDiagnostics(unittest.TestCase):
+    def test_only_bounded_primitive_comparisons_leave_private_reports(self):
+        from rehearsal_postgres import primitive_assertion_summary
+        secret = "private-fixture-credential-value"
+        case = {"failureMessages": [
+            "AssertionError: expected \x1b[31m1\x1b[39m to be \x1b[32m2\x1b[39m // Object.is equality\nPassword: " + secret,
+            "AssertionError: expected '" + secret + "' to be 'different'",
+            "AssertionError: expected 12345678901234567890 to be 0",
+        ]}
+        summary = primitive_assertion_summary(case)
+        self.assertEqual(summary, [{"actual": "1", "expected": "2"}])
+        self.assertNotIn(secret, json.dumps(summary))
+        self.assertEqual(primitive_assertion_summary({"failureMessages": ["expected false to be true"]}), [{"actual": "false", "expected": "true"}])
+
+
 if __name__ == "__main__": unittest.main()

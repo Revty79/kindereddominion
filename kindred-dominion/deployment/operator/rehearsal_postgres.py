@@ -7,6 +7,7 @@ by this fresh cluster's private TCP DBA and the identical compiled Node CLI.
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import secrets
 import shutil
@@ -21,6 +22,19 @@ from host import Host, Postgres, Runner, write_json
 ROOT, APP, BIN = Path("/proof"), Path("/app"), Path("/usr/lib/postgresql/18/bin")
 REDACT = set()
 LEGACY_AUDIT = "SELECT tablename FROM pg_tables WHERE schemaname='kd' AND NOT (has_table_privilege('kindred_test_runtime','kd.'||quote_ident(tablename),'SELECT') AND has_table_privilege('kindred_test_runtime','kd.'||quote_ident(tablename),'INSERT') AND has_table_privilege('kindred_test_runtime','kd.'||quote_ident(tablename),'UPDATE') AND has_table_privilege('kindred_test_runtime','kd.'||quote_ident(tablename),'DELETE'))"
+
+
+def primitive_assertion_summary(case):
+    """Only bounded scalar comparisons may leave the private Vitest report."""
+    pairs = []
+    scalar = r"(-?\d{1,5}|true|false|null|undefined)"
+    for message in case.get("failureMessages", []):
+        if not isinstance(message, str):
+            continue
+        plain = re.sub(r"\x1b\[[0-9;]*m", "", message)
+        for match in re.finditer(r"\bexpected " + scalar + r" to (?:be|deeply equal) " + scalar + r"(?=\s|$)", plain):
+            pairs.append({"actual": match.group(1), "expected": match.group(2)})
+    return pairs[:3]
 
 
 def must_fail(operation, description):
@@ -239,6 +253,8 @@ INSERT INTO kd.invite(token_hash,max_uses,expires_at) VALUES('fixture-invite',1,
                 report = json.loads(test_report.read_text())
                 failed = [case.get("fullName", "unnamed regression") for suite in report.get("testResults",[]) for case in suite.get("assertionResults",[]) if case.get("status")=="failed"]
                 print("PG18 failed regression names: "+json.dumps(failed),flush=True)
+                details = [{"name": case.get("fullName", "unnamed regression"), "comparisons": primitive_assertion_summary(case)} for suite in report.get("testResults", []) for case in suite.get("assertionResults", []) if case.get("status") == "failed"]
+                print("PG18 primitive assertion diagnostics: " + json.dumps(details), flush=True)
             raise
         report = json.loads(test_report.read_text())
         if report.get("numFailedTests") or report.get("numPassedTests",0)<58:
