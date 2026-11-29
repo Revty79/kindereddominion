@@ -1,1 +1,1 @@
-export const REQUIRED_MIGRATION="1799000000000_generalized_execution_metadata.cjs";
+export const REQUIRED_MIGRATION="1799100000000_competitive_observation_safety.cjs";

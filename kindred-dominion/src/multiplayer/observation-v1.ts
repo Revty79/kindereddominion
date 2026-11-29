@@ -42,6 +42,21 @@ export function participantObservation(state:ExecutionState,viewerValue:string){
   };
 }
 export type ParticipantObservation=ReturnType<typeof participantObservation>;
+/** Observer DTO is built from public fields; no synthetic participant or hand. */
+export function publicObservation(state:ExecutionState){
+  const face=(id:string)=>{const card=state.cards[id];return {id:card.id,definitionId:card.definitionId,owner:card.owner,controller:card.controller,power:state.definitions[card.definitionId].power};},policy=state.policy;
+  return {schema:1,family:state.family,engineVersion:state.engineVersion,revision:state.revision,status:state.phase,participantId:null,
+    activeParticipantId:state.active,turn:state.turn,passed:[...state.passed],result:state.result,
+    configuration:{openingHand:0,deckSize:0,battlefield:{rows:state.initialization.topology.rows,cols:state.initialization.topology.cols,maxTokens:state.initialization.topology.maxTokens,maxFortification:state.initialization.topology.maxFortification}},
+    policy:{schema:policy.schema,classification:policy.classification,relationships:policy.relationships,territory:policy.territory,targeting:policy.targeting,turns:policy.turns,
+      turnOrder:[...policy.turnOrder],startingParticipantId:policy.startingParticipantId,scoring:policy.scoring,ties:policy.ties,completion:policy.completion,elimination:policy.elimination,
+      mulligan:policy.mulligan,draw:policy.draw,timing:policy.timing,rewardsEligible:false,ratingsEligible:false},
+    participants:Object.values(state.participants).map(player=>({id:player.id,teamId:player.teamId,status:player.status,openingDone:player.openingDone,turns:player.turns,
+      handCount:player.hand.length,drawCount:player.draw.length,graveyard:player.graveyard.map(face),orientation:{...player.orientation}})),
+    ownHand:[],openingDone:true,board:state.board.map(cell=>({row:cell.row,col:cell.col,blocked:cell.blocked,holder:cell.holder===null?null:{kind:cell.holder.kind,id:cell.holder.id},openedBy:cell.openedBy,
+      tokens:cell.tokens,fortification:cell.fortification,creature:cell.creature?face(cell.creature):null})),
+    scores:executionScore(state),legalActions:[],events:executionPublicEvents(state),eventsTotal:state.events.length};
+}
 /** Private deterministic baseline; the selector cannot inspect hidden state or another hand. */
 export function choosePrivateBasicAi(observation:ParticipantObservation){
   const me=observation.participants.find(p=>p.id===observation.participantId);

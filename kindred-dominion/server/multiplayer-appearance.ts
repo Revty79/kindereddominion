@@ -24,8 +24,8 @@ export async function recordPublicNetworkAppearances(c:PoolClient,matchId:string
   }
 }
 
-export async function projectedNetworkAppearances(c:PoolClient,matchId:string,members:any[],viewerId:string){
-  const publicRows=(await c.query("SELECT participant_id,kind,cosmetic_id,card_id FROM kd.network_public_appearance WHERE match_id=$1",[matchId])).rows;
+export async function projectedNetworkAppearances(c:PoolClient,matchId:string,members:any[],viewerId:string|null,atRevision=Number.MAX_SAFE_INTEGER){
+  const publicRows=(await c.query("SELECT participant_id,kind,cosmetic_id,card_id FROM kd.network_public_appearance WHERE match_id=$1 AND first_revision::bigint<=$2::bigint",[matchId,atRevision])).rows;
   return Object.fromEntries(members.map(member=>{
     const p=member.presentation??{};
     if(member.id===viewerId)return [member.seat,{cosmetics:p.cosmetics??{},personalCosmetics:p.personalCosmetics??{}}];
@@ -40,7 +40,7 @@ export async function projectedNetworkAppearances(c:PoolClient,matchId:string,me
 }
 
 /** Retained appearance references use the existing checkedArtwork byte service. */
-export async function networkAppearanceAccess(c:DB|PoolClient,playerId:string,id:string,revision:string){
+export async function networkAppearanceAccess(c:DB|PoolClient,playerId:string,id:string,revision:string,spectators=false){
   return !!(await c.query(`SELECT 1 WHERE EXISTS(
     SELECT 1 FROM kd.match_participant p CROSS JOIN LATERAL jsonb_each(coalesce(p.presentation->'appearanceAssets','{}'::jsonb)) a
     WHERE p.player_id=$1 AND p.match_id IS NOT NULL AND a.value->'asset'->>'id'=$2 AND a.value->'asset'->>'revision'=$3
@@ -50,5 +50,10 @@ export async function networkAppearanceAccess(c:DB|PoolClient,playerId:string,id
   ) OR EXISTS(
     SELECT 1 FROM kd.network_public_appearance a JOIN kd.match_participant viewer ON viewer.match_id=a.match_id
     WHERE viewer.player_id=$1 AND a.asset_id=$2 AND a.asset_revision=$3
-  )`,[playerId,id,revision])).rowCount;
+  ) OR ($4 AND EXISTS(
+    SELECT 1 FROM kd.network_public_appearance a JOIN kd.network_observer_grant g ON g.match_id=a.match_id
+    WHERE g.player_id=$1 AND g.status='active' AND g.expires_at>clock_timestamp() AND a.asset_id=$2 AND a.asset_revision=$3
+    AND NOT EXISTS(SELECT 1 FROM kd.match_participant p LEFT JOIN kd.network_observer_consent s ON s.match_id=p.match_id AND s.participant_id=p.id WHERE p.match_id=a.match_id AND p.controller='human' AND NOT coalesce(s.allowed,false))
+    AND NOT EXISTS(SELECT 1 FROM kd.match_participant p JOIN kd.trading_block b ON (b.blocker_id=p.player_id AND b.blocked_id=$1) OR (b.blocked_id=p.player_id AND b.blocker_id=$1) WHERE p.match_id=a.match_id)
+  ))`,[playerId,id,revision,spectators])).rowCount;
 }

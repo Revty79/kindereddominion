@@ -1,5 +1,7 @@
 import {useEffect,useState} from "react";
 import {api} from "../account/api";
+import PlayerReport from "./PlayerReport";
+import PrivateNotificationPreferences from "./PrivateNotificationPreferences";
 import {notificationsChanged} from "./Notifications";
 
 export default function PrivateSocialPlay({onChallenge}:{onChallenge:(username:string)=>Promise<void>}){
@@ -22,8 +24,8 @@ export default function PrivateSocialPlay({onChallenge}:{onChallenge:(username:s
         <button disabled={busy||!person.friendRequestAllowed} onClick={()=>void run(()=>request("/social/requests",{username:person.username}))}>Send friend request</button>
         <button disabled={busy||!person.directInvitationAllowed} onClick={()=>void run(()=>onChallenge(person.username))}>Challenge reviewed player</button>
         <button disabled={busy} onClick={()=>void run(()=>block(person.id,true))}>Block reviewed player</button>
-      </div>}</article>}
-      <h3>Accepted friends</h3>{!value.friends.length&&<p>No accepted friends.</p>}
+      </div>}{!person.self&&<PlayerReport key={person.id} context="profile" reportedId={person.id}/>}</article>}
+      <PrivateNotificationPreferences key={value.preferences.revision} onChanged={async()=>{await load();const fresh=await api("/social");setPrivacy(fresh.preferences);}}/><h3>Accepted friends</h3>{!value.friends.length&&<p>No accepted friends.</p>}
       <div className="network-social-list">{value.friends.map((p:any)=><article key={p.id} data-friend-id={p.id}><strong>{p.displayName}</strong><span>@{p.username}</span><div className="button-row">
         <button disabled={busy} onClick={()=>void run(()=>onChallenge(p.username))}>Challenge {p.displayName}</button>
         <button disabled={busy} onClick={()=>void run(()=>request(`/social/friends/${p.id}/remove`))}>Remove {p.displayName}</button>

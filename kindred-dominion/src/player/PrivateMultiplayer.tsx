@@ -10,6 +10,9 @@ import PrivateSocialPlay from "./PrivateSocialPlay";
 import PrivateMatchmaking from "./PrivateMatchmaking";
 import GeneralizedBattle from "./GeneralizedBattle";
 import {GENERALIZED_FAMILY} from "../multiplayer/execution-policy";
+import PrivateObservation from "./PrivateObservation";
+import PrivateMatchTools from "./PrivateMatchTools";
+import PrivateObservationInbox from "./PrivateObservationInbox";
 import PrivateExecutionSetup from "./PrivateExecutionSetup";
 
 const storage:JournalStorage={getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value),removeItem:key=>localStorage.removeItem(key)};
@@ -83,7 +86,7 @@ function NetworkBattle({accountId,initial,onExit}:{accountId:string;initial:any;
 export default function PrivateMultiplayer({accountId,enabled,onExit}:{accountId:string;enabled:boolean;onExit:()=>void}){
   const [rules,setRules]=useState<any[]>([]),[selected,setSelected]=useState(""),[lobbies,setLobbies]=useState<any[]>([]),[invitations,setInvitations]=useState<any[]>([]),[matches,setMatches]=useState<any[]>([]),[lobby,setLobby]=useState<any>(null),[decks,setDecks]=useState<any[]>([]),[deckId,setDeckId]=useState(""),[recipient,setRecipient]=useState(""),[match,setMatch]=useState<any>(null),[error,setError]=useState(""),[busy,setBusy]=useState(false),[loading,setLoading]=useState(true);
   const live=useRef(true),busyRef=useRef(false),generation=useRef(0),currentLobby=useRef<any>(null);currentLobby.current=lobby;
-  const [lobbyTiming,setLobbyTiming]=useState("casual");
+  const [lobbyTiming,setLobbyTiming]=useState("casual"),[tools,setTools]=useState<string|null>(null),[observation,setObservation]=useState<{id:string;replay:boolean}|null>(null);
   const pickedRule=rules.find(r=>keyOf(r.ref)===selected);
   const matchPageRef=useRef(0),[matchPage,setMatchPage]=useState(0),[moreMatches,setMoreMatches]=useState(false),[activeTimedMatch,setActiveTimedMatch]=useState(false);
   const refresh=useCallback(async()=>{const ticket=++generation.current;
@@ -111,6 +114,7 @@ export default function PrivateMultiplayer({accountId,enabled,onExit}:{accountId
       await refresh();await openLobby(created.id);
     }finally{busyRef.current=false;if(live.current)setBusy(false);}
   }
+  if(observation)return <PrivateObservation key={observation.id} {...observation} onExit={()=>setObservation(null)}/>;
   if(match)return <NetworkBattle key={accountId+match.id} accountId={accountId} initial={match} onExit={leaveMatch}/>;
   return <div className="player-app private-multiplayer"><header className="player-header"><strong>Kindred Dominion · Private play</strong><button onClick={onExit}>Main menu</button></header><main className="player-main">
     <p className="player-eyebrow">PRIVATE DEVELOPMENT CHECKPOINT</p><h1>Private multiplayer</h1><p>Authenticated Classic and provisional team or independent-participant play with published content and owned decks. Public play, ranked competition and rewards are disabled.</p>
@@ -145,7 +149,8 @@ export default function PrivateMultiplayer({accountId,enabled,onExit}:{accountId
         <button disabled={busy} onClick={()=>void run(()=>openLobby(lobby.id))}>Refresh this lobby</button>
       </section>}
       <section className="player-panel"><h2>Your private lobbies</h2>{!lobbies.length&&<p>No private lobbies.</p>}<div className="network-history">{lobbies.map(l=><button disabled={busy} key={l.id} data-lobby-id={l.id} onClick={()=>void run(()=>openLobby(l.id))}>{l.rulesetRef.id} · {l.hostName} · {l.status}</button>)}</div></section>
-      <section className="player-panel"><h2>Your private matches</h2>{!matches.length&&<p>No private matches on this page.</p>}<div className="network-history">{matches.map(m=><button disabled={busy} key={m.id} data-match-id={m.id} onClick={()=>void run(()=>openMatch(m.id))}>{m.status==="finished"?"Review":"Resume"} {m.timing==="casual"?"casual":"timed"} private match · {new Date(m.createdAt).toLocaleString()}</button>)}</div><div className="button-row"><button disabled={busy||matchPage===0} onClick={()=>void run(async()=>{matchPageRef.current=Math.max(0,matchPageRef.current-1);setMatchPage(matchPageRef.current);await refresh();})}>Newer private matches</button><button disabled={busy||!moreMatches} onClick={()=>void run(async()=>{matchPageRef.current++;setMatchPage(matchPageRef.current);await refresh();})}>Older private matches</button></div></section>
+      <PrivateObservationInbox onOpen={(id,replay)=>setObservation({id,replay})}/>{tools&&<PrivateMatchTools key={tools} id={tools} onClose={()=>setTools(null)} onObserve={replay=>setObservation({id:tools,replay})}/>}
+      <section className="player-panel"><h2>Your private matches</h2>{!matches.length&&<p>No private matches on this page.</p>}<div className="network-history">{matches.map(m=><article key={m.id}><button disabled={busy} data-match-id={m.id} onClick={()=>void run(()=>openMatch(m.id))}>{m.status==="finished"?"Review":"Resume"} {m.timing==="casual"?"casual":"timed"} private match · {new Date(m.createdAt).toLocaleString()}</button><button disabled={busy} onClick={()=>setTools(m.id)}>Spectators, replay and safety</button></article>)}</div><div className="button-row"><button disabled={busy||matchPage===0} onClick={()=>void run(async()=>{matchPageRef.current=Math.max(0,matchPageRef.current-1);setMatchPage(matchPageRef.current);await refresh();})}>Newer private matches</button><button disabled={busy||!moreMatches} onClick={()=>void run(async()=>{matchPageRef.current++;setMatchPage(matchPageRef.current);await refresh();})}>Older private matches</button></div></section>
     </>}
   </main></div>;
 }

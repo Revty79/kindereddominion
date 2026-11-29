@@ -1,5 +1,7 @@
 export type StudioHelpTopic={id:string;section:string;title:string;body:string;steps?:string[];image?:string;imageAlt?:string};
 const trainingImages={
+ spectator:new URL("../../docs/images/v1.7/spectator-classic-touch.png",import.meta.url).href,
+ moderation:new URL("../../docs/images/v1.7/moderation-fixture.png",import.meta.url).href,
  multiplayerRules:new URL("../../docs/images/v1.7/ruleset-authoring.png",import.meta.url).href,
  multiplayerLab:new URL("../../docs/images/v1.7/laboratory-perspective.png",import.meta.url).href,
  multiplayerSimulation:new URL("../../docs/images/v1.7/simulation-replay.png",import.meta.url).href,
@@ -17,6 +19,8 @@ const trainingImages={
  schedule:new URL("../../docs/images/v1.6j/schedule-training.png",import.meta.url).href,
 };
 export const studioHelp:StudioHelpTopic[]=[
+  {id:"Private observation and replay",section:"Multiplayer safety",title:"Manage invited spectators and protected match replays",image:trainingImages.spectator,imageAlt:"Actual disposable touch spectator view with concealed hands and a scrollable Classic board",body:"In Private play, choose Spectators, replay and safety beside a saved match. Every human independently chooses Allow invited spectators before the host can Invite public-only spectator with an explicit expiry. The recipient uses Your spectator invitations. Watch full replay navigates only the authorized own perspective or public information; opposing hands, deck order and hidden randomness remain concealed after completion. Withdraw my spectator consent, host revocation, expiration and canonical blocks stop new spectator reads. Public and delayed spectating remain unavailable. Studio diagnostics remain private developer tools."},
+  {id:"Player safety and provisional ratings",section:"Multiplayer safety",title:"Review private reports and isolated rating fixtures",image:trainingImages.moderation,imageAlt:"Actual isolated administrator report review, retention hold and provisional fixture correction",body:"Administrators use Player safety and competition in the protected Administration application. Review restricted report opens bounded public evidence with audited access. Append private review and Append retention decision preserve history; a report is an allegation, not a finding. Retention hooks do not delete evidence. Isolated provisional rating fixtures require an explicit DEV/integration policy and actual verified human match result. They never change legitimate ratings, rewards, penalties, ownership or currency. Permanent competitive formulas, starting ratings, teams and seasons remain unapproved. Original trade moderation, blocking and optional invitation-notice mutes remain authoritative. No chat or messaging is introduced."},
   {
     id:"Multiplayer ruleset authoring",section:"Tactical Ruleset Editor",title:"Create and publish a private multiplayer format",
     body:"Use the existing editor and Publication Center. Private generalized formats currently use independent owned decks, sequential turns, supported basic influence and casual play without time limits or timeouts. Public competition, rewards and ratings remain disabled.",

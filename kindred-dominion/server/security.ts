@@ -18,7 +18,7 @@ export async function verifyPassword(password:string,stored:string){
   const actual=await passwordHash(password,parts[4]),a=Buffer.from(actual),b=Buffer.from(stored);return a.length===b.length&&crypto.timingSafeEqual(a,b);
 }
 export function equal(a:string,b:string){const x=Buffer.from(a),y=Buffer.from(b);return x.length===y.length&&crypto.timingSafeEqual(x,y);}
-export async function rateLimit(pool:DB,key:string,limit:number,seconds:number){
+export async function rateLimit(pool:Pick<DB,"query">,key:string,limit:number,seconds:number){
   const {rows:[row]}=await pool.query(`INSERT INTO kd.rate_bucket(key,window_at,attempts) VALUES($1,now(),1)
     ON CONFLICT(key) DO UPDATE SET attempts=CASE WHEN kd.rate_bucket.window_at<now()-make_interval(secs=>$2) THEN 1 ELSE kd.rate_bucket.attempts+1 END,
     window_at=CASE WHEN kd.rate_bucket.window_at<now()-make_interval(secs=>$2) THEN now() ELSE kd.rate_bucket.window_at END RETURNING attempts`,[key,seconds]);

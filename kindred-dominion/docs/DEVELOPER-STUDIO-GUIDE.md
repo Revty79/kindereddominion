@@ -274,3 +274,13 @@ In **Match Simulator**, choose **Multiplayer simulations** and a saved scenario.
 ![Verified private Laboratory](images/v1.7/laboratory-perspective.png)
 
 ![Verified private diagnostic replay](images/v1.7/simulation-replay.png)
+
+## Private observation, moderation and experimental rating review
+
+The protected Administration application includes **Player safety and competition** for administrators. **Private report queue** lists minimal allegations; **Review restricted report** opens the captured public evidence. Choose **Review state**, supply a **Private review note**, then **Append private review**. Reviews and evidence access are audited. **Append retention decision** records a policy key and hold with an explicit reason; it does not erase evidence. Original trade moderation and canonical blocking remain in their existing tools. No chat or private messaging is introduced.
+
+Players manage unanimous spectator consent, expiring host invitations and their own full-match replay through **Spectators, replay and safety**. Ordinary views never receive Studio diagnostic records, private definitions, opposing hands or hidden deals. Refer to the [player guide](V1.7-PLAYER-GUIDE.md) for the actual controls. New publication does not replace existing match or replay pins.
+
+**Isolated provisional rating fixtures** are an administrator DEV/integration tool, separate from legitimate player ratings. An explicit policy JSON requires every parameter: schema `1`, classification `isolated-development`, adapter `pairwise-provisional-v1`, an existing immutable `ruleset` reference, `competition` (`individual` or `team`), a private `seasonKey`, finite `initialRating`, positive finite `kFactor` and `scale`, rankPolicy `declared-winner-then-score-v1`, engineCompleteOnly `true`, humanOnly `true` and actualRatings `false`. There are no recommended public values or defaults. Creating this fixture does not approve a competitive format.
+
+**Observe verified fixture result** accepts a saved match identifier and administration reason, then reconstructs actual authority. It rejects incompatible policies, computer results, lifecycle-incomplete records, non-distinct accounts and repeated account rosters under the same fixture policy. Exact retries settle once. Inspect **Fixture values and immutable history** and the reconciliation result. **Append an explicit fixture correction** accepts a referenced settlement and finite subject/delta entries with a reason, preserving the original. A subsequent correction references the preceding correction. This tool never changes player profiles, legitimate match results, currency, ownership, rewards or penalties. Permanent competitive formulas, team identity, season policy and rewards remain owner decisions.

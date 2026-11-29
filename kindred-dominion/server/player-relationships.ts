@@ -19,6 +19,10 @@ export async function allowedDirectInvitation(c:PoolClient,sender:string,recipie
   const pref=await socialPreference(c,recipient);return pref.directInvites==="everyone"||pref.directInvites==="friends"&&await friends(c,sender,recipient);
 }
 export async function networkNotice(c:PoolClient,playerId:string,key:string,kind:string,title:string,body:string,refs:{requestId?:string;lobbyId?:string;matchId?:string}={}){
+  if(["friend-request","friend-response","match-invitation","spectator-invitation"].includes(kind)){
+    const preference=(await c.query("SELECT mute_friend_notices,mute_match_notices FROM kd.social_preference WHERE player_id=$1",[playerId])).rows[0];
+    if(kind.startsWith("friend-")?preference?.mute_friend_notices:preference?.mute_match_notices)return;
+  }
   await c.query("INSERT INTO kd.network_notification(id,player_id,event_key,kind,title,body,friend_request_id,lobby_id,match_id) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT(player_id,event_key) DO NOTHING",
     [crypto.randomUUID(),playerId,key,kind,title,body,refs.requestId??null,refs.lobbyId??null,refs.matchId??null]);
 }

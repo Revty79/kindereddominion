@@ -55,7 +55,8 @@ export function multiplayerRoutes(app:FastifyInstance,pool:DB,config:BackendConf
       execution:[{family:"classic-v1",participantCounts:[2],controllers:["human"],teams:"independent",battlefield:{rows:3,cols:5},assignment:["registration-order"]},
         {family:GENERALIZED_FAMILY,classification:"private-provisional",limits:config.privateModelLimits,controllers:["human","computer"],territory:["individual-v1","shared-team-v1"],
           targeting:"basic-influence-only-v1",timing:"untimed-v1",assignment:["registration-order","deterministic-random","competitive-seeding","administrator"],capacityEvidence:"See the accepted execution evidence; admission limits are not capacity guarantees."}],
-      unsupported:{advancedAbilities:"Generalized cards with unimplemented ability semantics are rejected. Original Classic retains its complete card mechanics.",spectators:"Spectator access is disabled at this checkpoint.",rewards:"Private matches grant no progression, currency, ownership, rating or achievements."}};
+      observation:{projection:"public-only-v1",unanimousHumanConsent:true,public:false,delayed:false,replays:"own-perspective-or-public-only-v1"},
+      unsupported:{advancedAbilities:"Generalized cards with unimplemented ability semantics are rejected. Original Classic retains its complete card mechanics.",rewards:"Private matches grant no progression, currency, ownership, rating or achievements."}};
   });
   app.get("/api/multiplayer/rulesets",async req=>{
     const a=await actor(req);return read(async c=>{

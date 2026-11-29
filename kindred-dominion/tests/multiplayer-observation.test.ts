@@ -1,10 +1,17 @@
 import {describe,it,expect} from "vitest";
 import {createPrivateExecution,executePrivateAction,executionLegalPlays,type ExecutionState} from "../src/multiplayer/engine-v1";
-import {participantObservation,choosePrivateBasicAi} from "../src/multiplayer/observation-v1";
+import {participantObservation,publicObservation,choosePrivateBasicAi} from "../src/multiplayer/observation-v1";
 import {executionFixture} from "./helpers/multiplayer-execution";
 
 function opening(s:ExecutionState){for(const p of s.initialization.model.participants)s=executePrivateAction(s,p.id,{type:"mulligan",cards:[]});return s;}
 describe("closed generalized observations and private basic AI",()=>{
+  it.each([2,4,6,10,20])("builds a public-only %i-participant model projection without impersonation or a capacity claim",count=>{
+    let state=opening(createPrivateExecution(executionFixture(count,count>4?10:3,count>4?10:5,count===4?2:0).setup));
+    const move=executionLegalPlays(state)[0];state=executePrivateAction(state,state.active,move);const view=publicObservation(state),body=JSON.stringify(view);
+    expect(view.participantId).toBeNull();expect(view.ownHand).toEqual([]);expect(view.legalActions).toEqual([]);expect(view.board.some(c=>c.creature?.id===move.card)).toBe(true);
+    for(const player of Object.values(state.participants))for(const id of [...player.hand,...player.draw])expect(body).not.toContain(id);
+    for(const field of ["initialization","deals","definitions","seed","rng","record"])expect(view).not.toHaveProperty(field);expect(body).not.toContain("account-");
+  });
   it("conceals allied and opposing hands, draw order, deals and account references",()=>{
     const s=createPrivateExecution(executionFixture(4,3,5,2).setup),view=participantObservation(s,"p-0"),body=JSON.stringify(view);
     expect(view.ownHand.map(c=>c.id)).toEqual(s.participants["p-0"].hand);

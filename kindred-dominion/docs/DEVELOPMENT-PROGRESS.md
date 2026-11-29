@@ -286,8 +286,8 @@ before A starts. No random rerun is being substituted for correcting the fixture
 | V1.7D–E | Accepted `0a90967`; exact CI 46210511122 and paired source/data preservation verified | Private Classic remains guarded; hosted deployment is separate |
 | V1.7F–H | Accepted `34dbfe7`; exact CI 46219639202, compiled casual/timed journeys and cold PostgreSQL preservation verified | Continue authorized work; public activation remains disabled |
 | V1.7I–K | Accepted `3d73953`; CI 46233208300, 1,473 units, 487 PostgreSQL cases, 32 compiled browser cases and paired cold-restart preservation | Continue authorized L; private policies and unsupported advanced abilities remain explicit |
-| V1.7L | In progress in the existing IDE: shared authoring, Laboratory, simulations, runtime ruleset publication and player integration; 1,496 units and 10 focused PostgreSQL cases pass | Compiled authoring journey, broad regression, preservation and exact CI |
-| V1.7M–O | Brief saved; queued | Validated L checkpoint |
+| V1.7L | Accepted `d80599c`; exact CI 46244290569: 1,496 units, 498 PostgreSQL cases, 58 Ubuntu operator checks, 27 compiled browser cases and paired source/cold restart preservation | Continue M-O; existing Publication Center and private laboratory reused |
+| V1.7M?O | Local implementation validated: 1,514 units, 503 native PostgreSQL cases, 16 distinct compiled browser cases, explicit original receipt compatibility, consensual spectating/replay, private reports/reviews and isolated fixture corrections | Final paired/cold recovery and exact CI release gate pending; current feature branch remains ineligible |
 | V1.7P–Q | Brief saved; queued | Prior validated assignment; stop after Q for owner acceptance |
 
 ## Preservation and owner decisions
