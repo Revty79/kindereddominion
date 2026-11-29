@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import {z} from "zod";
 import type {PoolClient} from "pg";
 import type {Actor} from "./auth";
 import {profile} from "./auth";
@@ -17,9 +18,10 @@ import {matchActionInputFor} from "./match-input";
 import {recordPublicNetworkAppearances,projectedNetworkAppearances} from "./multiplayer-appearance";
 import {classicSeats} from "../src/multiplayer/classic-compatibility";
 import {expandRecentMove} from "../src/ui/recent-moves";
-
-export async function blockedPlayers(c:PoolClient,a:string,b:string){return !!(await c.query(
-  "SELECT 1 FROM kd.trading_block WHERE (blocker_id=$1 AND blocked_id=$2) OR (blocker_id=$2 AND blocked_id=$1)",[a,b])).rowCount;}
+import {blockedPlayers} from "./player-relationships";
+export {blockedPlayers} from "./player-relationships";
+import {initializeLifecycle,afterLifecycleAction,lifecycleView,processLockedDeadline,terminatePrivateMatch} from "./network-lifecycle";
+import {untimedPrivateLifecyclePolicy,privateResultEligibility,type PrivateLifecyclePolicy} from "../src/multiplayer/lifecycle-policy";
 
 /** Account-scoped durable mutation receipts; no gameplay or acquisition authority. */
 export async function networkOperation(c:PoolClient,actorId:string,requestId:string,operation:string,intent:unknown,run:()=>Promise<Record<string,unknown>>){
@@ -47,7 +49,7 @@ export async function lobbyView(c:PoolClient,lobby:any,playerId:string){
   const invitations=lobby.host_id===playerId?(await c.query("SELECT i.id,i.status,i.expires_at,p.display_name FROM kd.match_invitation i JOIN kd.player p ON p.id=i.recipient_id WHERE lobby_id=$1 ORDER BY i.created_at DESC LIMIT 50",[lobby.id])).rows.map(r=>({id:r.id,status:r.status,expiresAt:r.expires_at,displayName:r.display_name})):[];
   return {schema:1,id:lobby.id,revision:lobby.revision,status:lobby.status,matchId:lobby.match_id,capacity:lobby.capacity,
     isHost:lobby.host_id===playerId,participantId:self.id,rulesetRef:rules.ref,rulesetName:rules.rule.name,
-    configuration:rules.rule.config,construction:rules.rule.construction??null,assignment:lobby.configuration.assignment,
+    configuration:rules.rule.config,construction:rules.rule.construction??null,assignment:lobby.configuration.assignment,lifecyclePolicy:lobby.configuration.lifecyclePolicy??null,
     classification:"private-development",public:false,teamsSupported:false,
     participants:rows.map(p=>({id:p.id,seat:p.seat,registrationOrder:p.registration_order,controller:p.controller,teamId:p.team_id,
       displayName:p.display_name??"Computer",ready:p.ready,
@@ -72,25 +74,31 @@ export async function networkView(c:PoolClient,row:any,includeContent=true){
   let resolution:any=undefined;
   const newest=history?.moves?.at(-1);
   if(newest?.revision===row.revision){try{resolution={schema:1,id:`${row.id}:${row.revision}`,matchId:row.id,fromRevision:row.revision-1,toRevision:row.revision,events:expandRecentMove(newest),truncated:!newest.available};}catch{resolution={schema:1,id:`${row.id}:${row.revision}`,matchId:row.id,fromRevision:row.revision-1,toRevision:row.revision,events:[],truncated:true};}}
-  return {...view,schema:1,network:true,protocolVersion:row.protocol_version,viewer:row.seat,participantId:row.participant_id,
+  const lifecycle=await lifecycleView(c,row),terminal=lifecycle?.terminal?{...lifecycle.terminal,
+    winnerParticipantId:lifecycle.terminal.winner===null?null:members.find(p=>p.seat===lifecycle.terminal.winner)?.id??null}:null;
+  return {...view,...(terminal?{status:"finished",result:terminal,legalActions:[]}:{}),lifecycle,schema:1,network:true,protocolVersion:row.protocol_version,viewer:row.seat,participantId:row.participant_id,
     classification:"private-development",public:false,rewardsEligible:false,lobbyId:row.lobby_id,
     ruleset:{...row.ruleset_ref,name:rule?.name??row.ruleset_ref.id},
     opponent:{type:"participant",id:opponent.id,name:opponent.display_name,kindred:"Private player",personalCosmetics:participantPresentations[opponent.seat]?.personalCosmetics??{}},
     participants:members.map(p=>({id:p.id,seat:p.seat,controller:p.controller,teamId:p.team_id,displayName:p.display_name})),
     participantLabels:members.map(p=>`${p.display_name} · ${p.id===row.participant_id?"You":"Opponent"}`),
     participantPresentations,
-    result:view.result?{...view.result,winnerParticipantId:view.result.winner===null?null:members.find(p=>p.seat===view.result!.winner)?.id??null}:null,
+    result:terminal??(view.result?{...view.result,winnerParticipantId:view.result.winner===null?null:members.find(p=>p.seat===view.result!.winner)?.id??null}:null),
     recentPresentation:history??{schema:1,matchId:row.id,revision:row.revision,moves:[]},presentation:[],...(resolution?{resolution}:{})};
 }
 
 /** Revalidate all ready decks while locking account ownership in a stable order. */
-export async function startPrivateMatch(c:PoolClient,lobby:any){
+export async function startPrivateMatch(c:PoolClient,lobby:any,policy:PrivateLifecyclePolicy|null=untimedPrivateLifecyclePolicy(),queueEntries:string[]=[]){
+  // Queue mutations take this lock before account locks, including manual starts.
+  await c.query("SELECT pg_advisory_xact_lock(hashtext('private-matchmaking-v1'))");
   const members=(await c.query("SELECT * FROM kd.match_participant WHERE lobby_id=$1 ORDER BY seat",[lobby.id])).rows;
   if(lobby.capacity!==2||members.length!==2||members.some((p:any,i:number)=>p.seat!==i||p.controller!=="human"||!p.ready||!p.ready_snapshot))
     reject(400,"roster_not_ready","Both independent human seats must be claimed and ready with compatible decks.");
   const legacySeats=classicSeats(members.map(p=>p.id));
   const accounts=(await c.query("SELECT * FROM kd.player WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE",[members.map(p=>p.player_id)])).rows;
   if(accounts.length!==2||accounts.some(p=>p.status!=="active"))reject(400,"participant_unavailable","A participant is unavailable.");
+  if(policy?.id==="private-classic-lifecycle-v1"&&(await c.query("SELECT 1 FROM kd.match_participant p JOIN kd.match m ON m.id=p.match_id JOIN kd.network_lifecycle l ON l.match_id=m.id WHERE p.player_id=ANY($1::uuid[]) AND m.status<>'finished' AND l.policy->>'id'='private-classic-lifecycle-v1' LIMIT 1",[members.map(p=>p.player_id)])).rowCount)
+    reject(409,"participant_busy","A participant already has an active timed private match. Saved casual matches remain independently resumable.");
   if(await blockedPlayers(c,members[0].player_id,members[1].player_id))reject(403,"invitation_unavailable","This private pairing is unavailable.");
   const rules=await privateRuleset(c,{contentVersion:lobby.version_id,id:lobby.ruleset_id,revision:lobby.ruleset_revision});
   const checked:Awaited<ReturnType<typeof checkedPrivateDeck>>[]=[];
@@ -110,15 +118,22 @@ export async function startPrivateMatch(c:PoolClient,lobby:any){
   for(let seat=0;seat<members.length;seat++)await c.query("UPDATE kd.match_participant SET match_id=$2,accepted_snapshot=$3,presentation=$4 WHERE id=$1",[members[seat].id,id,checked[seat].snapshot,checked[seat].presentation]);
   await c.query("INSERT INTO kd.network_match(match_id,lobby_id,protocol_version,engine_family,ruleset_ref,initialization) VALUES($1,$2,1,'classic-v1',$3,$4)",[id,lobby.id,rules.ref,
     {schema:1,classification:"private-development",contentVersion:rules.pack.id,contentChecksum:digest(rules.pack),engineVersion:record.engineVersion,rulesetRef:rules.ref,
-      assignment:lobby.configuration.assignment,startingPlayer,startingTiles:config.battlefield.starts,legacySeats:Object.fromEntries(legacySeats),
+      assignment:lobby.configuration.assignment,startingPlayer,startingTiles:config.battlefield.starts,legacySeats:Object.fromEntries(legacySeats),lifecyclePolicy:policy,lifecyclePolicyChecksum:policy?digest(policy):null,
       participants:members.map((p:any,i:number)=>({id:p.id,seat:p.seat,controller:p.controller,teamId:p.team_id,deckChecksum:digest(checked[i].snapshot)}))}]);
   await recordPublicNetworkAppearances(c,id,members.map((p,i)=>({...p,presentation:checked[i].presentation})),[state],0);
+  if(policy)await initializeLifecycle(c,id,members,state,policy);
+  await c.query("UPDATE kd.network_queue SET status='invalidated',updated_at=clock_timestamp() WHERE player_id=ANY($1::uuid[]) AND status='searching' AND id<>ALL($2::uuid[])",[members.map(p=>p.player_id),queueEntries]);
   await c.query("UPDATE kd.match_lobby SET status='started',match_id=$2,revision=revision+1,updated_at=clock_timestamp() WHERE id=$1",[lobby.id,id]);
   return id;
 }
 
-export async function acceptNetworkCommand(c:PoolClient,row:any,input:{schema:1;participantId:string;requestId:string;expectedRevision:number;action:unknown}){
+export async function executeSystemPass(c:PoolClient,row:any,member:{id:string;seat:number},requestId:string){
+  await acceptNetworkCommand(c,{...row,participant_id:member.id,seat:member.seat},
+    {schema:1,participantId:member.id,requestId,expectedRevision:row.revision,action:{type:"pass"}},true);
+}
+export async function acceptNetworkCommand(c:PoolClient,row:any,input:{schema:1;participantId:string;requestId:string;expectedRevision:number;action:unknown},system=false):Promise<any>{
   if(input.participantId!==row.participant_id)reject(403,"actor_mismatch","The command actor must be this account's accepted participant.");
+  if(!system&&input.requestId.startsWith("policy:"))reject(400,"reserved_request_id","This command identifier is reserved for explicit server policy events.");
   // Receipts precede action parsing/execution, so an accepted exact command can
   // always recover after restart or completion without being executed again.
   const fingerprint=digest(input);
@@ -127,8 +142,17 @@ export async function acceptNetworkCommand(c:PoolClient,row:any,input:{schema:1;
     if(prior.participant_id!==row.participant_id||prior.fingerprint!==fingerprint)reject(409,"request_id_conflict","This command identifier already belongs to different intent.");
     return {...await networkView(c,row),ack:{requestId:input.requestId,acceptedRevision:prior.revision,replayed:true}};
   }
+  if(!system&&await processLockedDeadline(c,row,executeSystemPass))return {commandRejected:{code:"stale_match",message:"An authoritative private deadline advanced the match. Review the saved state."}};
   if(row.revision!==input.expectedRevision)reject(409,"stale_match","The match advanced. Resynchronize before choosing a new command.");
   if(row.status==="finished")reject(409,"match_finished","This match is complete.");
+  if((input.action as any)?.type==="forfeit"){
+    z.object({type:z.literal("forfeit")}).strict().parse(input.action);
+    if(!await terminatePrivateMatch(c,row,"forfeit",row.participant_id,{kind:"participant",id:row.participant_id},"participant-forfeit:"+input.requestId))
+      reject(400,"lifecycle_unavailable","This older private match has no captured forfeit policy. Its original Classic actions remain available.");
+    const updated=(await c.query("SELECT state,record,revision,status,result,completed_at FROM kd.match WHERE id=$1",[row.id])).rows[0];
+    await c.query("INSERT INTO kd.match_request(match_id,request_id,fingerprint,revision,participant_id,expected_revision,protocol_version) VALUES($1,$2,$3,$4,$5,$6,1)",[row.id,input.requestId,fingerprint,updated.revision,row.participant_id,input.expectedRevision]);
+    return {...await networkView(c,{...row,...updated}),ack:{requestId:input.requestId,acceptedRevision:updated.revision,replayed:false}};
+  }
   const action=matchActionInputFor(row.state.config.openingHand).parse(input.action);
   const pack=await contentVersion(c,row.version_id),library=libraryOf(pack),before=row.state as GameState,
     capture=resolutionCapture(before),command={...action,player:row.seat as Player} as Action;
@@ -143,8 +167,11 @@ export async function acceptNetworkCommand(c:PoolClient,row:any,input:{schema:1;
   const recentPresentation=await saveRecent(c,row.id,revision,resolution,[{action:command,sequence,before,after:state,steps:capture.steps}]);
   const members=(await c.query("SELECT id,seat,presentation FROM kd.match_participant WHERE match_id=$1",[row.id])).rows;
   await recordPublicNetworkAppearances(c,row.id,members,[before,...capture.steps.flatMap(s=>s.state?[s.state]:[]),state],revision);
+  await afterLifecycleAction(c,row,state,revision);
   if(state.phase==="finished"){
-    const result={schema:1,engineVersion:row.engine_version,rulesetRef:row.ruleset_ref,result:state.result,revision,sequence};
+    const accounts=(await c.query("SELECT player_id FROM kd.match_participant WHERE match_id=$1 ORDER BY seat",[row.id])).rows;
+    const result={schema:1,source:"engine",engineVersion:row.engine_version,rulesetRef:row.ruleset_ref,result:state.result,revision,sequence,
+      engineRecordComplete:true,eligibility:privateResultEligibility(accounts.map(p=>p.player_id),true)};
     await c.query("INSERT INTO kd.network_result(match_id,schema_version,result,fingerprint,eligibility) VALUES($1,1,$2,$3,'private-testing') ON CONFLICT(match_id) DO NOTHING",[row.id,result,digest(result)]);
   }
   return {...await networkView(c,{...row,state,record,revision,status:state.phase,result:state.result,completed_at:updated.completed_at}),resolution,recentPresentation,

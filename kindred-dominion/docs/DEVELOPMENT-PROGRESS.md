@@ -6,7 +6,32 @@ Assignments run sequentially through V1.7Q; V1.8 is not authorized. Implement on
 supplied briefs. Unresolved gameplay, legal and commercial decisions remain open.
 Technical verification, exact-commit CI and hosted owner acceptance are separate.
 
-## Current checkpoint — B–C accepted; D–E private networking implementation
+## Current checkpoint — D–E accepted; F–H social play and lifecycle
+
+D–E `0a90967e5210f039dbc5803a25a95ba5ba717472` passed
+[exact CI 46210511122](https://github.com/Revty79/kindereddominion/actions/runs/46210511122):
+1,344 units, 453 PostgreSQL cases, all 57 Ubuntu operator cases, candidate images,
+networkless read-only verification and full recovery rehearsal. Its paired exact
+source restores all 148 tables/2,297 rows, completed and recovered active matches,
+four frozen participants and 14 command receipts with all columns preserved and
+source unchanged. The source bundle and exact-SHA update eligibility verify.
+Main is clean and synchronized. F–H starts in isolated
+`D:/kindereddominion-v17fh-social-lifecycle`; no hosted activation or normal DEV write.
+
+F–H local regression passes 1,349 units, 474 PostgreSQL cases and 27 distinct
+compiled browser cases. Explicit untimed casual is the default new lobby/queue
+choice: no opening, turn, reconnect or abandonment deadlines, saved games coexist,
+and timed/casual buckets stay separate. Social privacy/requests/blocks/invitations,
+private unrated queueing, timed lifecycle, outage recovery, exact retry and private
+result contracts use existing services. Schema 39 is additive; direct 38→39 retains
+158 tables/37,567 rows. A/runtime and D–E backup upgrades preserve every original
+column and source. All builds/types and 55 Windows operator passes/two skips
+verify. Illustrated [F–H documentation](V1.7FH-SOCIAL-MATCHMAKING-LIFECYCLE.md)
+records policies, security and real journeys. Committed-source restoration and
+exact candidate CI remain pending; this unfinished worktree is ineligible for
+hosted updates. Continue to I–K only after those gates pass.
+
+The retained D–E implementation notes below describe its original local gate.
 
 B–C is accepted at `f9315c307eb9308ae1ba97a8e83b9d9d73af45e9` after
 [exact CI 46202806235](https://github.com/Revty79/kindereddominion/actions/runs/46202806235):

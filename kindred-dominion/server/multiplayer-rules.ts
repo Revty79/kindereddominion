@@ -11,6 +11,7 @@ import {personalCosmetics} from "./cosmetic-loadout";
 import {equippedAppearances,appearanceURL} from "./cosmetic-views";
 import {digest} from "./security";
 import {reject} from "./errors";
+import {ApiError} from "./errors";
 
 export function privateClassicIssues(rule:Ruleset):string[]{
   const issues=constructionBaseIssues(rule.config);
@@ -69,3 +70,12 @@ export async function checkedPrivateDeck(c:PoolClient,actor:Actor,deckId:string,
 }
 export const samePrivateConfig=(a:unknown,b:unknown)=>digest(a)===digest(b);
 export type PrivateRulesetRef=DeckRulesetRef;
+
+export async function privateDeckChoices(c:PoolClient,actor:Actor,rules:PrivateRules){
+  const decks=(await c.query("SELECT id,name,revision FROM kd.deck WHERE player_id=$1 AND deleted_at IS NULL ORDER BY created_at,id LIMIT 100",[actor.id])).rows,choices=[];
+  for(const d of decks){
+    try{const checked=await checkedPrivateDeck(c,actor,d.id,d.revision,rules);choices.push({id:d.id,name:d.name,revision:d.revision,count:checked.deck.cards.length,compatible:true,reasons:[]});}
+    catch(e){if(!(e instanceof ApiError))throw e;choices.push({id:d.id,name:d.name,revision:d.revision,compatible:false,reasons:[e.message]});}
+  }
+  return choices;
+}

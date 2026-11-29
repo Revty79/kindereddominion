@@ -48,6 +48,10 @@ import {presentationRoutes} from "./presentation";
 import {storeAdministration} from "./store-administration";
 import {cosmeticGalleryRoutes} from "./cosmetic-gallery";
 import {multiplayerRoutes} from "./multiplayer-routes";
+import {socialRoutes} from "./social-routes";
+import {matchmakingRoutes,startPrivateQueueMaintenance} from "./matchmaking";
+import {advancePrivateClock,startPrivateLifecycleMaintenance} from "./network-lifecycle";
+import {executeSystemPass} from "./multiplayer-service";
 export async function createApi(config:BackendConfig,suppliedPool?:DB){
   registerLimitedPublication();registerLimitedRewards();registerShopPublication();registerShopRewards();registerTradingPublication();registerCommercePublication();registerStarters();
   const pool=suppliedPool??database(config),app=Fastify({logger:false,bodyLimit:256*1024,trustProxy:false,requestTimeout:30000,connectionTimeout:10000});
@@ -75,6 +79,7 @@ export async function createApi(config:BackendConfig,suppliedPool?:DB){
   const auth=authentication(app,pool,config,!!root);setupRoutes(app,pool,config,auth);controlRoutes(app,auth,root);administrationRoutes(app,pool,config,auth);configurationRoutes(app,pool,config,auth);economyRoutes(app,pool,config,auth);shopRoutes(app,pool,config,auth);cosmeticRoutes(app,pool,config,auth);cosmeticGalleryRoutes(app,pool,config,auth);tradingInventoryRoutes(app,pool,config,auth);tradingCollectibleRoutes(app,pool,config,auth);tradeRoutes(app,pool,config,auth);tradingHallRoutes(app,pool,config,auth);identityRoutes(app,pool,config,auth);acquisitionRoutes(app,pool,config,auth);playerRoutes(app,pool,auth,config);matchRoutes(app,pool,auth,config);studioRoutes(app,pool,auth);
   notificationRoutes(app,pool,auth);
   multiplayerRoutes(app,pool,config,auth);
+  socialRoutes(app,pool,config,auth);matchmakingRoutes(app,pool,config,auth);
   presentationRoutes(app,pool,auth,config);
   learningRoutes(app,pool,auth,config);
   authoringRoutes(app,pool,config,auth);runtimePublicationRoutes(app,pool,config,auth);publicationCenterRoutes(app,pool,config,auth);
@@ -85,8 +90,12 @@ export async function createApi(config:BackendConfig,suppliedPool?:DB){
   let stopMaintenance:undefined|(()=>Promise<void>);
   let stopCommerce:undefined|(()=>Promise<void>);
   let stopReleases:undefined|(()=>Promise<void>);
+  let stopPrivateLifecycle:undefined|(()=>Promise<void>),stopPrivateQueue:undefined|(()=>Promise<void>);
   if(!suppliedPool&&config.economyEnabled)app.addHook("onReady",async()=>{stopMaintenance=startTradingMaintenance(pool);});
   if(!suppliedPool&&config.economyEnabled&&config.commerceMode!=="disabled")app.addHook("onReady",async()=>{stopCommerce=startCommerceMaintenance(pool,config);});
   if(!suppliedPool&&config.environment!=="prod")app.addHook("onReady",async()=>{stopReleases=startReleaseMaintenance(pool,config);});
-  app.addHook("onClose",async()=>{await stopMaintenance?.();await stopCommerce?.();await stopReleases?.();if(!suppliedPool)await pool.end();});return app;
+  if(!suppliedPool&&config.privateMultiplayer)app.addHook("onReady",async()=>{
+    await advancePrivateClock(pool,true);stopPrivateLifecycle=startPrivateLifecycleMaintenance(pool,executeSystemPass);stopPrivateQueue=startPrivateQueueMaintenance(pool);
+  });
+  app.addHook("onClose",async()=>{await stopMaintenance?.();await stopCommerce?.();await stopReleases?.();await stopPrivateLifecycle?.();await stopPrivateQueue?.();if(!suppliedPool)await pool.end();});return app;
 }

@@ -28,4 +28,10 @@ describe("durable private command uncertainty",()=>{
     const denied:JournalStorage={getItem:()=>null,setItem:()=>{throw Error("Storage unavailable");},removeItem:()=>{throw Error("Must not clear");}};
     expect(()=>persistNetworkCommand(denied,owner,view,command)).toThrow("Storage unavailable");expect(readNetworkJournal({...denied,getItem:()=>{throw Error("read failure");}},owner,match)).toEqual({kind:"unavailable"});
   });
+  it("retains a submitted external forfeit for exact recovery without converting it into Classic surrender",()=>{
+    const storage=memory(),forfeit={...command,requestId:"private-forfeit",action:{type:"forfeit"}},record=persistNetworkCommand(storage,owner,view,forfeit);
+    const recovered=readNetworkJournal(storage,owner,match);expect(recovered.kind).toBe("pending");if(recovered.kind!=="pending")throw Error("Missing submitted forfeit");
+    expect(recovered.record.command).toEqual(forfeit);expect(rejectUncommittedNetworkCommand(storage,record,"network_error")).toBe(false);
+    expect(()=>persistNetworkCommand(storage,owner,view,{...forfeit,action:{type:"surrender"}})).toThrow("recovery");expect(acknowledgeNetworkCommand(storage,record)).toBe(true);
+  });
 });

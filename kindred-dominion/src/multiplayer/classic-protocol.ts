@@ -10,3 +10,5 @@ export const classicActionInputFor=(openingHand:number)=>z.discriminatedUnion("t
 export const classicCommandInput=z.object({schema:z.literal(1),participantId:participantId.and(z.string().uuid()).transform(v=>participantId.parse(v.toLowerCase())),
   requestId:z.string().min(8).max(100).regex(/^[a-zA-Z0-9:_-]+$/),expectedRevision:z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),action:z.unknown()}).strict();
 export type ClassicCommand=z.infer<typeof classicCommandInput>;
+/** External private termination is distinct from the unchanged Classic action set. */
+export const privateNetworkActionInputFor=(openingHand:number)=>z.union([classicActionInputFor(openingHand),z.object({type:z.literal("forfeit")}).strict()]);

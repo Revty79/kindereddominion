@@ -1,5 +1,5 @@
 import {z} from "zod";
-import {classicCommandInput,classicActionInputFor} from "../multiplayer/classic-protocol";
+import {classicCommandInput,privateNetworkActionInputFor} from "../multiplayer/classic-protocol";
 
 export type JournalStorage=Pick<Storage,"getItem"|"setItem"|"removeItem">;
 const schema=z.object({format:z.literal("kindred-network-command"),schema:z.literal(1),
@@ -18,7 +18,7 @@ export function readNetworkJournal(storage:JournalStorage,ownerId:string,matchId
   try{
     if(raw.length>256*1024)return {kind:"unreadable",raw};
     const parsed=schema.safeParse(JSON.parse(raw));
-    if(!parsed.success||parsed.data.ownerId!==ownerId||parsed.data.matchId!==matchId||!classicActionInputFor(parsed.data.openingHand).safeParse(parsed.data.command.action).success)return {kind:"unreadable",raw};
+    if(!parsed.success||parsed.data.ownerId!==ownerId||parsed.data.matchId!==matchId||!privateNetworkActionInputFor(parsed.data.openingHand).safeParse(parsed.data.command.action).success)return {kind:"unreadable",raw};
     return {kind:"pending",record:parsed.data,raw};
   }catch{return {kind:"unreadable",raw};}
 }
@@ -26,7 +26,7 @@ export function readNetworkJournal(storage:JournalStorage,ownerId:string,matchId
 /** Call while holding the account/match Web Lock; write and verify before HTTP. */
 export function persistNetworkCommand(storage:JournalStorage,ownerId:string,view:any,command:z.input<typeof classicCommandInput>):NetworkJournal{
   const current=readNetworkJournal(storage,ownerId,view.id);
-  const normalized=classicCommandInput.parse(command),action=classicActionInputFor(view.configuration.openingHand).parse(normalized.action);
+  const normalized=classicCommandInput.parse(command),action=privateNetworkActionInputFor(view.configuration.openingHand).parse(normalized.action);
   const record=schema.parse({format:"kindred-network-command",schema:1,ownerId,matchId:view.id,openingHand:view.configuration.openingHand,phase:"submitted",createdAt:new Date().toISOString(),command:{...normalized,action}});
   if(current.kind==="pending"){
     if(same(current.record,record))return current.record;
@@ -49,7 +49,7 @@ export function rejectUncommittedNetworkCommand(storage:JournalStorage,record:Ne
   // These errors are emitted only after authenticated membership and receipt
   // lookup. Network/authentication, parser, version and identifier uncertainty
   // preserve the original operation for exact retry or review.
-  if(!["illegal_action","stale_match","match_finished","resolution_fault"].includes(code))return false;
+  if(!["illegal_action","stale_match","match_finished","resolution_fault","lifecycle_unavailable"].includes(code))return false;
   return acknowledgeNetworkCommand(storage,record);
 }
 
