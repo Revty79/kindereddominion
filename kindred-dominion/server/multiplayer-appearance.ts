@@ -1,16 +1,19 @@
 import type {PoolClient} from "pg";
 import type {DB} from "./db";
 import type {GameState} from "../src/engine/types";
+import type {ExecutionState} from "../src/multiplayer/engine-v1";
 
 /** Visibility ledger, not ownership: only observed public faces and card backs. */
-export async function recordPublicNetworkAppearances(c:PoolClient,matchId:string,members:any[],states:GameState[],revision:number){
-  const visible=new Map<number,Set<string>>();
+export async function recordPublicNetworkAppearances(c:PoolClient,matchId:string,members:any[],states:readonly (GameState|ExecutionState)[],revision:number){
+  const visible=new Map<string,Set<string>>();
   for(const state of states){
-    const ids=[...state.board.flatMap(cell=>cell.creature?[cell.creature]:[]),...state.players.flatMap(p=>[...p.graveyard,...p.exile])];
-    for(const id of ids){const card=state.cards[id];if(!card)continue;let definitions=visible.get(card.owner);if(!definitions){definitions=new Set();visible.set(card.owner,definitions);}definitions.add(card.definitionId);}
+    const generalized="family" in state;
+    const ids=[...state.board.flatMap(cell=>cell.creature?[cell.creature]:[]),...(generalized?Object.values(state.participants).flatMap(p=>[...p.graveyard]):state.players.flatMap(p=>[...p.graveyard,...p.exile]))];
+    for(const id of ids){const card=state.cards[id];if(!card)continue;const owner=generalized?String(card.owner):members.find(m=>m.seat===card.owner)?.id;if(!owner)continue;
+      let definitions=visible.get(owner);if(!definitions){definitions=new Set();visible.set(owner,definitions);}definitions.add(card.definitionId);}
   }
   for(const member of members){
-    const presentation=member.presentation??{},personal=presentation.personalCosmetics??{},definitions=visible.get(member.seat)??new Set<string>();
+    const presentation=member.presentation??{},personal=presentation.personalCosmetics??{},definitions=visible.get(member.id)??new Set<string>();
     const remember=async(kind:string,cosmeticId:string,cardId:string,asset?:{id:string;revision:string})=>c.query(
       "INSERT INTO kd.network_public_appearance(match_id,participant_id,kind,cosmetic_id,card_id,asset_id,asset_revision,first_revision) VALUES($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT DO NOTHING",
       [matchId,member.id,kind,cosmeticId,cardId,asset?.id??null,asset?.revision??null,revision]);

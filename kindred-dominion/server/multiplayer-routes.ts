@@ -23,11 +23,15 @@ import {allowedDirectInvitation,lockSocialAccounts,networkNotice} from "./player
 import {lifecycleView,processLockedDeadline,touchPrivatePresence} from "./network-lifecycle";
 import {executeSystemPass} from "./multiplayer-service";
 import {untimedPrivateLifecyclePolicy} from "../src/multiplayer/lifecycle-policy";
+import {GENERALIZED_FAMILY} from "../src/multiplayer/execution-policy";
+import {generalizedLobby,checkedPrivateTemplate,createGeneralizedLobby,startGeneralizedPrivateMatch,configurePrivateComputer,teamForSlot,checkGeneralizedDeck} from "./generalized-service";
+import {executionLegalPlays} from "../src/multiplayer/engine-v1";
 
 const revision=z.number().int().min(1).max(Number.MAX_SAFE_INTEGER);
 const request=z.object({requestId:operationKey,revision}).strict();
 const createInput=z.object({requestId:operationKey,rulesetRef:rulesetRefSchema,
   timing:z.enum(["casual","timed"]).optional(),
+  privateExecution:z.unknown().optional(),
   participantCount:z.number().int().min(2).max(1000000).default(2),
   teams:z.enum(["independent","shared"]).default("independent"),
   assignment:z.enum(["registration-order","deterministic-random","competitive-seeding","administrator","player-selected"]).default("registration-order")}).strict();
@@ -47,8 +51,10 @@ export function multiplayerRoutes(app:FastifyInstance,pool:DB,config:BackendConf
         {value:"casual",label:"Casual — no time limits or timeouts",policy:untimedPrivateLifecyclePolicy(),checksum:digest(untimedPrivateLifecyclePolicy())},
         {value:"timed",label:"Timed private test",policy:config.privateLifecycle,checksum:digest(config.privateLifecycle)},
       ],
-      execution:[{family:"classic-v1",participantCounts:[2],controllers:["human"],teams:"independent",battlefield:{rows:3,cols:5},assignment:["registration-order"]}],
-      unsupported:{teams:"Shared-territory execution follows the later I–K checkpoint.",largerRosters:"Larger rosters are model-tested only; playable capacity is not established here.",spectators:"Spectator access is disabled at this checkpoint.",rewards:"Private matches grant no progression, currency, ownership, rating or achievements."}};
+      execution:[{family:"classic-v1",participantCounts:[2],controllers:["human"],teams:"independent",battlefield:{rows:3,cols:5},assignment:["registration-order"]},
+        {family:GENERALIZED_FAMILY,classification:"private-provisional",limits:config.privateModelLimits,controllers:["human","computer"],territory:["individual-v1","shared-team-v1"],
+          targeting:"basic-influence-only-v1",timing:"untimed-v1",assignment:["registration-order","deterministic-random","competitive-seeding","administrator"],capacityEvidence:"See the accepted execution evidence; admission limits are not capacity guarantees."}],
+      unsupported:{advancedAbilities:"Generalized cards with unimplemented ability semantics are rejected. Original Classic retains its complete card mechanics.",spectators:"Spectator access is disabled at this checkpoint.",rewards:"Private matches grant no progression, currency, ownership, rating or achievements."}};
   });
   app.get("/api/multiplayer/rulesets",async req=>{
     const a=await actor(req);return read(async c=>{
@@ -63,12 +69,19 @@ export function multiplayerRoutes(app:FastifyInstance,pool:DB,config:BackendConf
   });
   app.post("/api/multiplayer/lobbies",async req=>{
     const a=await actor(req,true),b=createInput.parse(req.body);
-    if(b.participantCount!==2)reject(400,"unsupported_participant_count","Only two-participant private Classic execution is enabled. Larger models are not playable capacity.");
-    if(b.teams!=="independent")reject(400,"unsupported_teams","Shared team execution is reserved for the later private I–K checkpoint.");
-    if(b.assignment!=="registration-order")reject(400,"unsupported_assignment","Only reviewed private registration-order assignment is operational at this checkpoint.");
+    const template=b.privateExecution===undefined?null:checkedPrivateTemplate(b.privateExecution,config.privateModelLimits);
+    if(template){
+      if(b.timing==="timed")reject(400,"unsupported_private_timing","This provisional generalized policy is casual with no time limits or timeouts.");
+      if(b.participantCount!==template.participantCount||b.assignment!==template.assignment.kind||b.teams!==(template.policy.territory==="shared-team-v1"?"shared":"independent"))reject(400,"private_configuration_mismatch","The roster, territory and assignment must match the reviewed template.");
+    }else{
+      if(b.participantCount!==2)reject(400,"unsupported_participant_count","Select a complete reviewed private template for larger rosters.");
+      if(b.teams!=="independent")reject(400,"unsupported_teams","Shared territory requires a complete reviewed private template.");
+      if(b.assignment!=="registration-order")reject(400,"unsupported_assignment","This Classic adapter supports registration order.");
+    }
     return transaction(pool,async c=>{
       const result=await networkOperation(c,a.id,b.requestId,"create-lobby",b,async()=>{
         const rules=await privateRuleset(c,b.rulesetRef),id=crypto.randomUUID();
+        if(template)return createGeneralizedLobby(c,a,rules,template,config.privateModelLimits);
         await c.query("INSERT INTO kd.match_lobby(id,host_id,schema_version,version_id,ruleset_id,ruleset_revision,capacity,configuration,status) VALUES($1,$2,1,$3,$4,$5,$6,$7,'open')",[id,a.id,rules.pack.id,rules.ref.id,rules.ref.revision,b.participantCount,
           {schema:1,classification:"private-development",teams:b.teams,assignment:{kind:b.assignment,version:1},policyVersion:"classic-private-transport-v1",lifecyclePolicy:b.timing==="timed"?config.privateLifecycle:untimedPrivateLifecyclePolicy(),public:false}]);
         await c.query("INSERT INTO kd.match_participant(id,lobby_id,seat,registration_order,controller,player_id) VALUES($1,$2,0,0,'human',$3)",[crypto.randomUUID(),id,a.id]);return {id};
@@ -82,7 +95,9 @@ export function multiplayerRoutes(app:FastifyInstance,pool:DB,config:BackendConf
   app.get<{Params:{id:string}}>("/api/multiplayer/lobbies/:id/decks",async req=>{
     const a=await actor(req),id=uuid.parse(req.params.id);return read(async c=>{
       const lobby=await lobbyMember(c,id,a.id),rules=await privateRuleset(c,{contentVersion:lobby.version_id,id:lobby.ruleset_id,revision:lobby.ruleset_revision});
-      return {decks:await privateDeckChoices(c,a,rules)};
+      const decks=await privateDeckChoices(c,a,rules);
+      if(generalizedLobby(lobby))for(const deck of decks){if(!deck.compatible)continue;try{checkGeneralizedDeck(await checkedPrivateDeck(c,a,deck.id,deck.revision,rules),rules);}catch(e){if(!(e instanceof ApiError))throw e;deck.compatible=false;deck.reasons=[e.message];}}
+      return {decks};
     });
   });
   app.post<{Params:{id:string}}>("/api/multiplayer/lobbies/:id/invitations",async req=>{
@@ -91,6 +106,10 @@ export function multiplayerRoutes(app:FastifyInstance,pool:DB,config:BackendConf
     return transaction(pool,async c=>{
       const result=await networkOperation(c,a.id,b.requestId,"invite",{id,...b},async()=>{
         const lobby=await lobbyMember(c,id,a.id,true);if(lobby.host_id!==a.id)reject(403,"host_required","Only the private lobby host may invite a participant.");openLobby(lobby,b.revision);
+        if(generalizedLobby(lobby)){
+          const template=checkedPrivateTemplate(lobby.configuration.privateExecution,config.privateModelLimits),seats=new Set((await c.query("SELECT seat FROM kd.match_participant WHERE lobby_id=$1",[id])).rows.map(p=>p.seat));
+          if(!template.controllers.some((controller,seat)=>controller==="human"&&!seats.has(seat)))reject(409,"no_human_slot","Every reviewed human slot is already claimed. Reserved computer slots cannot accept an invitation.");
+        }
         const recipient=(await c.query("SELECT id FROM kd.player WHERE username=$1 AND status='active'",[b.username])).rows[0];
         if(!recipient||recipient.id===a.id)reject(400,"invitation_unavailable","This private invitation is unavailable.");
         await lockSocialAccounts(c,[a.id,recipient.id]);
@@ -127,11 +146,14 @@ export function multiplayerRoutes(app:FastifyInstance,pool:DB,config:BackendConf
         const members=(await c.query("SELECT * FROM kd.match_participant WHERE lobby_id=$1 ORDER BY seat",[lobby.id])).rows;
         if(members.some(p=>p.player_id===a.id))reject(409,"already_seated","This account already has a seat in the lobby.");
         if(members.length>=lobby.capacity)reject(409,"lobby_full","All supported seats are already claimed.");
-        const occupied=new Set(members.map(p=>p.seat));let seat=0;while(occupied.has(seat))seat++;
-        await c.query("INSERT INTO kd.match_participant(id,lobby_id,seat,registration_order,controller,player_id) VALUES($1,$2,$3,$4,'human',$5)",[crypto.randomUUID(),lobby.id,seat,Math.max(-1,...members.map(p=>p.registration_order))+1,a.id]);
-        await c.query("UPDATE kd.match_participant SET ready=false,ready_snapshot=NULL WHERE lobby_id=$1",[lobby.id]);
+        const occupied=new Set(members.map(p=>p.seat)),template=generalizedLobby(lobby)?checkedPrivateTemplate(lobby.configuration.privateExecution,config.privateModelLimits):null;
+        let seat=0;while(occupied.has(seat)||template&&template.controllers[seat]!=="human"&&seat<lobby.capacity)seat++;
+        if(seat>=lobby.capacity)reject(409,"lobby_full","All reviewed human slots have been claimed.");
+        const teamId=template?teamForSlot(template,new Map(Object.entries(lobby.configuration.teamIds)),seat):null;
+        await c.query("INSERT INTO kd.match_participant(id,lobby_id,seat,registration_order,controller,player_id,team_id) VALUES($1,$2,$3,$4,'human',$5,$6)",[crypto.randomUUID(),lobby.id,seat,Math.max(-1,...members.map(p=>p.registration_order))+1,a.id,teamId]);
+        await c.query("UPDATE kd.match_participant SET ready=false,ready_snapshot=NULL WHERE lobby_id=$1 AND controller='human'",[lobby.id]);
         await c.query("UPDATE kd.match_invitation SET status='accepted',responded_at=clock_timestamp() WHERE id=$1",[id]);
-        if(members.length+1===lobby.capacity)await c.query("UPDATE kd.match_invitation SET status='cancelled',responded_at=clock_timestamp() WHERE lobby_id=$1 AND status='pending'",[lobby.id]);
+        if(members.length+1===lobby.capacity||template&&members.filter(p=>p.controller==="human").length+1===template.controllers.filter(c=>c==="human").length)await c.query("UPDATE kd.match_invitation SET status='cancelled',responded_at=clock_timestamp() WHERE lobby_id=$1 AND status='pending'",[lobby.id]);
         await c.query("UPDATE kd.match_lobby SET revision=revision+1,updated_at=clock_timestamp() WHERE id=$1",[lobby.id]);return {id,lobbyId:lobby.id,status:"accepted"};
       });
       if(receipt.status!=="accepted")return receipt;
@@ -147,6 +169,7 @@ export function multiplayerRoutes(app:FastifyInstance,pool:DB,config:BackendConf
       const receipt=await networkOperation(c,a.id,b.requestId,"ready",{id,...b},async()=>{
         const lobby=await lobbyMember(c,id,a.id,true);openLobby(lobby,b.revision);
         if(b.ready){const rules=await privateRuleset(c,{contentVersion:lobby.version_id,id:lobby.ruleset_id,revision:lobby.ruleset_revision}),checked=await checkedPrivateDeck(c,a,b.deckId!,b.deckRevision!,rules);
+          if(generalizedLobby(lobby))checkGeneralizedDeck(checked,rules);
           await c.query("UPDATE kd.match_participant SET ready=true,deck_id=$3,ready_snapshot=$4 WHERE lobby_id=$1 AND player_id=$2",[id,a.id,b.deckId,checked.snapshot]);
         }else await c.query("UPDATE kd.match_participant SET ready=false,ready_snapshot=NULL WHERE lobby_id=$1 AND player_id=$2",[id,a.id]);
         await c.query("UPDATE kd.match_lobby SET revision=revision+1,updated_at=clock_timestamp() WHERE id=$1",[id]);return {id};
@@ -154,12 +177,24 @@ export function multiplayerRoutes(app:FastifyInstance,pool:DB,config:BackendConf
       return {...await lobbyView(c,await lobbyMember(c,id,a.id),a.id),replayed:receipt.replayed};
     });
   });
+  app.post<{Params:{id:string}}>("/api/multiplayer/lobbies/:id/computer",async req=>{
+    const a=await actor(req,true),id=uuid.parse(req.params.id),b=request.extend({seat:z.number().int().nonnegative(),deckId:uuid,deckRevision:revision}).parse(req.body);
+    return transaction(pool,async c=>{
+      const receipt=await networkOperation(c,a.id,b.requestId,"configure-computer",{id,...b},async()=>{
+        const lobby=await lobbyMember(c,id,a.id,true);openLobby(lobby,b.revision);
+        if(!generalizedLobby(lobby))reject(400,"unsupported_computer","Computer seats require a reviewed generalized private template.");
+        await configurePrivateComputer(c,lobby,a,b.seat,b.deckId,b.deckRevision,config.privateModelLimits);
+        await c.query("UPDATE kd.match_participant SET ready=false,ready_snapshot=NULL WHERE lobby_id=$1 AND controller='human'",[id]);
+        await c.query("UPDATE kd.match_lobby SET revision=revision+1,updated_at=clock_timestamp() WHERE id=$1",[id]);return {id};
+      });return {...await lobbyView(c,await lobbyMember(c,id,a.id),a.id),replayed:receipt.replayed};
+    });
+  });
   for(const operation of ["cancel","start"] as const)app.post<{Params:{id:string}}>(`/api/multiplayer/lobbies/:id/${operation}`,async req=>{
     const a=await actor(req,true),id=uuid.parse(req.params.id),b=request.parse(req.body);
     return transaction(pool,async c=>{
       const receipt=await networkOperation(c,a.id,b.requestId,operation,{id,...b},async()=>{
         const lobby=await lobbyMember(c,id,a.id,true);if(lobby.host_id!==a.id)reject(403,"host_required","Only the private lobby host may start or cancel it.");openLobby(lobby,b.revision);
-        if(operation==="start")return {id,matchId:await startPrivateMatch(c,lobby,lobby.configuration.lifecyclePolicy??null)};
+        if(operation==="start")return {id,matchId:generalizedLobby(lobby)?await startGeneralizedPrivateMatch(c,lobby,config.privateModelLimits):await startPrivateMatch(c,lobby,lobby.configuration.lifecyclePolicy??null)};
         await c.query("UPDATE kd.match_invitation SET status='cancelled',responded_at=clock_timestamp() WHERE lobby_id=$1 AND status='pending'",[id]);
         await c.query("UPDATE kd.match_lobby SET status='cancelled',revision=revision+1,updated_at=clock_timestamp() WHERE id=$1",[id]);return {id};
       });
@@ -200,6 +235,7 @@ export function multiplayerRoutes(app:FastifyInstance,pool:DB,config:BackendConf
     return read(async c=>{
       const row=await networkMember(c,id,a.id);if(row.revision!==b.revision)reject(409,"stale_match","Resynchronize before previewing a placement.");
       if(row.status==="finished")reject(409,"match_finished","This private match is complete.");
+      if(row.engine_family===GENERALIZED_FAMILY)return {matchId:id,revision:row.revision,card:b.card,destinations:executionLegalPlays(row.state,row.participant_id).filter(p=>p.card===b.card).map(p=>({row:p.row,col:p.col}))};
       if(row.state.phase!=="playing"||row.state.active!==row.seat||!row.state.players[row.seat].hand.includes(b.card))reject(400,"illegal_action","Choose a card from your own hand during your turn.");
       const key=`${row.participant_id}:${id}:${row.revision}:${b.card}:options`,cached=previews.get(key);if(cached)return cached;
       const pack=await contentVersion(c,row.version_id);return previews.put(key,{matchId:id,revision:row.revision,card:b.card,destinations:placementDestinations(row.state,libraryOf(pack),row.seat,b.card)});
@@ -209,7 +245,9 @@ export function multiplayerRoutes(app:FastifyInstance,pool:DB,config:BackendConf
     const a=await actor(req),id=uuid.parse(req.params.id),input=z.object({revision:z.number().int().nonnegative(),action:z.unknown()}).strict().parse(req.body);
     await rateLimit(pool,"network-preview:"+keyed(a.id,config),120,60);
     return read(async c=>{
-      const row=await networkMember(c,id,a.id),action=classicActionInputFor(row.state.config.openingHand).parse(input.action);
+      const row=await networkMember(c,id,a.id);
+      if(row.engine_family===GENERALIZED_FAMILY)reject(400,"preview_unavailable","The generalized tactical consequence preview is not implemented. Its own-hand legal destinations remain available.");
+      const action=classicActionInputFor(row.state.config.openingHand).parse(input.action);
       if(row.revision!==input.revision)reject(409,"stale_match","Resynchronize before previewing a placement.");
       if(row.status==="finished")reject(409,"match_finished","This private match is complete.");
       if(action.type!=="play")reject(400,"preview_play_only","Select a legal placement for a preview.");

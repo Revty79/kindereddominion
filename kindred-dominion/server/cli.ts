@@ -9,7 +9,7 @@ import {database,target,transaction} from "./db";
 import {applyMigrations,migrationStatus} from "./migrations";
 import {seedRepository,publishContent} from "./catalog";
 import {keyed,token,passwordHash,digest} from "./security";
-import {validateRecord} from "../src/replay/record";
+import {validateStoredMatchReplay} from "./replay-integrity";
 import {validateWorkspace} from "../src/content/transfer";
 import {issueLocalRecovery} from "./identity";
 import {reconcileEconomy} from "./economy-assets";
@@ -70,7 +70,7 @@ try{
     if(receipt.migrations&&JSON.stringify((await restored.query("SELECT name,sha256 FROM kd.migration_checksum ORDER BY name")).rows)!==JSON.stringify(receipt.migrations))throw Error("Restored migration checksum ledger differs from the backup receipt");
     for(const row of (await restored.query("SELECT pack,digest FROM kd.content_version")).rows)if(digest(row.pack)!==row.digest)throw Error("Restored content checksum mismatch");
     await restored.query("SELECT p.id FROM kd.player p JOIN kd.inventory i ON p.id=i.player_id JOIN kd.edition e ON e.id=i.edition_id LIMIT 1");
-    for(const row of (await restored.query("SELECT record FROM kd.match")).rows)validateRecord(row.record);
+    for(const row of (await restored.query("SELECT id,record FROM kd.match")).rows)await validateStoredMatchReplay(restored,row);
     for(const row of (await restored.query("SELECT workspace FROM kd.studio_workspace")).rows)validateWorkspace(row.workspace);
     const mismatch=await restored.query(`SELECT i.player_id FROM kd.inventory i LEFT JOIN (SELECT a.player_id,e.edition_id,sum(e.delta) AS balance FROM kd.inventory_entry e JOIN kd.acquisition a ON a.id=e.acquisition_id GROUP BY a.player_id,e.edition_id) l ON l.player_id=i.player_id AND l.edition_id=i.edition_id WHERE i.quantity<>coalesce(l.balance,0)`);
     if(mismatch.rowCount)throw Error("Restored inventory ledger does not reconcile");

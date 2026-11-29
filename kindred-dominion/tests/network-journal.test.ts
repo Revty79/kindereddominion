@@ -4,6 +4,17 @@ const owner="c8ed85c4-9940-4ed2-8667-5e1babd36b03",other="cb77e7db-fc23-48bc-a8b
 const view={id:match,configuration:{openingHand:7}},command={schema:1 as const,participantId:participant,requestId:"operation-one",expectedRevision:3,action:{type:"mulligan",cards:["hand-a","hand-b","hand-c","hand-d","hand-e","hand-f","hand-g"]}};
 const memory=()=>{const map=new Map<string,string>();return {map,getItem:(k:string)=>map.get(k)??null,setItem:(k:string,v:string)=>{map.set(k,v);},removeItem:(k:string)=>{map.delete(k);}};};
 describe("durable private command uncertainty",()=>{
+  it("retains generalized coordinates, stable actor and family through the same recovery lock without changing Classic records",()=>{
+    const storage=memory(),large={...command,action:{type:"play",card:"opaque-owned-instance",row:29,col:23}},record=persistNetworkCommand(storage,owner,{...view,family:"generalized-private-v1"},large);
+    expect(record).toMatchObject({schema:2,family:"generalized-private-v1",command:large});expect(readNetworkJournal(storage,owner,match)).toMatchObject({kind:"pending",record});
+    expect(()=>persistNetworkCommand(storage,owner,view,large)).toThrow();expect(acknowledgeNetworkCommand(storage,record)).toBe(true);
+    const old=persistNetworkCommand(storage,owner,view,command);expect(old.schema).toBe(1);expect(old).not.toHaveProperty("family");
+  });
+  it("preserves unknown family records and prevents generalized use of external Classic forfeit",()=>{
+    const storage=memory(),key=networkJournalKey(owner,match),raw=JSON.stringify({...persistNetworkCommand(storage,owner,{...view,family:"generalized-private-v1"},command),family:"unknown-engine"});storage.setItem(key,raw);
+    expect(readNetworkJournal(storage,owner,match)).toMatchObject({kind:"unreadable",raw});expect(()=>persistNetworkCommand(storage,owner,{...view,family:"generalized-private-v1"},command)).toThrow();expect(storage.getItem(key)).toBe(raw);
+    const fresh=memory();expect(()=>persistNetworkCommand(fresh,owner,{...view,family:"generalized-private-v1"},{...command,action:{type:"forfeit"}})).toThrow();expect(fresh.map.size).toBe(0);
+  });
   it("recovers the exact actor, original revision and seven-card intent after reload without generating a replacement",()=>{
     const storage=memory(),record=persistNetworkCommand(storage,owner,view,command),recovered=readNetworkJournal(storage,owner,match);
     expect(record.phase).toBe("submitted");expect(recovered.kind).toBe("pending");if(recovered.kind!=="pending")throw Error("Missing original command");

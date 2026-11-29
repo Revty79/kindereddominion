@@ -6,7 +6,28 @@ Assignments run sequentially through V1.7Q; V1.8 is not authorized. Implement on
 supplied briefs. Unresolved gameplay, legal and commercial decisions remain open.
 Technical verification, exact-commit CI and hosted owner acceptance are separate.
 
-## Current checkpoint — D–E accepted; F–H social play and lifecycle
+## Current checkpoint — F–H accepted; I–K generalized execution
+
+F–H `34dbfe752478823fa37c71b5f108b858fdff484d` passed
+[exact CI 46219639202](https://github.com/Revty79/kindereddominion/actions/runs/46219639202):
+1,349 units, 474 PostgreSQL cases and all 57 Ubuntu operator cases, candidate
+images, networkless read-only proof and full recovery. Its exact-SHA update gate
+verifies. The paired source restores 158 tables/3,512 rows and all columns;
+ordinary restored accounts resume two saved casual games each, including after
+an actual isolated database restart. All 27 F–H compiled cases pass; accepted `main` and GitHub synchronized at that
+checkpoint. I–K is now active directly in the owner’s IDE checkout at
+`D:/kindereddominion`, branch `codex/v17ik-active`, with the original isolated
+worktree retained as recovery. Five distinct compiled generalized journeys pass:
+4-human teams on 3×5/5×7, 6-human independent play on 5×9, 10-human registration-order
+play on 10×10, and one human/three persistent AI participants. Touch placement,
+opposing capture, exact interrupted-command recovery and real worker restart
+verify. All 27 related original compiled cases, 1,473 units and 45 focused native
+cases pass. The fresh full native suite passes all 487 cases without skips;
+exact CI and committed-source recovery gates remain pending. The engine supports 36 basic founding definitions and rejects the other
+114 with explicit reasons, preserving every Classic definition. No public or hosted
+activation. Untimed casual remains an explicit requirement for later formats.
+
+The following retains the earlier checkpoint histories.
 
 D–E `0a90967e5210f039dbc5803a25a95ba5ba717472` passed
 [exact CI 46210511122](https://github.com/Revty79/kindereddominion/actions/runs/46210511122):
@@ -261,18 +282,21 @@ before A starts. No random rerun is being substituted for correcting the fixture
 | V1.6J.3 | Accepted `5650054`, exact CI 46189393801 and paired committed-source preservation verified | Hosted owner acceptance remains separate |
 | V1.7A | Accepted `39ba309`, CI 46192535126 and paired preservation verified | Private foundations only; owner gameplay decisions remain open |
 | V1.7B–C | Accepted `f9315c3`; CI 46202806235 and exact-source preservation verified | Hosted owner acceptance remains separate |
-| V1.7D–E | Private backend and eight PostgreSQL cases pass; browser integration active | Full native/browser/security regression, preservation, commit and exact CI |
-| V1.7F–H | Brief saved; queued | Validated D–E checkpoint |
-| V1.7I–K | Brief saved; queued | Validated F–H checkpoint |
+| V1.7D–E | Accepted `0a90967`; exact CI 46210511122 and paired source/data preservation verified | Private Classic remains guarded; hosted deployment is separate |
+| V1.7F–H | Accepted `34dbfe7`; exact CI 46219639202, compiled casual/timed journeys and cold PostgreSQL preservation verified | Continue authorized work; public activation remains disabled |
+| V1.7I–K | Active in the existing IDE checkout: pure executor, authenticated services and browser controls implemented; 41 focused native cases pass | Compiled multi-account browser acceptance, full regression, preservation and exact CI |
 | V1.7L | Brief saved; queued | Validated I–K checkpoint |
 | V1.7M–O | Brief saved; queued | Validated L checkpoint |
 | V1.7P–Q | Brief saved; queued | Prior validated assignment; stop after Q for owner acceptance |
 
 ## Preservation and owner decisions
 
-No homeserver/hosted TEST access, normal DEV mutation, unrelated service changes,
-live payments, official tester collectible issuance, public matchmaking, ranked
-activation or unapproved ruleset publication is authorized by this ledger.
+The [standing autonomous authorization](briefs/STANDING-AUTONOMOUS-DEVELOPMENT-AUTHORIZATION.md)
+permits continued source changes, appropriate development migrations, tests,
+validated commits/pushes and release preparation through Q without intermediate
+owner acceptance. Current database rehearsals remain isolated. Hosted deployment,
+public activation, live payments, official tester collectibles and unrelated
+service changes remain outside these assignments.
 Keep original Classic Duel, all founding identities/artwork, accounts, inventories,
 saved decks, history, private workspaces, published configuration, edition issuance,
 recognition and approved founding free acquisition paths intact. Commercial legal

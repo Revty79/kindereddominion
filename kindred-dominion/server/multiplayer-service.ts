@@ -4,7 +4,7 @@ import type {PoolClient} from "pg";
 import type {Actor} from "./auth";
 import {profile} from "./auth";
 import {digest} from "./security";
-import {reject} from "./errors";
+import {ApiError,reject} from "./errors";
 import {contentVersion} from "./catalog";
 import {privateRuleset,checkedPrivateDeck,samePrivateConfig} from "./multiplayer-rules";
 import {libraryOf} from "../src/content/validation";
@@ -22,6 +22,10 @@ import {blockedPlayers} from "./player-relationships";
 export {blockedPlayers} from "./player-relationships";
 import {initializeLifecycle,afterLifecycleAction,lifecycleView,processLockedDeadline,terminatePrivateMatch} from "./network-lifecycle";
 import {untimedPrivateLifecyclePolicy,privateResultEligibility,type PrivateLifecyclePolicy} from "../src/multiplayer/lifecycle-policy";
+import {GENERALIZED_FAMILY,GENERALIZED_ENGINE} from "../src/multiplayer/execution-policy";
+import {generalizedNetworkView} from "./generalized-view";
+import {generalizedLobby,executeGeneralizedCommand} from "./generalized-service";
+import {executionSignature} from "../src/multiplayer/replay-v1";
 
 /** Account-scoped durable mutation receipts; no gameplay or acquisition authority. */
 export async function networkOperation(c:PoolClient,actorId:string,requestId:string,operation:string,intent:unknown,run:()=>Promise<Record<string,unknown>>){
@@ -50,7 +54,9 @@ export async function lobbyView(c:PoolClient,lobby:any,playerId:string){
   return {schema:1,id:lobby.id,revision:lobby.revision,status:lobby.status,matchId:lobby.match_id,capacity:lobby.capacity,
     isHost:lobby.host_id===playerId,participantId:self.id,rulesetRef:rules.ref,rulesetName:rules.rule.name,
     configuration:rules.rule.config,construction:rules.rule.construction??null,assignment:lobby.configuration.assignment,lifecyclePolicy:lobby.configuration.lifecyclePolicy??null,
-    classification:"private-development",public:false,teamsSupported:false,
+    classification:"private-development",public:false,teamsSupported:generalizedLobby(lobby),
+    ...(generalizedLobby(lobby)?{family:GENERALIZED_FAMILY,privateExecution:lobby.configuration.privateExecution,
+      teams:(await c.query("SELECT id,label FROM kd.match_team WHERE lobby_id=$1 ORDER BY id",[lobby.id])).rows}:{}),
     participants:rows.map(p=>({id:p.id,seat:p.seat,registrationOrder:p.registration_order,controller:p.controller,teamId:p.team_id,
       displayName:p.display_name??"Computer",ready:p.ready,
       ...(p.id===self.id?{deck:p.ready_snapshot?{id:p.deck_id,revision:p.ready_snapshot.deckRevision,name:p.ready_snapshot.name,count:p.ready_snapshot.cards.length}:null}:{})})),
@@ -62,10 +68,11 @@ export async function networkMember(c:PoolClient,id:string,playerId:string,lock=
     FROM kd.match m JOIN kd.match_participant p ON p.match_id=m.id JOIN kd.network_match n ON n.match_id=m.id
     WHERE m.id=$1 AND p.player_id=$2 AND p.controller='human' AND m.opponent_type='participants' ${lock?"FOR UPDATE OF m":""}`,[id,playerId])).rows[0];
   if(!row)reject(404,"match_missing","Private match was not found.");
-  if(row.engine_family!=="classic-v1"||![0,1].includes(row.seat))reject(409,"unsupported_match","This execution family is unavailable at this checkpoint.");
+  if(!(row.engine_family==="classic-v1"&&[0,1].includes(row.seat))&&!(row.engine_family===GENERALIZED_FAMILY&&row.engine_version===GENERALIZED_ENGINE))reject(409,"unsupported_match","This execution family is unavailable at this checkpoint.");
   return row;
 }
 export async function networkView(c:PoolClient,row:any,includeContent=true){
+  if(row.engine_family===GENERALIZED_FAMILY)return generalizedNetworkView(c,row,includeContent);
   const pack=await contentVersion(c,row.version_id),members=(await c.query("SELECT m.id,m.seat,m.controller,m.team_id,m.presentation,p.display_name FROM kd.match_participant m LEFT JOIN kd.player p ON p.id=m.player_id WHERE m.match_id=$1 ORDER BY m.seat",[row.id])).rows;
   const self=members.find(p=>p.id===row.participant_id),opponent=members.find(p=>p.id!==row.participant_id);
   if(!self||!opponent||members.length!==2)reject(409,"invalid_roster","The accepted Classic roster is unavailable.");
@@ -104,7 +111,8 @@ export async function startPrivateMatch(c:PoolClient,lobby:any,policy:PrivateLif
   const checked:Awaited<ReturnType<typeof checkedPrivateDeck>>[]=[];
   for(const member of members){
     const account=accounts.find(p=>p.id===member.player_id)!;
-    checked.push(await checkedPrivateDeck(c,profile(account),member.deck_id,member.ready_snapshot.deckRevision,rules,true));
+    try{checked.push(await checkedPrivateDeck(c,profile(account),member.deck_id,member.ready_snapshot.deckRevision,rules,true));}
+    catch(error){if(!(error instanceof ApiError)||member.player_id===lobby.host_id)throw error;reject(error.status,error.code,"A participant must review its compatible owned deck again. Private deck details are visible only to its owner.");}
   }
   if(!samePrivateConfig(checked[0].config,checked[1].config))reject(400,"unequal_classic_decks","This Classic engine requires equal deck sizes and identical match settings. Review both formations.");
   const config=checked[0].config,decks:[string[],string[]]=[checked[0].deck.cards,checked[1].deck.cards],library=libraryOf(rules.pack),
@@ -136,15 +144,19 @@ export async function acceptNetworkCommand(c:PoolClient,row:any,input:{schema:1;
   if(!system&&input.requestId.startsWith("policy:"))reject(400,"reserved_request_id","This command identifier is reserved for explicit server policy events.");
   // Receipts precede action parsing/execution, so an accepted exact command can
   // always recover after restart or completion without being executed again.
-  const fingerprint=digest(input);
+  const fingerprint=row.engine_family===GENERALIZED_FAMILY?await executionSignature(input):digest(input);
   const prior=(await c.query("SELECT * FROM kd.match_request WHERE match_id=$1 AND request_id=$2",[row.id,input.requestId])).rows[0];
   if(prior){
     if(prior.participant_id!==row.participant_id||prior.fingerprint!==fingerprint)reject(409,"request_id_conflict","This command identifier already belongs to different intent.");
     return {...await networkView(c,row),ack:{requestId:input.requestId,acceptedRevision:prior.revision,replayed:true}};
   }
-  if(!system&&await processLockedDeadline(c,row,executeSystemPass))return {commandRejected:{code:"stale_match",message:"An authoritative private deadline advanced the match. Review the saved state."}};
+  if(row.engine_family!==GENERALIZED_FAMILY&&!system&&await processLockedDeadline(c,row,executeSystemPass))return {commandRejected:{code:"stale_match",message:"An authoritative private deadline advanced the match. Review the saved state."}};
   if(row.revision!==input.expectedRevision)reject(409,"stale_match","The match advanced. Resynchronize before choosing a new command.");
   if(row.status==="finished")reject(409,"match_finished","This match is complete.");
+  if(row.engine_family===GENERALIZED_FAMILY){
+    const updated=await executeGeneralizedCommand(c,row,input,fingerprint);
+    return {...await networkView(c,updated),ack:{requestId:input.requestId,acceptedRevision:updated.revision,replayed:false}};
+  }
   if((input.action as any)?.type==="forfeit"){
     z.object({type:z.literal("forfeit")}).strict().parse(input.action);
     if(!await terminatePrivateMatch(c,row,"forfeit",row.participant_id,{kind:"participant",id:row.participant_id},"participant-forfeit:"+input.requestId))

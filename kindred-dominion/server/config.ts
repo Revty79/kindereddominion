@@ -37,6 +37,11 @@ export function readConfig() {
   const commerceMode=env.COMMERCE_MODE??"disabled";if(!["disabled","simulation","stripe_sandbox"].includes(commerceMode)||environment==="prod"&&commerceMode!=="disabled")throw Error("Commercial mode must be disabled in production; live payments are not supported.");
   return {environment,host,port,database,user,password:required("PGPASSWORD"),sessionSecret,origin,secure,registration,economyEnabled,commerceMode,stripe:stripeSettings(env),
     localTestingAcquisition,testingPackCards,privateMultiplayer,
+    // Configurable admission guards; increasing them does not establish playable capacity.
+    privateModelLimits:{maxModelBytes:integer("PRIVATE_MULTIPLAYER_MODEL_BYTES",200000,1024,16000000),
+      maxParticipants:integer("PRIVATE_MULTIPLAYER_MAX_PARTICIPANTS",10,2,1000000),maxTeams:integer("PRIVATE_MULTIPLAYER_MAX_TEAMS",10,0,1000000),
+      maxBoardCells:integer("PRIVATE_MULTIPLAYER_BOARD_CELLS",100,2,1000000),maxDeckSize:integer("PRIVATE_MULTIPLAYER_DECK_SIZE",250,1,1000000),
+      maxTotalCards:integer("PRIVATE_MULTIPLAYER_TOTAL_CARDS",2500,2,1000000)},
     privateLifecycle:privateLifecyclePolicy({turnSeconds:integer("PRIVATE_MATCH_TURN_SECONDS",300,5,86400),openingSeconds:integer("PRIVATE_MATCH_OPENING_SECONDS",300,5,86400),reconnectSeconds:integer("PRIVATE_MATCH_RECONNECT_SECONDS",120,5,86400),abandonSeconds:integer("PRIVATE_MATCH_ABANDON_SECONDS",600,5,86400)}),
     deckCapacity:integer("DECK_STORAGE_CARD_BUDGET",250,1,1000000),
     sessionHours:integer("SESSION_HOURS",168,1,720),registrationLimit:integer("REGISTRATION_PER_HOUR",10,1,100),apiHost:env.API_HOST??"127.0.0.1",apiPort:integer("API_PORT",3001,1,65535),

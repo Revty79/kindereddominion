@@ -51,6 +51,7 @@ import {multiplayerRoutes} from "./multiplayer-routes";
 import {socialRoutes} from "./social-routes";
 import {matchmakingRoutes,startPrivateQueueMaintenance} from "./matchmaking";
 import {advancePrivateClock,startPrivateLifecycleMaintenance} from "./network-lifecycle";
+import {startPrivateComputerMaintenance} from "./generalized-ai";
 import {executeSystemPass} from "./multiplayer-service";
 export async function createApi(config:BackendConfig,suppliedPool?:DB){
   registerLimitedPublication();registerLimitedRewards();registerShopPublication();registerShopRewards();registerTradingPublication();registerCommercePublication();registerStarters();
@@ -90,12 +91,12 @@ export async function createApi(config:BackendConfig,suppliedPool?:DB){
   let stopMaintenance:undefined|(()=>Promise<void>);
   let stopCommerce:undefined|(()=>Promise<void>);
   let stopReleases:undefined|(()=>Promise<void>);
-  let stopPrivateLifecycle:undefined|(()=>Promise<void>),stopPrivateQueue:undefined|(()=>Promise<void>);
+  let stopPrivateLifecycle:undefined|(()=>Promise<void>),stopPrivateQueue:undefined|(()=>Promise<void>),stopPrivateComputer:undefined|(()=>Promise<void>);
   if(!suppliedPool&&config.economyEnabled)app.addHook("onReady",async()=>{stopMaintenance=startTradingMaintenance(pool);});
   if(!suppliedPool&&config.economyEnabled&&config.commerceMode!=="disabled")app.addHook("onReady",async()=>{stopCommerce=startCommerceMaintenance(pool,config);});
   if(!suppliedPool&&config.environment!=="prod")app.addHook("onReady",async()=>{stopReleases=startReleaseMaintenance(pool,config);});
   if(!suppliedPool&&config.privateMultiplayer)app.addHook("onReady",async()=>{
-    await advancePrivateClock(pool,true);stopPrivateLifecycle=startPrivateLifecycleMaintenance(pool,executeSystemPass);stopPrivateQueue=startPrivateQueueMaintenance(pool);
+    await advancePrivateClock(pool,true);stopPrivateLifecycle=startPrivateLifecycleMaintenance(pool,executeSystemPass);stopPrivateQueue=startPrivateQueueMaintenance(pool);stopPrivateComputer=startPrivateComputerMaintenance(pool);
   });
-  app.addHook("onClose",async()=>{await stopMaintenance?.();await stopCommerce?.();await stopReleases?.();await stopPrivateLifecycle?.();await stopPrivateQueue?.();if(!suppliedPool)await pool.end();});return app;
+  app.addHook("onClose",async()=>{await stopMaintenance?.();await stopCommerce?.();await stopReleases?.();await stopPrivateLifecycle?.();await stopPrivateQueue?.();await stopPrivateComputer?.();if(!suppliedPool)await pool.end();});return app;
 }

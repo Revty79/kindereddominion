@@ -44,7 +44,7 @@ export const constructionBounds=(p:DeckConstruction)=>p.size.kind==="exact"?{min
 export const constructionLabel=(p:DeckConstruction)=>{const b=constructionBounds(p);return b.minimum===b.maximum?String(b.minimum):`${b.minimum}–${b.maximum}`;};
 
 /** One pure validator for player/Studio/AI/laboratory/match adapters. No ownership mutation. */
-export function constructionIssues(cards:readonly string[],library:CardLibrary,config:GameConfig,policy:DeckConstruction,
+export function constructionIssues(cards:readonly string[],library:CardLibrary,config:Pick<GameConfig,"mode"|"collection">,policy:DeckConstruction,
   eligibility:Pick<EligibilityCatalog,"collections"|"rarities">={collections:[],rarities:{}},owned?:ReadonlyMap<string,number>):string[]{
   const parsed=constructionSchema.safeParse(policy);if(!parsed.success)return parsed.error.issues.map(i=>i.message);
   const p=parsed.data,b=constructionBounds(p),errors:string[]=[];
