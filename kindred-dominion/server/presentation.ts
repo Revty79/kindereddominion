@@ -12,7 +12,7 @@ export async function readPresentation(db:any,playerId:string){const row=(await 
 export async function readRecent(db:any,matchId:string,playerId:string,expectedRevision?:number):Promise<RecentMoves>{
  // One statement observes ownership, current revision and its public history
  // from the same MVCC snapshot while another action may be committing.
- const row=(await db.query("SELECT m.revision,h.history FROM kd.match m LEFT JOIN kd.match_recent_presentation h ON h.match_id=m.id AND h.revision=m.revision WHERE m.id=$1 AND m.player_id=$2",[matchId,playerId])).rows[0];
+ const row=(await db.query("SELECT m.revision,h.history FROM kd.match m LEFT JOIN kd.match_recent_presentation h ON h.match_id=m.id AND h.revision=m.revision WHERE m.id=$1 AND m.player_id=$2 AND m.opponent_type='computer'",[matchId,playerId])).rows[0];
  if(!row)reject(404,"match_missing","Match was not found.");const revision=row.revision,value=row.history;
  if(expectedRevision!==undefined&&expectedRevision!==revision)reject(409,"stale_match","The match changed. Return to the current battlefield before inspecting the latest move.");
  return value?.schema===1&&value.matchId===matchId&&value.revision===revision&&Array.isArray(value.moves)?value:{schema:1,matchId,revision,moves:[]};

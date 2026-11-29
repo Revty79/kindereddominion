@@ -6,7 +6,40 @@ Assignments run sequentially through V1.7Q; V1.8 is not authorized. Implement on
 supplied briefs. Unresolved gameplay, legal and commercial decisions remain open.
 Technical verification, exact-commit CI and hosted owner acceptance are separate.
 
-## Current checkpoint — A accepted; B–C integration validation
+## Current checkpoint — B–C accepted; D–E private networking implementation
+
+B–C is accepted at `f9315c307eb9308ae1ba97a8e83b9d9d73af45e9` after
+[exact CI 46202806235](https://github.com/Revty79/kindereddominion/actions/runs/46202806235):
+1,339 unit tests, 442 PostgreSQL tests, all 57 Ubuntu operator tests, candidate
+builds, networkless validation and the complete host recovery rehearsal pass.
+The update verifier accepts that exact revision with no host connection. Its
+paired committed-source restoration preserves all 140 tables/15,245 rows,
+22 ruleset-bound decks, a stored 250-card deck and three pinned matches; source
+is unchanged. The separate A upgrade receipt retains runtime artwork/master and
+release coverage. Main is synchronized and clean at the accepted revision.
+
+D–E continues in `D:/kindereddominion-v17de-networking`. The guarded private Classic
+backend and all production browser targets compile. Ten native PostgreSQL cases
+and a focused artwork privacy/retirement case pass against registered disposable
+targets: invitations/blocks/expiry, roster locking,
+participant-specific hands, legacy-route denial, actor and payload validation,
+concurrent commands, exact retry recovery after API restart, genuine completion,
+deterministic replay and no unrelated business mutations. The new schema-37
+migration was applied only to registered disposable targets. Three distinct
+compiled browser cases pass: independent desktop/touch gameplay to completion,
+lost committed response/restart/refresh/tab recovery and storage/offline/session
+guards. Original placement (10 cases) and Deck Builder (two cases) pass; all 1,344
+unit cases pass. The A backup upgrades to schema 37 with all 140 original tables,
+2,366 rows and six runtime/master pairs preserved, original source unchanged.
+The fresh complete PostgreSQL suite passes all 453 cases in 41 files, including
+all 11 new networking cases, with no skips. Four original compiled cosmetic cases
+also pass, making 19 distinct compiled cases. Operators pass 55 with two Windows
+skips. Builds/types and staged-source isolation pass (1,528 tracked files, 590
+build files, zero private matches). Committed-source backup and exact CI remain
+pending; D–E remains ineligible for hosted updates. Hosted multiplayer,
+public/ranked activation, rewards and larger execution remain disabled.
+
+The earlier phase notes below retain their original verification history.
 
 A `39ba309a159c8cd605181aa05557d6141882cdb8` passed
 [exact Ubuntu CI 46192535126](https://github.com/Revty79/kindereddominion/actions/runs/46192535126):
@@ -202,8 +235,8 @@ before A starts. No random rerun is being substituted for correcting the fixture
 | V1.6J.2 | Implemented, committed, exact-commit CI and J.3 integration verified; reuse Publication Center | Hosted owner acceptance remains separate |
 | V1.6J.3 | Accepted `5650054`, exact CI 46189393801 and paired committed-source preservation verified | Hosted owner acceptance remains separate |
 | V1.7A | Accepted `39ba309`, CI 46192535126 and paired preservation verified | Private foundations only; owner gameplay decisions remain open |
-| V1.7B–C | Brief saved; implementation and integrated validation active | Final full validation, preservation, commit and exact CI |
-| V1.7D–E | Brief saved; queued | Validated B–C checkpoint |
+| V1.7B–C | Accepted `f9315c3`; CI 46202806235 and exact-source preservation verified | Hosted owner acceptance remains separate |
+| V1.7D–E | Private backend and eight PostgreSQL cases pass; browser integration active | Full native/browser/security regression, preservation, commit and exact CI |
 | V1.7F–H | Brief saved; queued | Validated D–E checkpoint |
 | V1.7I–K | Brief saved; queued | Validated F–H checkpoint |
 | V1.7L | Brief saved; queued | Validated I–K checkpoint |

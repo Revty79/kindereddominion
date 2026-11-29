@@ -1,13 +1,12 @@
 /** Private, non-executable model. Not an engine version, published ruleset or API DTO. */
 import {z} from "zod";
+import {stableId as id,participantId,teamId} from "./identifiers";
+import type {ParticipantId} from "./identifiers";
+export {participantId,teamId} from "./identifiers";
+export type {ParticipantId,TeamId} from "./identifiers";
 
-const id = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._:-]*$/);
 const natural = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
 const positive = natural.positive();
-export const participantId = id.brand<"ParticipantId">();
-export const teamId = id.brand<"TeamId">();
-export type ParticipantId = z.infer<typeof participantId>;
-export type TeamId = z.infer<typeof teamId>;
 const reference = z.object({id, revision:positive}).strict();
 const position = z.object({row:natural, col:natural}).strict();
 const territory = z.discriminatedUnion("kind", [

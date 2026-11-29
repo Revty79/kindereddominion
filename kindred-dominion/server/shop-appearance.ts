@@ -11,6 +11,7 @@ import {shopSchema,type Cosmetic} from "./shop-rules";
 import {portable} from "./economy-rules";
 import {checkedArtwork} from "./shop-publication";
 import {reject} from "./errors";
+import {networkAppearanceAccess} from "./multiplayer-appearance";
 import {shopState} from "./shop-catalog";
 import {commercialRestrictedCosmetics} from "./commerce-holds";
 
@@ -40,6 +41,6 @@ export function cosmeticRoutes(app:FastifyInstance,pool:DB,config:BackendConfig,
  app.get<{Params:{id:string;revision:string}}>("/api/appearances/:id/:revision",async(req,reply)=>{
   const actor=await auth.actor(req),id=portable.parse(req.params.id),revision=z.string().regex(/^[a-z0-9][a-z0-9_-]{0,127}$/).parse(req.params.revision),owned=await ownedCosmeticViews(pool,actor.id),current=owned.some(item=>!item.revoked&&!item.restricted&&item.asset?.id===id&&item.asset?.revision===revision);
   const historical=current?false:!!(await pool.query("SELECT 1 FROM kd.match m JOIN (SELECT match_id,cosmetics FROM kd.match_shop_context UNION ALL SELECT match_id,presentation AS cosmetics FROM kd.match_cosmetic_presentation) x ON x.match_id=m.id CROSS JOIN LATERAL jsonb_each(x.cosmetics) c WHERE m.player_id=$1 AND c.value->'asset'->>'id'=$2 AND c.value->'asset'->>'revision'=$3 LIMIT 1",[actor.id,id,revision])).rowCount;
-  if(!current&&!historical)reject(404,"appearance_missing","This account's current or archived appearance was not found.");const account=(await pool.query("SELECT sandbox FROM kd.economy_account WHERE player_id=$1",[actor.id])).rows[0],value=await checkedArtwork(config,{id,revision},!!account?.sandbox&&config.environment!=="prod",pool);reply.header("Content-Security-Policy","default-src 'none'; sandbox").type(value.asset.mime);return reply.send(value.bytes);
+  if(!current&&!historical&&!await networkAppearanceAccess(pool,actor.id,id,revision))reject(404,"appearance_missing","This account's current or archived appearance was not found.");const account=(await pool.query("SELECT sandbox FROM kd.economy_account WHERE player_id=$1",[actor.id])).rows[0],value=await checkedArtwork(config,{id,revision},!!account?.sandbox&&config.environment!=="prod",pool);reply.header("Content-Security-Policy","default-src 'none'; sandbox").type(value.asset.mime);return reply.send(value.bytes);
  });
 }

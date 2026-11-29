@@ -47,6 +47,7 @@ import {inventoryTransaction} from "./inventory";
 import {presentationRoutes} from "./presentation";
 import {storeAdministration} from "./store-administration";
 import {cosmeticGalleryRoutes} from "./cosmetic-gallery";
+import {multiplayerRoutes} from "./multiplayer-routes";
 export async function createApi(config:BackendConfig,suppliedPool?:DB){
   registerLimitedPublication();registerLimitedRewards();registerShopPublication();registerShopRewards();registerTradingPublication();registerCommercePublication();registerStarters();
   const pool=suppliedPool??database(config),app=Fastify({logger:false,bodyLimit:256*1024,trustProxy:false,requestTimeout:30000,connectionTimeout:10000});
@@ -73,6 +74,7 @@ export async function createApi(config:BackendConfig,suppliedPool?:DB){
   if(["test","prod"].includes(config.environment)&&!root)throw Error("Hosted backend requires the protected control application build.");
   const auth=authentication(app,pool,config,!!root);setupRoutes(app,pool,config,auth);controlRoutes(app,auth,root);administrationRoutes(app,pool,config,auth);configurationRoutes(app,pool,config,auth);economyRoutes(app,pool,config,auth);shopRoutes(app,pool,config,auth);cosmeticRoutes(app,pool,config,auth);cosmeticGalleryRoutes(app,pool,config,auth);tradingInventoryRoutes(app,pool,config,auth);tradingCollectibleRoutes(app,pool,config,auth);tradeRoutes(app,pool,config,auth);tradingHallRoutes(app,pool,config,auth);identityRoutes(app,pool,config,auth);acquisitionRoutes(app,pool,config,auth);playerRoutes(app,pool,auth,config);matchRoutes(app,pool,auth,config);studioRoutes(app,pool,auth);
   notificationRoutes(app,pool,auth);
+  multiplayerRoutes(app,pool,config,auth);
   presentationRoutes(app,pool,auth,config);
   learningRoutes(app,pool,auth,config);
   authoringRoutes(app,pool,config,auth);runtimePublicationRoutes(app,pool,config,auth);publicationCenterRoutes(app,pool,config,auth);

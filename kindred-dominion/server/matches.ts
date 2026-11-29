@@ -28,18 +28,14 @@ import {digest,keyed,rateLimit} from "./security";
 import {reject} from "./errors";
 import type {BackendConfig} from "./config";
 import {enrollEconomyMatch,settleMatchReward} from "./economy";
-const actionInputFor=(openingHand:number)=>z.discriminatedUnion("type",[
-  z.object({type:z.literal("play"),card:z.string().min(1).max(80),row:z.number().int().min(0).max(19),col:z.number().int().min(0).max(19)}).strict(),
-  z.object({type:z.literal("mulligan"),cards:z.array(z.string().max(80)).max(openingHand)}).strict(),
-  z.object({type:z.literal("pass")}).strict(),z.object({type:z.literal("surrender")}).strict(),
-]);
+import {matchActionInputFor as actionInputFor} from "./match-input";
 // Never return GameState/MatchRecord, seed/RNG, hidden instance IDs, raw events,
 // activation/history blobs, private decks or full-state signatures to a player.
 export const publicMatch=battleView;
 export function matchRoutes(app:FastifyInstance,pool:DB,auth:Authentication,serverConfig:BackendConfig){
   const previews=new PreviewCache();
   const opponents=(pack:ContentPack,config:GameState["config"],construction?:DeckConstruction,membership?:Pick<EligibilityCatalog,"collections"|"rarities">)=>pack.decks.filter(deck=>validateDeck(deck.cards,libraryOf(pack),config).length===0&&rulesetDeckIssues(deck.cards,libraryOf(pack),config,construction,membership).length===0);
-  async function own(db:any,id:string,playerId:string,lock=false){const {rows:[r]}=await db.query(`SELECT * FROM kd.match WHERE id=$1 AND player_id=$2 ${lock?"FOR UPDATE":""}`,[id,playerId]);if(!r)reject(404,"match_missing","Match was not found.");return decorateMatch(db,r);}
+  async function own(db:any,id:string,playerId:string,lock=false){const {rows:[r]}=await db.query(`SELECT * FROM kd.match WHERE id=$1 AND player_id=$2 AND opponent_type='computer' ${lock?"FOR UPDATE":""}`,[id,playerId]);if(!r)reject(404,"match_missing","Match was not found.");return decorateMatch(db,r);}
   async function complete(c:any,row:any,state:GameState){if(state.phase!=="finished")return;
     await settleMatchReward(c,row.id,serverConfig);
     if(row.testing_access)return;
@@ -80,7 +76,7 @@ export function matchRoutes(app:FastifyInstance,pool:DB,auth:Authentication,serv
       await c.query("INSERT INTO kd.match_action(match_id,sequence,request_id,action,signature) VALUES($1,1,'server-initial-mulligan',$2,$3)",[id,ai,record.actions[0].signature]);await captureMatchShop(c,id,actor.id,deck.cards,pack,config,deck.formatId,deck.testingAccess,binding.construction);await enrollEconomyMatch(c,id,serverConfig);if(!deck.testingAccess)await c.query("UPDATE kd.player SET default_deck_id=$2 WHERE id=$1",[actor.id,deck.id]);return publicMatch(await decorateMatch(c,row),pack);
     });
   });
-  app.get("/api/matches",async req=>{const a=await auth.actor(req),{rows}=await pool.query("SELECT id,status,version_id,engine_version,config,revision,result,testing_access,created_at,completed_at FROM kd.match WHERE player_id=$1 ORDER BY created_at DESC LIMIT 200",[a.id]);return {matches:rows};});
+  app.get("/api/matches",async req=>{const a=await auth.actor(req),{rows}=await pool.query("SELECT id,status,version_id,engine_version,config,revision,result,testing_access,created_at,completed_at FROM kd.match WHERE player_id=$1 AND opponent_type='computer' ORDER BY created_at DESC LIMIT 200",[a.id]);return {matches:rows};});
   app.get<{Params:{id:string}}>("/api/matches/:id",async req=>{const a=await auth.actor(req),row=await own(pool,uuid.parse(req.params.id),a.id);return {...publicMatch(row,await contentVersion(pool,row.version_id)),rewardSummary:(await pool.query("SELECT status,reason,evidence FROM kd.match_reward WHERE match_id=$1 AND player_id=$2",[row.id,a.id])).rows[0]??null};});
   app.get<{Params:{id:string}}>("/api/matches/:id/recent-presentation",async req=>{
     const a=await auth.actor(req),query=z.object({revision:z.coerce.number().int().min(0).optional()}).strict().parse(req.query);
