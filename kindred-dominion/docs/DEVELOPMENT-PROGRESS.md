@@ -6,31 +6,38 @@ Assignments run sequentially through V1.7Q; V1.8 is not authorized. Implement on
 supplied briefs. Unresolved gameplay, legal and commercial decisions remain open.
 Technical verification, exact-commit CI and hosted owner acceptance are separate.
 
-## Current checkpoint - M-O accepted; P-Q capacity and final acceptance
+## Current checkpoint - V1.7Q local acceptance complete; roadmap stops here
 
-M-O `f9ab2c2d5575b7d327520b203012769da77444c2` is on main and passes
-[exact CI 46252905095](https://github.com/Revty79/kindereddominion/actions/runs/46252905095):
-1,514 units, 503 PostgreSQL cases and all 58 Ubuntu operator cases. Local Windows
-has two explicit platform skips. Paired source/database archives and an actual
-owned PostgreSQL restart preserve new match/spectator/safety history, original
-runtime master/asset pairs and old pinned matches/replays. L's correction checkpoint
-`d80599cfd4a14e875136952a28d36d98ffbd58eb` and exact CI 46244290569 also pass.
-See the milestone documents for their separate implementation and acceptance limits.
+The approved J.1-J.3 and V1.7A-Q implementation and local acceptance queue is
+complete. The final owner handoff and ignored `.local/v17pq/ci-receipt.json` bind
+the release revision to exact-main CI and read-only updater eligibility. The
+unchanged updater rejects incomplete revisions. Hosted owner acceptance remains
+separate; do not start V1.8.
 
-P-Q is active in the existing IDE, branch `codex/v17pq-capacity-acceptance`.
-Validated configuration/transport work is committed and pushed as `c9db5df`:
-default-off reviewed private TEST opt-in, unchanged hosted HTTPS/session/registration
-safeguards and an optional exact immutable-content response hint. Compiled Classic,
-shared/expanded teams, simultaneous matches and isolated secure TEST recovery pass.
-Capacity instrumentation, larger cohorts, dense Laboratory diagnostics, full
-regression, rich-data preservation and final release gates are still in progress.
-Incomplete P-Q is ineligible for hosted updates. Continue through Q, then stop.
+P-Q passes 1,526 unit cases in 62 files, 505 PostgreSQL cases in 46 files, all
+seven build/type steps, 56 Windows operator cases with two Linux-only skips,
+196 original compiled browser cases across 43 groups and 21 additional
+compiled cases. Five development-only design studies and seven capacity workloads
+with eight completed authenticated matches are separate evidence classes. CI must
+also pass all 58 Ubuntu operator cases and the networkless Docker/PostgreSQL
+rehearsal. See [final validation](V1.7-VALIDATION.md) and [capacity](V1.7-CAPACITY.md).
 
-Untimed casual remains a supported explicit choice. No hosted connection/reset or
-automatic deployment, public/ranked activation, live payments, real PvP rewards or
-ratings, official tester collectible issuance or V1.8 implementation is authorized.
-The standing authorization permits validated local DEV migrations after backup and
-isolated preservation rehearsal, without resetting owner data.
+Verified paired source/data/master restoration covers rich commerce, trading,
+synthetic recognition, runtime publication, rulesets and protected match/safety
+history. Actual owned PostgreSQL cold restart retains all columns in fourteen
+owned databases; independent normal DEV is the fifteenth unchanged check.
+Compiled restored browsers and historic readers pass afterward. The authorized
+normal DEV upgrade from 22 to 41 preserves all original 110 application tables,
+2,463 rows and every original column after verified backup and isolated rehearsal.
+Its active catalog and disabled private-multiplayer setting remain unchanged.
+
+Casual play explicitly supports no time limits or timeouts. Supported private
+TEST requires both opt-in/review flags, HTTPS, secure cookies and closed/invite
+registration. Generalized play accepts 36 basic founding definitions; 114 advanced
+definitions remain rejected pending supported semantics. Private policy fixtures
+are not approved competitive defaults. No hosted connection/reset or automatic
+deployment, public/ranked activation, live payments, real PvP rewards/ratings,
+official tester collectible issuance or tournament implementation occurred.
 
 The following retains the earlier checkpoint histories.
 
@@ -292,7 +299,7 @@ before A starts. No random rerun is being substituted for correcting the fixture
 | V1.7I–K | Accepted `3d73953`; CI 46233208300, 1,473 units, 487 PostgreSQL cases, 32 compiled browser cases and paired cold-restart preservation | Continue authorized L; private policies and unsupported advanced abilities remain explicit |
 | V1.7L | Accepted `d80599c`; exact CI 46244290569: 1,496 units, 498 PostgreSQL cases, 58 Ubuntu operator checks, 27 compiled browser cases and paired source/cold restart preservation | Continue M-O; existing Publication Center and private laboratory reused |
 | V1.7M–O | Accepted `f9ab2c2`; exact CI 46252905095: 1,514 units, 503 PostgreSQL cases, 58 Ubuntu operators, 16 compiled cases and paired cold recovery | Retained compatibility, public-only consented observation, protected reports and isolated provisional rating fixtures |
-| V1.7P–Q | Capacity, fresh installation, rich upgrades, paired restoration and fifteen-database cold verification pass; final broad browser sweep and exact-main CI remain | Complete the release record, then stop at Q for owner acceptance; no V1.8 implementation |
+| V1.7P–Q | Local technical acceptance complete; exact-main CI and updater status bound in final handoff/receipt | Stop at Q for owner acceptance; no V1.8 implementation |
 
 ## Preservation and owner decisions
 

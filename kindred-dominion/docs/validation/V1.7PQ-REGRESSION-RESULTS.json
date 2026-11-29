@@ -1,0 +1,358 @@
+{
+  "schema": 1,
+  "legacyCompiledGroups": [
+    {
+      "group": "fresh-installation",
+      "passed": 7,
+      "skipped": 0,
+      "privateReceiptSha256": "8c701ecf75bc93fc20b408084bdca8a98d05a6559d3468e88e0fb839cf270c45"
+    },
+    {
+      "group": "publication-acceptance",
+      "passed": 7,
+      "skipped": 0,
+      "privateReceiptSha256": "d05419a4ab1d3a88b8e83c5a04ad80414ea2c11c3e55caa12ffd7ce651db544a"
+    },
+    {
+      "group": "publication-center",
+      "passed": 6,
+      "skipped": 0,
+      "privateReceiptSha256": "b2277ec7844148ee97b03cb1de6485f175ab15691c94f3ddc8187572655672e5"
+    },
+    {
+      "group": "publication-promotion",
+      "passed": 3,
+      "skipped": 0,
+      "privateReceiptSha256": "c754cb4975ff6337d867b063b7eaf259a9608228d7ebece14adfbdaaa6a8b597"
+    },
+    {
+      "group": "runtime-publication",
+      "passed": 6,
+      "skipped": 0,
+      "privateReceiptSha256": "f765912191cb951d9dd27ba78073fa0ea6835f3ff572d4f54e6bbf74a0f6c81f"
+    },
+    {
+      "group": "shop-recovery",
+      "passed": 6,
+      "skipped": 0,
+      "privateReceiptSha256": "b1e8f1dcef13bdbbc8ca42d3378bb24d3fe2feb6f9f5935108bdbb790698af03"
+    },
+    {
+      "group": "cosmetics",
+      "passed": 4,
+      "skipped": 0,
+      "privateReceiptSha256": "a0a3c07e69f4646d4110e27b44526e6aaf48336992522132f7efc36e6121e827"
+    },
+    {
+      "group": "trading-experience",
+      "passed": 6,
+      "skipped": 0,
+      "privateReceiptSha256": "89281fbefdcd87304c0f59f1b96571214d61686d396d8e7e56fd7adeb722491a"
+    },
+    {
+      "group": "limited",
+      "passed": 4,
+      "skipped": 0,
+      "privateReceiptSha256": "6d9b6efe3057f9a0417f1df81db9e660c2374fa7522c8a237a1869d00c156777"
+    },
+    {
+      "group": "store-acceptance",
+      "passed": 2,
+      "skipped": 0,
+      "privateReceiptSha256": "ca9375add120737f1175d00b50d5405f18978b7d2e4f8693d141b5849fec9477"
+    },
+    {
+      "group": "studio-authoring",
+      "passed": 11,
+      "skipped": 0,
+      "privateReceiptSha256": "92e994949a2c4ad2d54423fd80527c262f44ab592ff90e639519ea4c1518ded4"
+    },
+    {
+      "group": "studio-laboratory",
+      "passed": 8,
+      "skipped": 1,
+      "privateReceiptSha256": "5e9f9f26ab54af5de564669a142b9516c40d9275abb7189c5567945e3e70288d"
+    },
+    {
+      "group": "experience-nature",
+      "passed": 1,
+      "skipped": 0,
+      "privateReceiptSha256": "79d5b93d36656a54f0e9fe11fcb80130d7e7aa304d835055f28714c5bc430bd1"
+    },
+    {
+      "group": "experience-mythical",
+      "passed": 1,
+      "skipped": 0,
+      "privateReceiptSha256": "7dcd291466f8f9d6df4bae6cfb103b35675b59eb63118815aa218f71531011e4"
+    },
+    {
+      "group": "experience-arcane",
+      "passed": 1,
+      "skipped": 0,
+      "privateReceiptSha256": "ff73ab2979a0ae4cb9fb9d527aa5790fd69a9bd93b26771aaac266dc4896f6cc"
+    },
+    {
+      "group": "experience-undead",
+      "passed": 1,
+      "skipped": 0,
+      "privateReceiptSha256": "9e19c60e2a66b3421ed7bccc50f7d0b81c134a95c69caa7a593507df16e72c5c"
+    },
+    {
+      "group": "experience-constructs",
+      "passed": 1,
+      "skipped": 0,
+      "privateReceiptSha256": "5837f585b56d2e83bb8467189713f934e63de648f5cb39c82ab1d49bc44eb57b"
+    },
+    {
+      "group": "clean-player",
+      "passed": 1,
+      "skipped": 0,
+      "privateReceiptSha256": "e45c93ac0aec2a3382fc4944072b20a3105bcf8b1b34210e7d2c41473416c6cf"
+    },
+    {
+      "group": "deck-builder",
+      "passed": 2,
+      "skipped": 0,
+      "privateReceiptSha256": "2bbc66f7f550953826985853cb4914e614c32130313ac2572abbe642b6e269eb"
+    },
+    {
+      "group": "placement",
+      "passed": 10,
+      "skipped": 0,
+      "privateReceiptSha256": "ce72fde8fef6a647f4159cbd98f7724e6c0c4e8173f399cc5ffc6dcde3b0d3c8"
+    },
+    {
+      "group": "tactical",
+      "passed": 11,
+      "skipped": 0,
+      "privateReceiptSha256": "812d5c101356297e13dc27fb936a764db481b73d93144a201d359e11b07d44ac"
+    },
+    {
+      "group": "resolution",
+      "passed": 13,
+      "skipped": 0,
+      "privateReceiptSha256": "0f139dbef455de15ddfe290fdc5699172a97b0a3a51cc8317f84c239ec8f8f2b"
+    },
+    {
+      "group": "history",
+      "passed": 14,
+      "skipped": 0,
+      "privateReceiptSha256": "2fbdbfb8ceaf0e16197369cf6df0dd857f293aaef40a588488a440710d189be6"
+    },
+    {
+      "group": "viewport",
+      "passed": 4,
+      "skipped": 0,
+      "privateReceiptSha256": "4cd8347ebdb45c51474deefefa38d82c6fe8c42cd529e4b655019393f8f0b8ab"
+    },
+    {
+      "group": "accounts",
+      "passed": 4,
+      "skipped": 0,
+      "privateReceiptSha256": "5d5f9575d3c07a737d2f9f5988a76bcef7ac01c6a1e7f9b66760103ef2d8cf9b"
+    },
+    {
+      "group": "identity",
+      "passed": 2,
+      "skipped": 0,
+      "privateReceiptSha256": "3ccc84998dfcbcb95b70a99f3dfea5379f66ca388782e4333752f7ada52f6d9c"
+    },
+    {
+      "group": "collections",
+      "passed": 1,
+      "skipped": 0,
+      "privateReceiptSha256": "8f7f11a9cd9849ff9d1b01edc060c454b2f5ef1d857d68dbae0e9ac61e276dcb"
+    },
+    {
+      "group": "matches",
+      "passed": 1,
+      "skipped": 0,
+      "privateReceiptSha256": "ecfabc0ba7e05dff49c388e2c195f090fda84826956aef0da958b5f84cbe9a9a"
+    },
+    {
+      "group": "economy",
+      "passed": 1,
+      "skipped": 0,
+      "privateReceiptSha256": "422bcbc6be003a0d8fa1f8b782d80b0a44c8166fa0e01c4ae34b15fbe8813886"
+    },
+    {
+      "group": "shop",
+      "passed": 1,
+      "skipped": 0,
+      "privateReceiptSha256": "3ae9e1ebaa3d2870ebf2a4cf5022566196aac996e6dbc4e882d32003158d7f4e"
+    },
+    {
+      "group": "trading",
+      "passed": 1,
+      "skipped": 0,
+      "privateReceiptSha256": "71910aa1a20176fb4203c3b63741a87d34a27e7ba7bbbaa71fc3e1506ac4d5c4"
+    },
+    {
+      "group": "trading-safety",
+      "passed": 2,
+      "skipped": 0,
+      "privateReceiptSha256": "4b46fc18e555e8ccf7fee76b5fa13218bebd18d9e64f949711c01c38f2263cf4"
+    },
+    {
+      "group": "commerce",
+      "passed": 1,
+      "skipped": 0,
+      "privateReceiptSha256": "70b502a7a71ede6cc6175d0b18dbb4c31e83dc581eda0d4b32cf21bcbf53331e"
+    },
+    {
+      "group": "commerce-admin",
+      "passed": 1,
+      "skipped": 0,
+      "privateReceiptSha256": "1ec8cb27f26ba939969f462a2efd0b54a3c86dda738757433b42073c146153fd"
+    },
+    {
+      "group": "control",
+      "passed": 1,
+      "skipped": 0,
+      "privateReceiptSha256": "27067d8f5b3afadf122b1496f45a9ff23e6a9e2782f026b210c68a70a18a6587"
+    },
+    {
+      "group": "release",
+      "passed": 1,
+      "skipped": 0,
+      "privateReceiptSha256": "e10884d9f070e8858ddef7d48c1ac2a42b01988aca67e6ffdff96d2dabd70bd5"
+    },
+    {
+      "group": "starters",
+      "passed": 1,
+      "skipped": 0,
+      "privateReceiptSha256": "2b055505714cb262210389078c4f4873d110e47e4b4dae6e2d14c3a191cd6846"
+    },
+    {
+      "group": "launch-catalog",
+      "passed": 3,
+      "skipped": 0,
+      "privateReceiptSha256": "f8bf9ac7091711ade77b9bdd894e72e85eec0ddc15597436fd0511b979ac35d7"
+    },
+    {
+      "group": "storefront",
+      "passed": 3,
+      "skipped": 0,
+      "privateReceiptSha256": "f2208d0a0ee7d9bed290cd6c415c28c96839952deafeb29df81752f996f63460"
+    },
+    {
+      "group": "onboarding",
+      "passed": 7,
+      "skipped": 0,
+      "privateReceiptSha256": "b51da24a21444540b44a737ad0f931facb01ff48a93732e49e15fbe55b7f4d0a"
+    },
+    {
+      "group": "offline-gameplay",
+      "passed": 30,
+      "skipped": 3,
+      "privateReceiptSha256": "7921228b25d7c9b861ac56b8a4080f7e8b52483161cb73a17beb4cdc6712e36d"
+    },
+    {
+      "group": "offline-invited",
+      "passed": 2,
+      "skipped": 0,
+      "privateReceiptSha256": "059db286e07163059242ad832e0156662e1bf9054122939de1774135bfcbb94e"
+    },
+    {
+      "group": "setup",
+      "passed": 3,
+      "skipped": 0,
+      "privateReceiptSha256": "c79d0d37dc553dd556f214713baf74b1242683d1dd032bfa4d25c1896d447964"
+    }
+  ],
+  "additionalGroups": [
+    {
+      "group": "ruleset-decks",
+      "passed": 3,
+      "skipped": 0,
+      "privateReceiptSha256": "5da9a5cf2c9f47eb15bf651f71c58136eb82a9da33db6f99c25b5e06f5c91966"
+    },
+    {
+      "group": "classic-network",
+      "passed": 3,
+      "skipped": 0,
+      "privateReceiptSha256": "d2c9b64855eb00ed8c995f1b90bd0b02e35314ecc81879a69139339128523014"
+    },
+    {
+      "group": "competitive-safety",
+      "passed": 1,
+      "skipped": 0,
+      "privateReceiptSha256": "ca236cb4c112876d994fcfd13e2e120cc405d2602783e245af740b7a0f042578"
+    },
+    {
+      "group": "reviewed-TLS-TEST",
+      "passed": 1,
+      "skipped": 0,
+      "privateReceiptSha256": "f9bb9fba957ef57403e788ed166b9a493223c5de9ae737c71b62809fe6b535cb"
+    },
+    {
+      "group": "dense-imported-Laboratory",
+      "passed": 1,
+      "skipped": 0,
+      "privateReceiptSha256": "c5708d5e41792a133655c95590dc0b37289d7773620097e4f43ce07dd9c0ea93"
+    },
+    {
+      "group": "social-friends",
+      "passed": 1,
+      "skipped": 0
+    },
+    {
+      "group": "social-queue",
+      "passed": 1,
+      "skipped": 0
+    },
+    {
+      "group": "social-forfeit",
+      "passed": 1,
+      "skipped": 0
+    },
+    {
+      "group": "social-outage",
+      "passed": 1,
+      "skipped": 0
+    },
+    {
+      "group": "social-reconnect",
+      "passed": 1,
+      "skipped": 0
+    },
+    {
+      "group": "social-abandonment",
+      "passed": 1,
+      "skipped": 0
+    },
+    {
+      "group": "social-casual",
+      "passed": 1,
+      "skipped": 0
+    },
+    {
+      "group": "social-casual-saved",
+      "passed": 1,
+      "skipped": 0
+    },
+    {
+      "group": "compiled-production-UI",
+      "passed": 4,
+      "skipped": 0
+    },
+    {
+      "group": "development-only-design-studies",
+      "passed": 5,
+      "skipped": 0
+    }
+  ],
+  "legacyCompiledPassed": 196,
+  "legacyIntentionalExclusions": 4,
+  "intentionalExclusionsCoveredSeparately": [
+    "clean repository packaged-artwork case in compiled-extra",
+    "two invited-player previews in offline-invited",
+    "optional dense Laboratory diagnostic selected separately"
+  ],
+  "developmentDesignStudiesCountedAsCompiled": false,
+  "capacityWorkloadsReportedSeparately": 7,
+  "capacityCompletedMatches": 8,
+  "restoredMultiAccountBeforeAndAfterColdJourneysReportedSeparately": true,
+  "failedAndInterruptedAttemptsCounted": false,
+  "hostedTouched": false
+}
