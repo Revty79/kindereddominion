@@ -46,7 +46,7 @@ export function multiplayerRoutes(app:FastifyInstance,pool:DB,config:BackendConf
 
   app.get("/api/multiplayer/capabilities",async req=>{
     await auth.actor(req);origin(req);
-    return {schema:1,enabled:config.privateMultiplayer,public:false,classification:"private-development",transport:"authenticated-revision-polling",pollMilliseconds:2000,
+    return {schema:1,enabled:config.privateMultiplayer,fixtureRatings:config.privateMultiplayer&&["dev","integration"].includes(config.environment),public:false,classification:"private-development",transport:"authenticated-revision-polling",pollMilliseconds:2000,
       privateLifecycle:config.privateLifecycle,lifecyclePolicyChecksum:digest(config.privateLifecycle),matchmaking:{id:"private-classic-unrated-v1",public:false,ranked:false,regions:["local-dev","any"],queueSeconds:300},
       defaultTiming:"casual",timingChoices:[
         {value:"casual",label:"Casual — no time limits or timeouts",policy:untimedPrivateLifecyclePolicy(),checksum:digest(untimedPrivateLifecyclePolicy())},

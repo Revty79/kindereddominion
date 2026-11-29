@@ -2,15 +2,16 @@ import {useEffect,useRef,useState} from "react";
 import {api} from "../account/api";
 
 export default function CompetitiveSafetyAdmin(){
+  const [fixtureEnabled,setFixtureEnabled]=useState(false);
   const [enabled,setEnabled]=useState<boolean|null>(null),[error,setError]=useState(""),[busy,setBusy]=useState(false),[queue,setQueue]=useState<any>(null),[page,setPage]=useState(0),[report,setReport]=useState<any>(null),[note,setNote]=useState(""),[state,setState]=useState("investigating"),[policyKey,setPolicyKey]=useState(""),[hold,setHold]=useState(true),
     [policies,setPolicies]=useState<any>(null),[policyPage,setPolicyPage]=useState(0),[definition,setDefinition]=useState(""),[reason,setReason]=useState(""),[fixture,setFixture]=useState<any>(null),[matchId,setMatchId]=useState(""),[corrects,setCorrects]=useState(""),[entries,setEntries]=useState(""),keys=useRef(new Map<string,string>());
   async function loadQueue(){setQueue(await api(`/admin/safety/reports?page=${page}`));}
   async function loadPolicies(){setPolicies(await api(`/admin/fixture-ratings?page=${policyPage}`));}
   async function run(task:()=>Promise<void>){if(busy)return;setBusy(true);setError("");try{await task();}catch(e){setError((e as Error).message);}finally{setBusy(false);}}
   async function write(path:string,body:object){const intent=JSON.stringify({path,body}),key=keys.current.get(intent)??crypto.randomUUID();keys.current.set(intent,key);const result=await api(path,"POST",{requestId:key,...body});keys.current.delete(intent);return result;}
-  useEffect(()=>{let live=true;void api("/multiplayer/capabilities").then(v=>{if(live)setEnabled(v.enabled);}).catch(e=>{if(live)setError(e.message);});return()=>{live=false;};},[]);
+  useEffect(()=>{let live=true;void api("/multiplayer/capabilities").then(v=>{if(live){setEnabled(v.enabled);setFixtureEnabled(v.fixtureRatings===true);}}).catch(e=>{if(live)setError(e.message);});return()=>{live=false;};},[]);
   useEffect(()=>{if(enabled)void loadQueue().catch(e=>setError(e.message));},[enabled,page]);
-  useEffect(()=>{if(enabled)void loadPolicies().catch(e=>setError(e.message));},[enabled,policyPage]);
+  useEffect(()=>{if(enabled&&fixtureEnabled)void loadPolicies().catch(e=>setError(e.message));},[enabled,fixtureEnabled,policyPage]);
   return <section><h2>Competitive foundations and player safety</h2><p>Private multiplayer services only. Reports remain allegations until reviewed. Experimental fixture observations never change player ratings, currency, ownership, rewards, penalties or public rankings.</p>
     {enabled===false&&<p>Private multiplayer services are disabled on this installation. Enabling public or ranked competition requires separate owner approval.</p>}{error&&<p role="alert">{error}</p>}{enabled&&<>
       <section className="control-panel" aria-label="Player safety administration"><h3>Private report queue</h3><button disabled={busy} onClick={()=>void run(loadQueue)}>Refresh report queue</button>{queue&&<><div className="control-records">{queue.reports.map((r:any)=><article key={r.id}><p>{r.context} · {r.category} · {r.state} · {new Date(r.created_at).toLocaleString()}</p><button disabled={busy} onClick={()=>void run(async()=>{setReport(await api(`/admin/safety/reports/${r.id}`));setNote("");})}>Review restricted report {r.id}</button></article>)}</div><button disabled={busy||!page} onClick={()=>setPage(p=>p-1)}>Newer reports</button><button disabled={busy||!queue.hasMore} onClick={()=>setPage(p=>p+1)}>Older reports</button></>}
@@ -20,7 +21,7 @@ export default function CompetitiveSafetyAdmin(){
           <details><summary>Review and access history</summary><pre>{JSON.stringify({reviews:report.reviews,retention:report.retention,audit:report.audit},null,2)}</pre></details>
         </article>}
       </section>
-      <section className="control-panel" aria-label="Isolated rating fixtures"><h3>Isolated provisional rating fixtures</h3><p>DEV and integration only. Supply every experimental parameter explicitly. This adapter supports distinct human accounts, one observation per account roster and policy, and separately partitioned individual or ad hoc team subjects. No formula or starting rating is selected for public play.</p>
+      {fixtureEnabled&&<section className="control-panel" aria-label="Isolated rating fixtures"><h3>Isolated provisional rating fixtures</h3><p>DEV and integration only. Supply every experimental parameter explicitly. This adapter supports distinct human accounts, one observation per account roster and policy, and separately partitioned individual or ad hoc team subjects. No formula or starting rating is selected for public play.</p>
         <details><summary>Create an explicit fixture policy</summary><label>Fixture policy JSON<textarea aria-label="Fixture policy JSON" value={definition} onChange={e=>setDefinition(e.target.value)} spellCheck={false}/></label><p>Required fields: schema, classification, adapter, immutable ruleset, competition, seasonKey, initialRating, kFactor, scale, rankPolicy, engineCompleteOnly, humanOnly and actualRatings. See the implemented developer guide for the versioned contract.</p></details>
         <label>Fixture administration reason<textarea minLength={5} maxLength={1000} value={reason} onChange={e=>setReason(e.target.value)}/></label><button disabled={busy||!definition.trim()||reason.trim().length<5} onClick={()=>void run(async()=>{const created=await write("/admin/fixture-ratings",{definition:JSON.parse(definition),reason});setFixture(await api(`/admin/fixture-ratings/${created.id}`));await loadPolicies();})}>Create isolated fixture policy</button>
         {policies&&<><ul>{policies.policies.map((p:any)=><li key={p.id}>{p.definition.competition} · {p.definition.seasonKey} · {p.definition.ruleset.id}<button disabled={busy} onClick={()=>void run(async()=>setFixture(await api(`/admin/fixture-ratings/${p.id}`)))}>Inspect fixture {p.id}</button></li>)}</ul><button disabled={busy||!policyPage} onClick={()=>setPolicyPage(p=>p-1)}>Newer fixture policies</button><button disabled={busy||!policies.hasMore} onClick={()=>setPolicyPage(p=>p+1)}>Older fixture policies</button></>}
@@ -28,7 +29,8 @@ export default function CompetitiveSafetyAdmin(){
           <details><summary>Append an explicit fixture correction</summary><label>Referenced fixture settlement<input value={corrects} onChange={e=>setCorrects(e.target.value)}/></label><label>Correction entries JSON<textarea aria-label="Correction entries JSON" value={entries} onChange={e=>setEntries(e.target.value)}/></label><p>Entries contain the referenced subject and a finite delta. Prior observations remain immutable; a second correction must reference the preceding correction.</p><button disabled={busy||reason.trim().length<5||!corrects||!entries} onClick={()=>void run(async()=>{await write(`/admin/fixture-ratings/${fixture.policy.id}/corrections`,{correctsId:corrects,entries:JSON.parse(entries),reason});setFixture(await api(`/admin/fixture-ratings/${fixture.policy.id}`));})}>Append isolated fixture correction</button></details>
           <details><summary>Fixture values and immutable history</summary><pre>{JSON.stringify({policy:fixture.policy.definition,heads:fixture.heads,history:fixture.history},null,2)}</pre></details>
         </article>}
-      </section>
+      </section>}
+      {!fixtureEnabled&&<p>Experimental rating fixtures are disabled on this installation. Player safety reports remain available.</p>}
     </>}
   </section>;
 }

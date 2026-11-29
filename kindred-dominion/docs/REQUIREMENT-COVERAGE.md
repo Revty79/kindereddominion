@@ -53,3 +53,13 @@ Hosted owner acceptance is pending separately throughout. See the
 | V1.7L shared ruleset authoring/laboratory/publication | Accepted checkpoint | `d80599c`, exact CI 46244290569; 1,496 units, 498 PostgreSQL cases, 58 Ubuntu operators, 27 compiled cases, immutable browser-authored release and lower-admission historical reads; paired exact-source restore |
 | V1.7M?O results, observations, replay and safety | Locally validated; operational/exact-CI gate pending | Additive migration 41, shared verified result contract, unanimous private spectator consent, protected full replay, bounded evidence/admin review, notification mutes and isolated provisional fixture ledger; 1,514 unit/503 native/16 distinct compiled cases pass; original receipt readers and schema-41 column preservation pass; paired/cold/exact-CI gate pending |
 | V1.7P?Q | Authorized brief saved; queued after M-O | Measure actual capacity; complete fresh/upgrade/recovery/regression and exact CI; prepare V1.8 contracts only; stop after Q |
+
+
+## V1.7 final acceptance tracking
+
+M-O is accepted at `f9ab2c2d5575b7d327520b203012769da77444c2`, exact CI
+46252905095. P-Q is in progress; use [the final validation ledger](V1.7-VALIDATION.md),
+[capacity evidence](V1.7-CAPACITY.md), [owner acceptance](V1.7-OWNER-ACCEPTANCE.md)
+and [V1.8 readiness contracts](V1.8-TOURNAMENT-READINESS.md). Larger model validation
+is separate from actual browser execution. No public, ranked, commercial or hosted
+activation is inferred. Development stops after Q.

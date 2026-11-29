@@ -6,27 +6,31 @@ Assignments run sequentially through V1.7Q; V1.8 is not authorized. Implement on
 supplied briefs. Unresolved gameplay, legal and commercial decisions remain open.
 Technical verification, exact-commit CI and hosted owner acceptance are separate.
 
-## Current checkpoint — I–K accepted; L authoring integration
+## Current checkpoint - M-O accepted; P-Q capacity and final acceptance
 
-I–K `3d7395390c8ef6623b282fb3ec536a651c650d8f` is pushed and passes
-[exact CI 46233208300](https://github.com/Revty79/kindereddominion/actions/runs/46233208300):
-1,473 units, 487 PostgreSQL cases, all 57 Ubuntu operator cases, candidate images,
-networkless read-only validation and full recovery. The updater verifies that exact
-SHA. The paired archive restores 158 tables/5,665 rows and every column: 12 matches,
-36 frozen participants and 92 receipts, with source unchanged and bundle verified.
-Four restored accounts open both completed and unfinished generalized games before
-and after an actual isolated PostgreSQL restart. New lower admission budgets do
-not invalidate existing games. Five new and 27 original compiled journeys pass.
-The generalized engine supports 36 founding basic definitions and explicitly
-rejects the other 114; every Classic definition remains unchanged.
+M-O `f9ab2c2d5575b7d327520b203012769da77444c2` is on main and passes
+[exact CI 46252905095](https://github.com/Revty79/kindereddominion/actions/runs/46252905095):
+1,514 units, 503 PostgreSQL cases and all 58 Ubuntu operator cases. Local Windows
+has two explicit platform skips. Paired source/database archives and an actual
+owned PostgreSQL restart preserve new match/spectator/safety history, original
+runtime master/asset pairs and old pinned matches/replays. L's correction checkpoint
+`d80599cfd4a14e875136952a28d36d98ffbd58eb` and exact CI 46244290569 also pass.
+See the milestone documents for their separate implementation and acceptance limits.
 
-L is active in the owner's existing IDE at `D:/kindereddominion`, branch
-`codex/v17l-studio-publication`. Shared declarations, immutable private revisions,
-Ruleset Editor construction controls and reused template controls are in progress.
-Its foundation/types pass 61 focused cases; L is uncommitted, incomplete and
-ineligible for hosted updates. Studio execution, runtime publication and final
-acceptance remain ahead. Continue M–O and P–Q afterward, then stop. No public or
-hosted activation. Untimed casual remains an explicit requirement.
+P-Q is active in the existing IDE, branch `codex/v17pq-capacity-acceptance`.
+Validated configuration/transport work is committed and pushed as `c9db5df`:
+default-off reviewed private TEST opt-in, unchanged hosted HTTPS/session/registration
+safeguards and an optional exact immutable-content response hint. Compiled Classic,
+shared/expanded teams, simultaneous matches and isolated secure TEST recovery pass.
+Capacity instrumentation, larger cohorts, dense Laboratory diagnostics, full
+regression, rich-data preservation and final release gates are still in progress.
+Incomplete P-Q is ineligible for hosted updates. Continue through Q, then stop.
+
+Untimed casual remains a supported explicit choice. No hosted connection/reset or
+automatic deployment, public/ranked activation, live payments, real PvP rewards or
+ratings, official tester collectible issuance or V1.8 implementation is authorized.
+The standing authorization permits validated local DEV migrations after backup and
+isolated preservation rehearsal, without resetting owner data.
 
 The following retains the earlier checkpoint histories.
 

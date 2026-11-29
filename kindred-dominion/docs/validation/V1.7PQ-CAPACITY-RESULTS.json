@@ -1,0 +1,1190 @@
+{
+  "schema": 1,
+  "scope": "isolated private engineering fixtures; no public/ranked or twenty-human capacity approval",
+  "notes": [
+    "Decoded body sizes exclude compressed wire, TLS and HTTP overhead.",
+    "Sampled working sets may count shared pages more than once; they are not physical host RAM use.",
+    "Legacy capacity browser CDP values are end snapshots; gameplay long-task counters and actual UI synchronization are reported. The separate dense Laboratory enables CDP before navigation.",
+    "Replay storage is PostgreSQL column size, excluding separate receipts/events/indexes.",
+    "The exploratory twenty-participant run uses one human and nineteen actual worker-controlled computers. Its historical raw actualPlacements field counts human interface plays; the separate replay verification here records all 199 placements.",
+    "Unknown physical-device and WAN behavior remains unaccepted."
+  ],
+  "cases": [
+    {
+      "label": "classic-two",
+      "classification": "actual-authenticated-browser-match",
+      "measuredSource": "working-candidate",
+      "receiptSha256": "f72d19d39245ad153beb7e71163d708c862e93cb0f3d0a74e5ae016ebc72c174",
+      "verification": [
+        {
+          "finished": true,
+          "deterministicReplay": true,
+          "participants": 2,
+          "humans": 2,
+          "computers": 0,
+          "commands": 21,
+          "totalAuthoritativePlacements": 15,
+          "humanPlacements": 15,
+          "computerPlacements": 0,
+          "terminalBoardCreatures": 15,
+          "noLegitimateEffects": true
+        }
+      ],
+      "phaseMilliseconds": 42525.83140000001,
+      "setupWindowWaitMilliseconds": 54781,
+      "responseMilliseconds": {
+        "samples": 21,
+        "min": 36.334699999992154,
+        "p50": 56.45330000000831,
+        "p95": 108.92450000000827,
+        "p99": 144.36139999999432,
+        "max": 144.36139999999432
+      },
+      "allClientSynchronizationMilliseconds": {
+        "samples": 21,
+        "min": 1388.7348000000056,
+        "p50": 2080.115399999995,
+        "p95": 2284.7493000000104,
+        "p99": 2361.9386000000086,
+        "max": 2361.9386000000086
+      },
+      "reconnectMilliseconds": null,
+      "replayVerificationMilliseconds": 87.38560000000871,
+      "storageColumnBytes": {
+        "record_bytes": 19894,
+        "state_bytes": 5494,
+        "actions": 21
+      },
+      "network": {
+        "measuredHumanAcknowledgements": 21,
+        "requests": 95,
+        "responses": 95,
+        "decodedResponseBodyBytes": 5383346,
+        "requestsPerSecond": 2.2339363363981164,
+        "commandDecodedResponseBodyBytes": 1506173,
+        "bodyFailures": 0
+      },
+      "resources": {
+        "sampleCount": 23,
+        "availableProcessSamples": 23,
+        "processGroups": {
+          "frontend": {
+            "cpuSeconds": 0.203125,
+            "peakAggregateWorkingSetBytes": 134197248,
+            "peakPrivateBytes": 205201408
+          },
+          "backend": {
+            "cpuSeconds": 1.578125,
+            "peakAggregateWorkingSetBytes": 158736384,
+            "peakPrivateBytes": 179326976
+          },
+          "postgres-owned-cluster": {
+            "cpuSeconds": 3.90625,
+            "peakAggregateWorkingSetBytes": 527888384,
+            "peakPrivateBytes": 83492864
+          }
+        },
+        "databaseObservedCounterDeltaBetweenSamples": {
+          "xact_commit": 621,
+          "xact_rollback": 0,
+          "blks_read": 11,
+          "blks_hit": 11749,
+          "tup_inserted": 364,
+          "tup_updated": 280,
+          "deadlocks": 0,
+          "temp_bytes": 0
+        },
+        "sampledMaximumWaitersByStateAndType": {
+          "idle/Client": 5,
+          "active/none": 1
+        },
+        "sampledMaximumUngrantedDatabaseLocks": 0,
+        "ioTimingEnabled": false
+      },
+      "browsers": [
+        {
+          "actor": "actor-0",
+          "heapBytes": 9759204,
+          "domNodes": 2410,
+          "viewport": {
+            "width": 1440,
+            "documentWidth": 1440,
+            "longTasks": {
+              "longTasks": 31,
+              "longTaskMilliseconds": 1873,
+              "maxLongTaskMilliseconds": 92
+            }
+          }
+        },
+        {
+          "actor": "actor-1",
+          "heapBytes": 11970728,
+          "domNodes": 2692,
+          "viewport": {
+            "width": 390,
+            "documentWidth": 390,
+            "longTasks": {
+              "longTasks": 0,
+              "longTaskMilliseconds": 0,
+              "maxLongTaskMilliseconds": 0
+            }
+          }
+        }
+      ],
+      "hardware": {
+        "platform": "win32",
+        "architecture": "x64",
+        "node": "v24.18.0",
+        "logicalCpuCount": 12,
+        "cpuModels": [
+          "AMD Ryzen 5 5600G with Radeon Graphics         "
+        ],
+        "totalMemoryBytes": 33687609344
+      }
+    },
+    {
+      "label": "shared-four",
+      "classification": "actual-authenticated-browser-match",
+      "measuredSource": "working-candidate",
+      "receiptSha256": "00d9eb9d994a7fe9255555ef5727465704635dbfe743cfcd1ffd5016f4200e2c",
+      "verification": [
+        {
+          "finished": true,
+          "deterministicReplay": true,
+          "participants": 4,
+          "humans": 4,
+          "computers": 0,
+          "commands": 16,
+          "totalAuthoritativePlacements": 8,
+          "humanPlacements": 8,
+          "computerPlacements": 0,
+          "terminalBoardCreatures": 8,
+          "noLegitimateEffects": true
+        }
+      ],
+      "phaseMilliseconds": 32371.540000000008,
+      "setupWindowWaitMilliseconds": 48690,
+      "responseMilliseconds": {
+        "samples": 16,
+        "min": 26.240099999995437,
+        "p50": 31.866299999994226,
+        "p95": 41.17760000000999,
+        "p99": 41.17760000000999,
+        "max": 41.17760000000999
+      },
+      "allClientSynchronizationMilliseconds": {
+        "samples": 16,
+        "min": 1828.8110000000015,
+        "p50": 1978.0844999999972,
+        "p95": 2135.1982000000135,
+        "p99": 2135.1982000000135,
+        "max": 2135.1982000000135
+      },
+      "reconnectMilliseconds": null,
+      "replayVerificationMilliseconds": 46.13690000001225,
+      "storageColumnBytes": {
+        "record_bytes": 7299,
+        "state_bytes": 11918,
+        "actions": 16
+      },
+      "network": {
+        "measuredHumanAcknowledgements": 16,
+        "requests": 88,
+        "responses": 88,
+        "decodedResponseBodyBytes": 3073486,
+        "requestsPerSecond": 2.718437244567295,
+        "commandDecodedResponseBodyBytes": 227363,
+        "bodyFailures": 0
+      },
+      "resources": {
+        "sampleCount": 18,
+        "availableProcessSamples": 18,
+        "processGroups": {
+          "frontend": {
+            "cpuSeconds": 0.09375,
+            "peakAggregateWorkingSetBytes": 133853184,
+            "peakPrivateBytes": 205664256
+          },
+          "backend": {
+            "cpuSeconds": 0.984375,
+            "peakAggregateWorkingSetBytes": 150761472,
+            "peakPrivateBytes": 187486208
+          },
+          "postgres-owned-cluster": {
+            "cpuSeconds": 2.875,
+            "peakAggregateWorkingSetBytes": 518406144,
+            "peakPrivateBytes": 74657792
+          }
+        },
+        "databaseObservedCounterDeltaBetweenSamples": {
+          "xact_commit": 509,
+          "xact_rollback": 0,
+          "blks_read": 95,
+          "blks_hit": 18072,
+          "tup_inserted": 322,
+          "tup_updated": 323,
+          "deadlocks": 0,
+          "temp_bytes": 0
+        },
+        "sampledMaximumWaitersByStateAndType": {
+          "idle/Client": 5,
+          "null/none": 1,
+          "active/none": 1,
+          "active/IO": 1
+        },
+        "sampledMaximumUngrantedDatabaseLocks": 0,
+        "ioTimingEnabled": false
+      },
+      "browsers": [
+        {
+          "actor": "actor-0",
+          "heapBytes": 10046672,
+          "domNodes": 1896,
+          "viewport": {
+            "width": 1440,
+            "documentWidth": 1440,
+            "longTasks": {
+              "longTasks": 0,
+              "longTaskMilliseconds": 0,
+              "maxLongTaskMilliseconds": 0
+            }
+          }
+        },
+        {
+          "actor": "actor-1",
+          "heapBytes": 10399612,
+          "domNodes": 1989,
+          "viewport": {
+            "width": 1440,
+            "documentWidth": 1440,
+            "longTasks": {
+              "longTasks": 0,
+              "longTaskMilliseconds": 0,
+              "maxLongTaskMilliseconds": 0
+            }
+          }
+        },
+        {
+          "actor": "actor-2",
+          "heapBytes": 9799780,
+          "domNodes": 1986,
+          "viewport": {
+            "width": 390,
+            "documentWidth": 390,
+            "longTasks": {
+              "longTasks": 0,
+              "longTaskMilliseconds": 0,
+              "maxLongTaskMilliseconds": 0
+            }
+          }
+        },
+        {
+          "actor": "actor-3",
+          "heapBytes": 9817880,
+          "domNodes": 2081,
+          "viewport": {
+            "width": 1440,
+            "documentWidth": 1440,
+            "longTasks": {
+              "longTasks": 0,
+              "longTaskMilliseconds": 0,
+              "maxLongTaskMilliseconds": 0
+            }
+          }
+        }
+      ],
+      "hardware": {
+        "platform": "win32",
+        "architecture": "x64",
+        "node": "v24.18.0",
+        "logicalCpuCount": 12,
+        "cpuModels": [
+          "AMD Ryzen 5 5600G with Radeon Graphics         "
+        ],
+        "totalMemoryBytes": 33687609344
+      }
+    },
+    {
+      "label": "expanded-four",
+      "classification": "actual-authenticated-browser-match",
+      "measuredSource": "c9db5df3cd7ee77864d518656d7ec1f295b4698f",
+      "receiptSha256": "50c7e89af1c041c4dfa0245859c73b63799b7fbe7df5895f327574c3006a6f14",
+      "verification": [
+        {
+          "finished": true,
+          "deterministicReplay": true,
+          "participants": 4,
+          "humans": 4,
+          "computers": 0,
+          "commands": 16,
+          "totalAuthoritativePlacements": 8,
+          "humanPlacements": 8,
+          "computerPlacements": 0,
+          "terminalBoardCreatures": 8,
+          "noLegitimateEffects": true
+        }
+      ],
+      "phaseMilliseconds": 32332.655499999993,
+      "setupWindowWaitMilliseconds": 48360,
+      "responseMilliseconds": {
+        "samples": 16,
+        "min": 24.663000000000466,
+        "p50": 32.89010000000417,
+        "p95": 39.08680000000459,
+        "p99": 39.08680000000459,
+        "max": 39.08680000000459
+      },
+      "allClientSynchronizationMilliseconds": {
+        "samples": 16,
+        "min": 1419.1206999999995,
+        "p50": 1992.1080999999976,
+        "p95": 2367.3198999999877,
+        "p99": 2367.3198999999877,
+        "max": 2367.3198999999877
+      },
+      "reconnectMilliseconds": null,
+      "replayVerificationMilliseconds": 61.92979999999807,
+      "storageColumnBytes": {
+        "record_bytes": 7366,
+        "state_bytes": 12241,
+        "actions": 16
+      },
+      "network": {
+        "measuredHumanAcknowledgements": 16,
+        "requests": 88,
+        "responses": 88,
+        "decodedResponseBodyBytes": 3591175,
+        "requestsPerSecond": 2.721706542167562,
+        "commandDecodedResponseBodyBytes": 276615,
+        "bodyFailures": 0
+      },
+      "resources": {
+        "sampleCount": 18,
+        "availableProcessSamples": 18,
+        "processGroups": {
+          "frontend": {
+            "cpuSeconds": 0.09375,
+            "peakAggregateWorkingSetBytes": 132804608,
+            "peakPrivateBytes": 204730368
+          },
+          "backend": {
+            "cpuSeconds": 0.625,
+            "peakAggregateWorkingSetBytes": 154353664,
+            "peakPrivateBytes": 189009920
+          },
+          "postgres-owned-cluster": {
+            "cpuSeconds": 2.625,
+            "peakAggregateWorkingSetBytes": 574111744,
+            "peakPrivateBytes": 84205568
+          }
+        },
+        "databaseObservedCounterDeltaBetweenSamples": {
+          "xact_commit": 463,
+          "xact_rollback": 0,
+          "blks_read": 3,
+          "blks_hit": 8648,
+          "tup_inserted": 185,
+          "tup_updated": 170,
+          "deadlocks": 0,
+          "temp_bytes": 0
+        },
+        "sampledMaximumWaitersByStateAndType": {
+          "idle/Client": 5
+        },
+        "sampledMaximumUngrantedDatabaseLocks": 0,
+        "ioTimingEnabled": false
+      },
+      "browsers": [
+        {
+          "actor": "actor-0",
+          "heapBytes": 10252284,
+          "domNodes": 2246,
+          "viewport": {
+            "width": 1440,
+            "documentWidth": 1440,
+            "longTasks": {
+              "longTasks": 0,
+              "longTaskMilliseconds": 0,
+              "maxLongTaskMilliseconds": 0
+            }
+          }
+        },
+        {
+          "actor": "actor-1",
+          "heapBytes": 10405508,
+          "domNodes": 2350,
+          "viewport": {
+            "width": 1440,
+            "documentWidth": 1440,
+            "longTasks": {
+              "longTasks": 0,
+              "longTaskMilliseconds": 0,
+              "maxLongTaskMilliseconds": 0
+            }
+          }
+        },
+        {
+          "actor": "actor-2",
+          "heapBytes": 10175432,
+          "domNodes": 2330,
+          "viewport": {
+            "width": 390,
+            "documentWidth": 390,
+            "longTasks": {
+              "longTasks": 0,
+              "longTaskMilliseconds": 0,
+              "maxLongTaskMilliseconds": 0
+            }
+          }
+        },
+        {
+          "actor": "actor-3",
+          "heapBytes": 10241064,
+          "domNodes": 2333,
+          "viewport": {
+            "width": 1440,
+            "documentWidth": 1440,
+            "longTasks": {
+              "longTasks": 0,
+              "longTaskMilliseconds": 0,
+              "maxLongTaskMilliseconds": 0
+            }
+          }
+        }
+      ],
+      "hardware": {
+        "platform": "win32",
+        "architecture": "x64",
+        "node": "v24.18.0",
+        "logicalCpuCount": 12,
+        "cpuModels": [
+          "AMD Ryzen 5 5600G with Radeon Graphics         "
+        ],
+        "totalMemoryBytes": 33687609344
+      }
+    },
+    {
+      "label": "independent-six",
+      "classification": "actual-authenticated-browser-match",
+      "measuredSource": "c9db5df3cd7ee77864d518656d7ec1f295b4698f",
+      "receiptSha256": "13b31804c9555082f20295a42e3c0f0d2a1dd5b8186639474809066a0088b4f4",
+      "verification": [
+        {
+          "finished": true,
+          "deterministicReplay": true,
+          "participants": 6,
+          "humans": 6,
+          "computers": 0,
+          "commands": 24,
+          "totalAuthoritativePlacements": 12,
+          "humanPlacements": 12,
+          "computerPlacements": 0,
+          "terminalBoardCreatures": 12,
+          "noLegitimateEffects": true
+        }
+      ],
+      "phaseMilliseconds": 49124.8725,
+      "setupWindowWaitMilliseconds": 162520,
+      "responseMilliseconds": {
+        "samples": 24,
+        "min": 25.863800000021,
+        "p50": 34.63699999998789,
+        "p95": 44.62400000001071,
+        "p99": 45.90690000000177,
+        "max": 45.90690000000177
+      },
+      "allClientSynchronizationMilliseconds": {
+        "samples": 24,
+        "min": 1427.6600999999791,
+        "p50": 1950.2834999999905,
+        "p95": 2221.949500000017,
+        "p99": 2422.385200000019,
+        "max": 2422.385200000019
+      },
+      "reconnectMilliseconds": null,
+      "replayVerificationMilliseconds": 64.4140999999945,
+      "storageColumnBytes": {
+        "record_bytes": 9816,
+        "state_bytes": 19848,
+        "actions": 24
+      },
+      "network": {
+        "measuredHumanAcknowledgements": 24,
+        "requests": 186,
+        "responses": 186,
+        "decodedResponseBodyBytes": 7606563,
+        "requestsPerSecond": 3.7862693689434006,
+        "commandDecodedResponseBodyBytes": 575097,
+        "bodyFailures": 0
+      },
+      "resources": {
+        "sampleCount": 26,
+        "availableProcessSamples": 26,
+        "processGroups": {
+          "frontend": {
+            "cpuSeconds": 0.265625,
+            "peakAggregateWorkingSetBytes": 131207168,
+            "peakPrivateBytes": 206974976
+          },
+          "backend": {
+            "cpuSeconds": 1.765625,
+            "peakAggregateWorkingSetBytes": 174804992,
+            "peakPrivateBytes": 258977792
+          },
+          "postgres-owned-cluster": {
+            "cpuSeconds": 5.1875,
+            "peakAggregateWorkingSetBytes": 586326016,
+            "peakPrivateBytes": 85082112
+          }
+        },
+        "databaseObservedCounterDeltaBetweenSamples": {
+          "xact_commit": 861,
+          "xact_rollback": 0,
+          "blks_read": 6,
+          "blks_hit": 18844,
+          "tup_inserted": 379,
+          "tup_updated": 319,
+          "deadlocks": 0,
+          "temp_bytes": 0
+        },
+        "sampledMaximumWaitersByStateAndType": {
+          "idle/Client": 4,
+          "active/none": 1
+        },
+        "sampledMaximumUngrantedDatabaseLocks": 0,
+        "ioTimingEnabled": false
+      },
+      "browsers": [
+        {
+          "actor": "actor-0",
+          "heapBytes": 10726652,
+          "domNodes": 2936,
+          "viewport": {
+            "width": 1440,
+            "documentWidth": 1440,
+            "longTasks": {
+              "longTasks": 0,
+              "longTaskMilliseconds": 0,
+              "maxLongTaskMilliseconds": 0
+            }
+          }
+        },
+        {
+          "actor": "actor-1",
+          "heapBytes": 10550496,
+          "domNodes": 2963,
+          "viewport": {
+            "width": 1440,
+            "documentWidth": 1440,
+            "longTasks": {
+              "longTasks": 0,
+              "longTaskMilliseconds": 0,
+              "maxLongTaskMilliseconds": 0
+            }
+          }
+        },
+        {
+          "actor": "actor-2",
+          "heapBytes": 11206256,
+          "domNodes": 2940,
+          "viewport": {
+            "width": 390,
+            "documentWidth": 390,
+            "longTasks": {
+              "longTasks": 0,
+              "longTaskMilliseconds": 0,
+              "maxLongTaskMilliseconds": 0
+            }
+          }
+        },
+        {
+          "actor": "actor-3",
+          "heapBytes": 10203280,
+          "domNodes": 2958,
+          "viewport": {
+            "width": 1440,
+            "documentWidth": 1440,
+            "longTasks": {
+              "longTasks": 0,
+              "longTaskMilliseconds": 0,
+              "maxLongTaskMilliseconds": 0
+            }
+          }
+        },
+        {
+          "actor": "actor-4",
+          "heapBytes": 10736348,
+          "domNodes": 2938,
+          "viewport": {
+            "width": 1440,
+            "documentWidth": 1440,
+            "longTasks": {
+              "longTasks": 0,
+              "longTaskMilliseconds": 0,
+              "maxLongTaskMilliseconds": 0
+            }
+          }
+        },
+        {
+          "actor": "actor-5",
+          "heapBytes": 9900732,
+          "domNodes": 2940,
+          "viewport": {
+            "width": 1440,
+            "documentWidth": 1440,
+            "longTasks": {
+              "longTasks": 0,
+              "longTaskMilliseconds": 0,
+              "maxLongTaskMilliseconds": 0
+            }
+          }
+        }
+      ],
+      "hardware": {
+        "platform": "win32",
+        "architecture": "x64",
+        "node": "v24.18.0",
+        "logicalCpuCount": 12,
+        "cpuModels": [
+          "AMD Ryzen 5 5600G with Radeon Graphics         "
+        ],
+        "totalMemoryBytes": 33687609344
+      }
+    },
+    {
+      "label": "registration-ten",
+      "classification": "actual-authenticated-browser-match",
+      "measuredSource": "c9db5df3cd7ee77864d518656d7ec1f295b4698f",
+      "receiptSha256": "d826750d55c758d210087de1e34204a11394c8f44b04a52cae1637cdfa1f57f4",
+      "verification": [
+        {
+          "finished": true,
+          "deterministicReplay": true,
+          "participants": 10,
+          "humans": 10,
+          "computers": 0,
+          "commands": 40,
+          "totalAuthoritativePlacements": 20,
+          "humanPlacements": 20,
+          "computerPlacements": 0,
+          "terminalBoardCreatures": 20,
+          "noLegitimateEffects": true
+        }
+      ],
+      "phaseMilliseconds": 90234.36929999999,
+      "setupWindowWaitMilliseconds": 210253,
+      "responseMilliseconds": {
+        "samples": 40,
+        "min": 32.62330000003567,
+        "p50": 40.333500000007916,
+        "p95": 55.195999999996275,
+        "p99": 59.879200000024866,
+        "max": 59.879200000024866
+      },
+      "allClientSynchronizationMilliseconds": {
+        "samples": 40,
+        "min": 1874.8983000000007,
+        "p50": 2103.349199999997,
+        "p95": 3036.466300000029,
+        "p99": 3174.6074999999837,
+        "max": 3174.6074999999837
+      },
+      "reconnectMilliseconds": null,
+      "replayVerificationMilliseconds": 260.63180000003194,
+      "storageColumnBytes": {
+        "record_bytes": 15182,
+        "state_bytes": 31746,
+        "actions": 40
+      },
+      "network": {
+        "measuredHumanAcknowledgements": 40,
+        "requests": 518,
+        "responses": 518,
+        "decodedResponseBodyBytes": 25303653,
+        "requestsPerSecond": 5.740606423233459,
+        "commandDecodedResponseBodyBytes": 1764197,
+        "bodyFailures": 0
+      },
+      "resources": {
+        "sampleCount": 46,
+        "availableProcessSamples": 46,
+        "processGroups": {
+          "frontend": {
+            "cpuSeconds": 0.984375,
+            "peakAggregateWorkingSetBytes": 124317696,
+            "peakPrivateBytes": 202506240
+          },
+          "backend": {
+            "cpuSeconds": 4.8125,
+            "peakAggregateWorkingSetBytes": 204349440,
+            "peakPrivateBytes": 263380992
+          },
+          "postgres-owned-cluster": {
+            "cpuSeconds": 8.625,
+            "peakAggregateWorkingSetBytes": 578211840,
+            "peakPrivateBytes": 75743232
+          }
+        },
+        "databaseObservedCounterDeltaBetweenSamples": {
+          "xact_commit": 2081,
+          "xact_rollback": 0,
+          "blks_read": 23,
+          "blks_hit": 41205,
+          "tup_inserted": 942,
+          "tup_updated": 747,
+          "deadlocks": 0,
+          "temp_bytes": 0
+        },
+        "sampledMaximumWaitersByStateAndType": {
+          "idle/Client": 4,
+          "active/none": 1
+        },
+        "sampledMaximumUngrantedDatabaseLocks": 0,
+        "ioTimingEnabled": false
+      },
+      "browsers": [
+        {
+          "actor": "actor-0",
+          "heapBytes": 14344388,
+          "domNodes": 4986,
+          "viewport": {
+            "width": 1440,
+            "documentWidth": 1440,
+            "longTasks": {
+              "longTasks": 0,
+              "longTaskMilliseconds": 0,
+              "maxLongTaskMilliseconds": 0
+            }
+          }
+        },
+        {
+          "actor": "actor-1",
+          "heapBytes": 12706720,
+          "domNodes": 4911,
+          "viewport": {
+            "width": 1440,
+            "documentWidth": 1440,
+            "longTasks": {
+              "longTasks": 0,
+              "longTaskMilliseconds": 0,
+              "maxLongTaskMilliseconds": 0
+            }
+          }
+        },
+        {
+          "actor": "actor-2",
+          "heapBytes": 12538284,
+          "domNodes": 4892,
+          "viewport": {
+            "width": 390,
+            "documentWidth": 390,
+            "longTasks": {
+              "longTasks": 0,
+              "longTaskMilliseconds": 0,
+              "maxLongTaskMilliseconds": 0
+            }
+          }
+        },
+        {
+          "actor": "actor-3",
+          "heapBytes": 12672692,
+          "domNodes": 4873,
+          "viewport": {
+            "width": 1440,
+            "documentWidth": 1440,
+            "longTasks": {
+              "longTasks": 0,
+              "longTaskMilliseconds": 0,
+              "maxLongTaskMilliseconds": 0
+            }
+          }
+        },
+        {
+          "actor": "actor-4",
+          "heapBytes": 12788700,
+          "domNodes": 4835,
+          "viewport": {
+            "width": 1440,
+            "documentWidth": 1440,
+            "longTasks": {
+              "longTasks": 0,
+              "longTaskMilliseconds": 0,
+              "maxLongTaskMilliseconds": 0
+            }
+          }
+        },
+        {
+          "actor": "actor-5",
+          "heapBytes": 12099196,
+          "domNodes": 4859,
+          "viewport": {
+            "width": 1440,
+            "documentWidth": 1440,
+            "longTasks": {
+              "longTasks": 0,
+              "longTaskMilliseconds": 0,
+              "maxLongTaskMilliseconds": 0
+            }
+          }
+        },
+        {
+          "actor": "actor-6",
+          "heapBytes": 13281824,
+          "domNodes": 4944,
+          "viewport": {
+            "width": 1440,
+            "documentWidth": 1440,
+            "longTasks": {
+              "longTasks": 0,
+              "longTaskMilliseconds": 0,
+              "maxLongTaskMilliseconds": 0
+            }
+          }
+        },
+        {
+          "actor": "actor-7",
+          "heapBytes": 12291180,
+          "domNodes": 4879,
+          "viewport": {
+            "width": 1440,
+            "documentWidth": 1440,
+            "longTasks": {
+              "longTasks": 0,
+              "longTaskMilliseconds": 0,
+              "maxLongTaskMilliseconds": 0
+            }
+          }
+        },
+        {
+          "actor": "actor-8",
+          "heapBytes": 13000192,
+          "domNodes": 4898,
+          "viewport": {
+            "width": 1440,
+            "documentWidth": 1440,
+            "longTasks": {
+              "longTasks": 0,
+              "longTaskMilliseconds": 0,
+              "maxLongTaskMilliseconds": 0
+            }
+          }
+        },
+        {
+          "actor": "actor-9",
+          "heapBytes": 13416632,
+          "domNodes": 4961,
+          "viewport": {
+            "width": 1440,
+            "documentWidth": 1440,
+            "longTasks": {
+              "longTasks": 0,
+              "longTaskMilliseconds": 0,
+              "maxLongTaskMilliseconds": 0
+            }
+          }
+        }
+      ],
+      "hardware": {
+        "platform": "win32",
+        "architecture": "x64",
+        "node": "v24.18.0",
+        "logicalCpuCount": 12,
+        "cpuModels": [
+          "AMD Ryzen 5 5600G with Radeon Graphics         "
+        ],
+        "totalMemoryBytes": 33687609344
+      }
+    },
+    {
+      "label": "exploratory-ai-twenty",
+      "classification": "exploratory-one-human-computers",
+      "measuredSource": "c9db5df3cd7ee77864d518656d7ec1f295b4698f",
+      "receiptSha256": "0767362b88a5ec2d474b49820343f8d77a417b86991703839a04ad4ebcff96ec",
+      "verification": [
+        {
+          "finished": true,
+          "deterministicReplay": true,
+          "participants": 20,
+          "humans": 1,
+          "computers": 19,
+          "commands": 337,
+          "totalAuthoritativePlacements": 199,
+          "humanPlacements": 3,
+          "computerPlacements": 196,
+          "terminalBoardCreatures": 199,
+          "noLegitimateEffects": true
+        }
+      ],
+      "phaseMilliseconds": 346782.1469,
+      "setupWindowWaitMilliseconds": 53625,
+      "responseMilliseconds": {
+        "samples": 17,
+        "min": 55.56139999999141,
+        "p50": 92.31199999997625,
+        "p95": 109.72860000003129,
+        "p99": 109.72860000003129,
+        "max": 109.72860000003129
+      },
+      "allClientSynchronizationMilliseconds": {
+        "samples": 17,
+        "min": 128.14499999998952,
+        "p50": 190.49320000002626,
+        "p95": 284.07790000000386,
+        "p99": 284.07790000000386,
+        "max": 284.07790000000386
+      },
+      "reconnectMilliseconds": null,
+      "replayVerificationMilliseconds": 3331.6834999999846,
+      "storageColumnBytes": {
+        "record_bytes": 57313,
+        "state_bytes": 97003,
+        "actions": 337
+      },
+      "network": {
+        "measuredHumanAcknowledgements": 17,
+        "requests": 194,
+        "responses": 194,
+        "decodedResponseBodyBytes": 21795638,
+        "requestsPerSecond": 0.5594290298224116,
+        "commandDecodedResponseBodyBytes": 1869374,
+        "bodyFailures": 0
+      },
+      "resources": {
+        "sampleCount": 174,
+        "availableProcessSamples": 174,
+        "processGroups": {
+          "frontend": {
+            "cpuSeconds": 0.640625,
+            "peakAggregateWorkingSetBytes": 132567040,
+            "peakPrivateBytes": 203698176
+          },
+          "backend": {
+            "cpuSeconds": 20.671875,
+            "peakAggregateWorkingSetBytes": 287588352,
+            "peakPrivateBytes": 293769216
+          },
+          "postgres-owned-cluster": {
+            "cpuSeconds": 62.546875,
+            "peakAggregateWorkingSetBytes": 706768896,
+            "peakPrivateBytes": 93810688
+          },
+          "unattributed": {
+            "cpuSeconds": 6132.84375,
+            "peakAggregateWorkingSetBytes": 480931840,
+            "peakPrivateBytes": 1085677568
+          }
+        },
+        "databaseObservedCounterDeltaBetweenSamples": {
+          "xact_commit": 3433,
+          "xact_rollback": 0,
+          "blks_read": 783,
+          "blks_hit": 457711,
+          "tup_inserted": 20643,
+          "tup_updated": 1308,
+          "deadlocks": 0,
+          "temp_bytes": 0
+        },
+        "sampledMaximumWaitersByStateAndType": {
+          "idle/Client": 4,
+          "active/none": 1,
+          "idle in transaction/Client": 1,
+          "null/none": 1
+        },
+        "sampledMaximumUngrantedDatabaseLocks": 0,
+        "ioTimingEnabled": false
+      },
+      "browsers": [
+        {
+          "actor": "actor-0",
+          "heapBytes": 35870120,
+          "domNodes": 22452,
+          "viewport": {
+            "width": 1440,
+            "documentWidth": 1440,
+            "longTasks": {
+              "longTasks": 1,
+              "longTaskMilliseconds": 70,
+              "maxLongTaskMilliseconds": 70
+            }
+          }
+        }
+      ],
+      "hardware": {
+        "platform": "win32",
+        "architecture": "x64",
+        "node": "v24.18.0",
+        "logicalCpuCount": 12,
+        "cpuModels": [
+          "AMD Ryzen 5 5600G with Radeon Graphics         "
+        ],
+        "totalMemoryBytes": 33687609344
+      }
+    },
+    {
+      "label": "simultaneous-classic",
+      "classification": "two-actual-concurrent-authenticated-Classic-matches",
+      "measuredSource": "c9db5df3cd7ee77864d518656d7ec1f295b4698f",
+      "receiptSha256": "519cc1e2f0cefc9ba16e933461b4cac185f7d66d7e888fa56e44680ab7eff985",
+      "verification": [
+        {
+          "finished": true,
+          "deterministicReplay": true,
+          "participants": 2,
+          "humans": 2,
+          "computers": 0,
+          "commands": 6,
+          "totalAuthoritativePlacements": 2,
+          "humanPlacements": 2,
+          "computerPlacements": 0,
+          "terminalBoardCreatures": 2,
+          "noLegitimateEffects": true
+        },
+        {
+          "finished": true,
+          "deterministicReplay": true,
+          "participants": 2,
+          "humans": 2,
+          "computers": 0,
+          "commands": 6,
+          "totalAuthoritativePlacements": 2,
+          "humanPlacements": 2,
+          "computerPlacements": 0,
+          "terminalBoardCreatures": 2,
+          "noLegitimateEffects": true
+        }
+      ],
+      "phaseMilliseconds": 12721.20659999999,
+      "setupWindowWaitMilliseconds": null,
+      "responseMilliseconds": null,
+      "allClientSynchronizationMilliseconds": {
+        "samples": 12,
+        "min": 751.5997999999963,
+        "p50": 1953.364300000001,
+        "p95": 2587.2247999999963,
+        "p99": 2587.2247999999963,
+        "max": 2587.2247999999963
+      },
+      "reconnectMilliseconds": 755.3594000000012,
+      "replayVerificationMilliseconds": [
+        22.504000000000815,
+        21.15570000000298
+      ],
+      "storageColumnBytes": null,
+      "network": {
+        "measuredHumanAcknowledgements": 12,
+        "requests": 52,
+        "responses": 52,
+        "decodedResponseBodyBytes": 2812832,
+        "requestsPerSecond": 4.087662564964556,
+        "commandDecodedResponseBodyBytes": 359018,
+        "bodyFailures": 0
+      },
+      "resources": {
+        "sampleCount": 9,
+        "availableProcessSamples": 9,
+        "processGroups": {
+          "frontend": {
+            "cpuSeconds": 0.109375,
+            "peakAggregateWorkingSetBytes": 158679040,
+            "peakPrivateBytes": 231518208
+          },
+          "backend": {
+            "cpuSeconds": 0.578125,
+            "peakAggregateWorkingSetBytes": 155009024,
+            "peakPrivateBytes": 185659392
+          },
+          "postgres-owned-cluster": {
+            "cpuSeconds": 1.640625,
+            "peakAggregateWorkingSetBytes": 686239744,
+            "peakPrivateBytes": 116748288
+          }
+        },
+        "databaseObservedCounterDeltaBetweenSamples": {
+          "xact_commit": 472,
+          "xact_rollback": 0,
+          "blks_read": 12,
+          "blks_hit": 25527,
+          "tup_inserted": 167,
+          "tup_updated": 165,
+          "deadlocks": 0,
+          "temp_bytes": 0
+        },
+        "sampledMaximumWaitersByStateAndType": {
+          "idle/Client": 9,
+          "idle in transaction/Client": 1,
+          "active/none": 1
+        },
+        "sampledMaximumUngrantedDatabaseLocks": 0,
+        "ioTimingEnabled": false
+      },
+      "browsers": [
+        {
+          "actor": null,
+          "heapBytes": 9826920,
+          "domNodes": 676,
+          "viewport": {
+            "width": 1440,
+            "documentWidth": 1440,
+            "longTasks": {
+              "longTasks": 0,
+              "longTaskMilliseconds": 0,
+              "maxLongTaskMilliseconds": 0
+            }
+          }
+        },
+        {
+          "actor": null,
+          "heapBytes": 12047128,
+          "domNodes": 1249,
+          "viewport": {
+            "width": 390,
+            "documentWidth": 390,
+            "longTasks": {
+              "longTasks": 0,
+              "longTaskMilliseconds": 0,
+              "maxLongTaskMilliseconds": 0
+            }
+          }
+        },
+        {
+          "actor": null,
+          "heapBytes": 10776168,
+          "domNodes": 1251,
+          "viewport": {
+            "width": 390,
+            "documentWidth": 390,
+            "longTasks": {
+              "longTasks": 0,
+              "longTaskMilliseconds": 0,
+              "maxLongTaskMilliseconds": 0
+            }
+          }
+        },
+        {
+          "actor": null,
+          "heapBytes": 10085072,
+          "domNodes": 1129,
+          "viewport": {
+            "width": 1440,
+            "documentWidth": 1440,
+            "longTasks": {
+              "longTasks": 0,
+              "longTaskMilliseconds": 0,
+              "maxLongTaskMilliseconds": 0
+            }
+          }
+        }
+      ],
+      "hardware": {
+        "platform": "win32",
+        "architecture": "x64",
+        "node": "v24.18.0",
+        "logicalCpuCount": 12,
+        "cpuModels": [
+          "AMD Ryzen 5 5600G with Radeon Graphics         "
+        ],
+        "totalMemoryBytes": 33687609344
+      }
+    }
+  ]
+}

@@ -284,3 +284,26 @@ Players manage unanimous spectator consent, expiring host invitations and their 
 **Isolated provisional rating fixtures** are an administrator DEV/integration tool, separate from legitimate player ratings. An explicit policy JSON requires every parameter: schema `1`, classification `isolated-development`, adapter `pairwise-provisional-v1`, an existing immutable `ruleset` reference, `competition` (`individual` or `team`), a private `seasonKey`, finite `initialRating`, positive finite `kFactor` and `scale`, rankPolicy `declared-winner-then-score-v1`, engineCompleteOnly `true`, humanOnly `true` and actualRatings `false`. There are no recommended public values or defaults. Creating this fixture does not approve a competitive format.
 
 **Observe verified fixture result** accepts a saved match identifier and administration reason, then reconstructs actual authority. It rejects incompatible policies, computer results, lifecycle-incomplete records, non-distinct accounts and repeated account rosters under the same fixture policy. Exact retries settle once. Inspect **Fixture values and immutable history** and the reconciliation result. **Append an explicit fixture correction** accepts a referenced settlement and finite subject/delta entries with a reason, preserving the original. A subsequent correction references the preceding correction. This tool never changes player profiles, legitimate match results, currency, ownership, rewards or penalties. Permanent competitive formulas, team identity, season policy and rewards remain owner decisions.
+
+
+## V1.7 private release review
+
+Use the existing **Tactical Ruleset Editor**, **Battlefield Sandbox**, **Match
+Simulator**, **Match Replay and Diagnostics** and **Publication Center**. The
+searchable Help Center includes **Choose untimed casual play and review tested
+private capacity**. Supported ordinary format changes use immutable reviewed
+runtime publication; they do not require a second editor, registry or code release.
+New mechanics remain software work.
+
+Review [capacity evidence](V1.7-CAPACITY.md) separately from format validation.
+A 20-participant Laboratory model is not evidence of twenty authenticated human
+clients. Artificial dense scenarios and simulation exports never generate legitimate
+assets, rewards, achievements or ratings. Preserve unsupported ability explanations,
+explicit private policies and old immutable match/replay references. The new
+read-only Classic perspective displays recorded effective power alongside unchanged
+printed card statistics.
+
+See [owner acceptance](V1.7-OWNER-ACCEPTANCE.md) for operator-controlled private TEST
+preparation and [V1.8 readiness](V1.8-TOURNAMENT-READINESS.md) for future integration
+contracts. V1.7 stops at Q; tournament management and public activation remain future
+assignments.
