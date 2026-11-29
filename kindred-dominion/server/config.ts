@@ -3,6 +3,7 @@ import path from "node:path";
 import { parseEnv } from "node:util";
 import {stripeSettings} from "./stripe-configuration";
 import {privateLifecyclePolicy} from "../src/multiplayer/lifecycle-policy";
+import {privateMultiplayerEnvironmentPolicy} from "./private-multiplayer-policy";
 export type BackendConfig = ReturnType<typeof readConfig>;
 export function readConfig() {
   const file=process.env.KINDRED_ENV_FILE??"server/.env.local";
@@ -30,13 +31,11 @@ export function readConfig() {
   const testingPackCards=(env.LOCAL_TEST_PACK_CARDS??"a001,m001,c001").split(",").map(x=>x.trim());
   if(!testingPackCards.length||testingPackCards.length>10||testingPackCards.some(id=>!/^([a-z][a-z0-9_-]{0,79})$/.test(id)))throw Error("Configure one to ten portable published card IDs for the local testing sampler.");
   const economyEnabled=env.ECONOMY_ENABLED===undefined?["dev","integration"].includes(environment):env.ECONOMY_ENABLED==="true";
-  const privateMultiplayer=env.PRIVATE_MULTIPLAYER_ENABLED==="true";
-  if(env.PRIVATE_MULTIPLAYER_ENABLED!==undefined&&!['true','false'].includes(env.PRIVATE_MULTIPLAYER_ENABLED))throw Error('Invalid PRIVATE_MULTIPLAYER_ENABLED');
-  if(privateMultiplayer&&!['dev','integration'].includes(environment))throw Error('Private multiplayer is limited to isolated development pending owner acceptance.');
+  const privatePolicy=privateMultiplayerEnvironmentPolicy(environment,env.PRIVATE_MULTIPLAYER_ENABLED,env.PRIVATE_MULTIPLAYER_TEST_REVIEWED),privateMultiplayer=privatePolicy.enabled;
   if(environment==="prod"&&economyEnabled)throw Error("Production economy activation requires separate authorization.");
   const commerceMode=env.COMMERCE_MODE??"disabled";if(!["disabled","simulation","stripe_sandbox"].includes(commerceMode)||environment==="prod"&&commerceMode!=="disabled")throw Error("Commercial mode must be disabled in production; live payments are not supported.");
   return {environment,host,port,database,user,password:required("PGPASSWORD"),sessionSecret,origin,secure,registration,economyEnabled,commerceMode,stripe:stripeSettings(env),
-    localTestingAcquisition,testingPackCards,privateMultiplayer,
+    localTestingAcquisition,testingPackCards,privateMultiplayer,privateMultiplayerTestReviewed:privatePolicy.testReviewed,
     // Configurable admission guards; increasing them does not establish playable capacity.
     privateModelLimits:{maxModelBytes:integer("PRIVATE_MULTIPLAYER_MODEL_BYTES",200000,1024,16000000),
       maxParticipants:integer("PRIVATE_MULTIPLAYER_MAX_PARTICIPANTS",10,2,1000000),maxTeams:integer("PRIVATE_MULTIPLAYER_MAX_TEAMS",10,0,1000000),

@@ -139,7 +139,7 @@ export async function executeSystemPass(c:PoolClient,row:any,member:{id:string;s
   await acceptNetworkCommand(c,{...row,participant_id:member.id,seat:member.seat},
     {schema:1,participantId:member.id,requestId,expectedRevision:row.revision,action:{type:"pass"}},true);
 }
-export async function acceptNetworkCommand(c:PoolClient,row:any,input:{schema:1;participantId:string;requestId:string;expectedRevision:number;action:unknown},system=false):Promise<any>{
+export async function acceptNetworkCommand(c:PoolClient,row:any,input:{schema:1;participantId:string;requestId:string;expectedRevision:number;action:unknown},system=false,includeContent=true):Promise<any>{
   if(input.participantId!==row.participant_id)reject(403,"actor_mismatch","The command actor must be this account's accepted participant.");
   if(!system&&input.requestId.startsWith("policy:"))reject(400,"reserved_request_id","This command identifier is reserved for explicit server policy events.");
   // Receipts precede action parsing/execution, so an accepted exact command can
@@ -148,14 +148,14 @@ export async function acceptNetworkCommand(c:PoolClient,row:any,input:{schema:1;
   const prior=(await c.query("SELECT * FROM kd.match_request WHERE match_id=$1 AND request_id=$2",[row.id,input.requestId])).rows[0];
   if(prior){
     if(prior.participant_id!==row.participant_id||prior.fingerprint!==fingerprint)reject(409,"request_id_conflict","This command identifier already belongs to different intent.");
-    return {...await networkView(c,row),ack:{requestId:input.requestId,acceptedRevision:prior.revision,replayed:true}};
+    return {...await networkView(c,row,includeContent),ack:{requestId:input.requestId,acceptedRevision:prior.revision,replayed:true}};
   }
   if(row.engine_family!==GENERALIZED_FAMILY&&!system&&await processLockedDeadline(c,row,executeSystemPass))return {commandRejected:{code:"stale_match",message:"An authoritative private deadline advanced the match. Review the saved state."}};
   if(row.revision!==input.expectedRevision)reject(409,"stale_match","The match advanced. Resynchronize before choosing a new command.");
   if(row.status==="finished")reject(409,"match_finished","This match is complete.");
   if(row.engine_family===GENERALIZED_FAMILY){
     const updated=await executeGeneralizedCommand(c,row,input,fingerprint);
-    return {...await networkView(c,updated),ack:{requestId:input.requestId,acceptedRevision:updated.revision,replayed:false}};
+    return {...await networkView(c,updated,includeContent),ack:{requestId:input.requestId,acceptedRevision:updated.revision,replayed:false}};
   }
   if((input.action as any)?.type==="forfeit"){
     z.object({type:z.literal("forfeit")}).strict().parse(input.action);
@@ -163,7 +163,7 @@ export async function acceptNetworkCommand(c:PoolClient,row:any,input:{schema:1;
       reject(400,"lifecycle_unavailable","This older private match has no captured forfeit policy. Its original Classic actions remain available.");
     const updated=(await c.query("SELECT state,record,revision,status,result,completed_at FROM kd.match WHERE id=$1",[row.id])).rows[0];
     await c.query("INSERT INTO kd.match_request(match_id,request_id,fingerprint,revision,participant_id,expected_revision,protocol_version) VALUES($1,$2,$3,$4,$5,$6,1)",[row.id,input.requestId,fingerprint,updated.revision,row.participant_id,input.expectedRevision]);
-    return {...await networkView(c,{...row,...updated}),ack:{requestId:input.requestId,acceptedRevision:updated.revision,replayed:false}};
+    return {...await networkView(c,{...row,...updated},includeContent),ack:{requestId:input.requestId,acceptedRevision:updated.revision,replayed:false}};
   }
   const action=matchActionInputFor(row.state.config.openingHand).parse(input.action);
   const pack=await contentVersion(c,row.version_id),library=libraryOf(pack),before=row.state as GameState,
@@ -186,6 +186,6 @@ export async function acceptNetworkCommand(c:PoolClient,row:any,input:{schema:1;
       engineRecordComplete:true,eligibility:privateResultEligibility(accounts.map(p=>p.player_id),true)};
     await c.query("INSERT INTO kd.network_result(match_id,schema_version,result,fingerprint,eligibility) VALUES($1,1,$2,$3,'private-testing') ON CONFLICT(match_id) DO NOTHING",[row.id,result,digest(result)]);
   }
-  return {...await networkView(c,{...row,state,record,revision,status:state.phase,result:state.result,completed_at:updated.completed_at}),resolution,recentPresentation,
+  return {...await networkView(c,{...row,state,record,revision,status:state.phase,result:state.result,completed_at:updated.completed_at},includeContent),resolution,recentPresentation,
     ack:{requestId:input.requestId,acceptedRevision:revision,replayed:false}};
 }

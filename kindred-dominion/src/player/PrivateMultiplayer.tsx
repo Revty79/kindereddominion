@@ -30,7 +30,9 @@ function NetworkBattle({accountId,initial,onExit}:{accountId:string;initial:any;
     sending.current=true;if(mounted.current)setRecovering(true);let record:ReturnType<typeof persistNetworkCommand>|undefined;
     try{
       record=await withNetworkJournalLock(accountId,initial.id,()=>persistNetworkCommand(storage,accountId,latest.current,command));syncJournal();
-      const result=await api(`/multiplayer/matches/${initial.id}/actions`,"POST",record.command);
+      // This view already owns its immutable pack. The hint changes only the
+      // response representation; command identity and authority stay identical.
+      const result=await api(`/multiplayer/matches/${initial.id}/actions`,"POST",record.command,{headers:{"X-Kindred-Content-Version":latest.current.contentVersion}});
       if(result.ack?.requestId!==record.command.requestId)throw Error("The saved command acknowledgement was incomplete. Its original operation is retained.");
       accept(result);await withNetworkJournalLock(accountId,initial.id,()=>acknowledgeNetworkCommand(storage,record!));
       if(mounted.current){setConnected(true);setMessage("");}return result;

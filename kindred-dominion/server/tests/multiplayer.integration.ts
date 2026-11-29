@@ -71,6 +71,18 @@ beforeAll(async()=>{await target(pool,config);await applyMigrations(pool,config)
 afterAll(async()=>{await app?.close();await pool.end();});
 
 describe.sequential("Private authoritative Classic multiplayer",()=>{
+  it("negotiates only the pinned response pack while preserving command receipts, membership and legacy clients",async()=>{
+    const p=await pair(),input=command(p.va,{type:"mulligan",cards:[]}),path=`/multiplayer/matches/${p.id}/actions`,headers={"x-kindred-content-version":p.va.contentVersion};
+    const compact=await p.a.request("POST",path,input,headers);expect(compact.status).toBe(200);expect(compact.body.content).toBeUndefined();expect(compact.body.contentVersion).toBe(p.va.contentVersion);expect(compact.body.ack.replayed).toBe(false);
+    const before=(await pool.query("SELECT revision,record FROM kd.match WHERE id=$1",[p.id])).rows[0];
+    for(const hint of [headers,{}, {"x-kindred-content-version":"unknown-immutable-version"}]){
+      const retry=await p.a.request("POST",path,input,hint);expect(retry.status).toBe(200);expect(retry.body.ack).toEqual({...compact.body.ack,replayed:true});expect(retry.body.contentVersion).toBe(p.va.contentVersion);
+      if(hint["x-kindred-content-version"]===p.va.contentVersion)expect(retry.body.content).toBeUndefined();else expect(retry.body.content).toEqual(p.va.content);
+      expect((await pool.query("SELECT revision,record FROM kd.match WHERE id=$1",[p.id])).rows[0]).toEqual(before);
+    }
+    expect((await p.b.request("POST",path,input,headers)).status).toBe(403);expect((await new Client().register(false).then(c=>c.request("POST",path,input,headers))).status).toBe(404);
+    expect((await pool.query("SELECT count(*)::int n FROM kd.match_request WHERE match_id=$1",[p.id])).rows[0].n).toBe(1);
+  });
   it("keeps activation disabled by default and rejects unsupported rosters, teams, assignment and private rules",async()=>{
     const c=await new Client().register();await app.close();app=await createApi({...config,privateMultiplayer:false},pool);
     expect((await c.request("GET","/multiplayer/capabilities")).body).toMatchObject({enabled:false,public:false});expect((await c.request("GET","/multiplayer/lobbies")).status).toBe(404);await app.close();app=await createApi(config,pool);

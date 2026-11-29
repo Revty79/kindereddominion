@@ -224,7 +224,12 @@ export function multiplayerRoutes(app:FastifyInstance,pool:DB,config:BackendConf
   });
   app.post<{Params:{id:string}}>("/api/multiplayer/matches/:id/actions",async(req,reply)=>{
     const a=await actor(req,true),id=uuid.parse(req.params.id),b=classicCommandInput.parse(req.body);
-    const result=await transaction(pool,async c=>acceptNetworkCommand(c,await networkMember(c,id,a.id,true),b));
+    const result=await transaction(pool,async c=>{
+      const row=await networkMember(c,id,a.id,true);
+      // Exact immutable version only; an absent/unknown hint retains the full
+      // response for old clients. Never affects membership or command intent.
+      return acceptNetworkCommand(c,row,b,false,req.headers["x-kindred-content-version"]!==row.version_id);
+    });
     if(result.commandRejected)return reply.code(409).send({error:result.commandRejected});return result;
   });
   app.post<{Params:{id:string}}>("/api/multiplayer/matches/:id/presence",async req=>{

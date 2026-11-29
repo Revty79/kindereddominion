@@ -54,6 +54,14 @@ async function group(count:number,rows:number,cols:number,teams:number){
 beforeAll(async()=>{await target(pool,config);await applyMigrations(pool,config);await seedRepository(pool);await publishContent(pool,currentOwnerContent(),"official",true,process.cwd(),collectibleRegistry(),"explicit-repository");app=await createApi(config,pool);admin=await new Client().register(false);await pool.query("UPDATE kd.player SET role='administrator' WHERE id=$1",[admin.player.id]);await publish("shop",DEFAULT_SHOP);await publish("economy",DEFAULT_ECONOMY);await publish("starters",{...structuredClone(DEFAULT_STARTERS),recipeVersion:"private-generalized-"+run});});
 afterAll(async()=>{await app?.close();await pool.end();});
 
+it("retains generalized authority and recovery with an exact immutable response-pack hint",async()=>{
+  const p=await group(2,3,5,0),a=p.clients[0],v=await view(a,p.id),input={schema:1,participantId:v.participantId,requestId:crypto.randomUUID(),expectedRevision:v.revision,action:{type:"mulligan",cards:[]}},path=`/multiplayer/matches/${p.id}/actions`;
+  const result=await a.request("POST",path,input,{"x-kindred-content-version":v.contentVersion});expect(result.status).toBe(200);expect(result.body.content).toBeUndefined();expect(result.body.contentVersion).toBe(v.contentVersion);
+  const retry=await a.request("POST",path,input);expect(retry.status).toBe(200);expect(retry.body.ack).toEqual({...result.body.ack,replayed:true});expect(retry.body.content).toEqual(v.content);
+  expect((await p.clients[1].request("POST",path,input,{"x-kindred-content-version":v.contentVersion})).status).toBe(403);
+  expect((await pool.query("SELECT count(*)::int n FROM kd.match_request WHERE match_id=$1",[p.id])).rows[0].n).toBe(1);
+});
+
 describe.sequential("Authenticated generalized execution in PostgreSQL; browser acceptance remains separate",()=>{
   it("closes filled human invitations and renews human approval after a computer deck changes",async()=>{
     const host=await new Client().register(),guest=await new Client().register(),outside=await new Client().register(false),t=privateExecutionTemplate(4,3,5,2);t.controllers=["human","human","computer","computer"];let l=await create(host,t);
